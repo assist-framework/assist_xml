@@ -8,6 +8,7 @@
 #include <assist/core/helper/XmlLoader.h>
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
+// #include <assist/core/model/nodes/TaskNode.h>
 
 // #include "InterfaceIO.h"
 
@@ -22,9 +23,21 @@ public:
         typedef void (*Save_func )(core::helper::TreeElement::SPtr,void * );
         typedef void (*Load_func )(core::helper::TreeElement::SPtr,void * );
 
+        static SPtr getRoot() {
+            static SPtr root = nullptr;
+            if (root==nullptr) {
+                root=SPtr(new IOFactory());
+            }
+            return root;
+        }
+
+
+        // get this factory type info
+        const std::type_info& getType() const { return m_type; }
+
     void add(std::type_info type, Save_func s,Load_func l) {
         for (unsigned i=0;i<m_childs.size();i++) {
-            if (canCast(type,m_childs[i]->getType())) {
+            if (core::TaskNode::canCast(type,m_childs[i]->getType())) {
                 m_childs[i]->add(type,s,l);
                 return;
             }
@@ -34,6 +47,7 @@ public:
         //Add in current IOFactory
         IOFactory::SPtr new_child(new IOFactory(type,s,l));
         m_childs.push_back(new_child);
+
 
 
     }
@@ -55,15 +69,14 @@ private:
     core::helper::TreeElement::ChildElements m_childs;
 
     IOFactory()
-    : m_type(IOFactory){}
+    : m_type(typeid(IOFactory))
+    , m_save_func(nullptr)
+    , m_load_func(nullptr) {}
 
-    IOFactory::SPtr getRoot() {
-        static IOFactory::SPtr root = NULL;
-        if (root==NULL) {
-            root=IOFactory::SPtr(new IOFactory());
-        }
-        return root;
-    }
+    // IOFactory(const std::type_info& t, Save_func s, Load_func l)
+    //     : m_type(t)
+    //     , m_save_func(s)
+    //     , m_load_func(l) {}
 
 };
 
