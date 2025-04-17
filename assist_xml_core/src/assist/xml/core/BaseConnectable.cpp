@@ -4,11 +4,11 @@
 namespace assist::xml::BaseConnectable {
 
 
-static void save(core::BaseConnectable * Connectable, TreeElement::SPtr parent) {
+static void save(core::BaseConnectable * Connectable, core::helper::TreeElement::SPtr parent) {
 
 }
 
-static void load(core::BaseConnectable * Connectable, TreeElement::SPtr parent) {
+static void load(core::BaseConnectable * Connectable, core::helper::TreeElement::SPtr parent) {
 
 }
 

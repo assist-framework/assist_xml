@@ -4,11 +4,11 @@
 namespace assist::xml::BaseNode {
 
 
-static void save(core::BaseNode * c, TreeElement::SPtr parent) {
+static void save(core::BaseNode * c, core::helper::TreeElement::SPtr parent) {
 
 }
 
-static void load(core::BaseNode * c, TreeElement::SPtr parent) {
+static void load(core::BaseNode * c, core::helper::TreeElement::SPtr parent) {
 
 }
 

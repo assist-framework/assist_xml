@@ -5,7 +5,7 @@
 #include <functional>
 #include <memory>
 #include <iostream>
-#include <assist/xml/TreeElement.h>
+#include <assist/core/helper/XmlLoader.h>
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <cxxabi.h>
@@ -16,8 +16,8 @@ class XMLFactory {
 public:
 
     typedef std::shared_ptr<XMLFactory> SPtr;
-    typedef void (*Save_func )(void *,TreeElement::SPtr);
-    typedef void (*Load_func )(void *,TreeElement::SPtr);
+    typedef void (*Save_func )(void *,core::helper::TreeElement::SPtr);
+    typedef void (*Load_func )(void *,core::helper::TreeElement::SPtr);
 
     static SPtr getRoot() {
         static SPtr root = nullptr;
@@ -30,30 +30,13 @@ public:
     // get this factory type info
     const std::type_info& getType() const { return m_type; }
 
-    bool canCast(const std::type_info & from, const std::type_info & to) {
-        if (from == to) return true; // Même type
-
-        // Vérifier si "to" est une classe polymorphe
-        const auto* abi_to = dynamic_cast<const __cxxabiv1::__class_type_info*>(&to);
-        if (!abi_to) return false;
-
-        // Vérifier si "from" est aussi une classe polymorphe
-        const auto* abi_from = dynamic_cast<const __cxxabiv1::__class_type_info*>(&from);
-        if (!abi_from) return false;
-
-        // Vérifier si un upcast est possible
-        void* buffer = nullptr;
-        if (from.__do_upcast(abi_to, &buffer)) return true;
-//        if (to.__do_upcast(abi_from, &buffer)) return true;
-
-        // Vérifier si un downcast serait possible (simulation de __dynamic_cast)
-//        return __cxxabiv1::__dynamic_cast(static_cast<void*>(nullptr), abi_from, abi_to, -1) != nullptr;
-        return false;
+    bool canCast(const std::type_info & from) {
+        return canCast(from,m_type);
     }
 
     template<class T>
-    static int add(void (*save_func )(T *,TreeElement::SPtr),
-                   void (*load_func )(T *,TreeElement::SPtr)) {
+    static int add(void (*save_func )(T *,core::helper::TreeElement::SPtr),
+                   void (*load_func )(T *,core::helper::TreeElement::SPtr)) {
 
         getRoot()->add(typeid(T),(Save_func) save_func,(Load_func) load_func);
         return 0;
@@ -72,6 +55,20 @@ public:
         return core::helper::NameDecoder::decodeClassName(m_type);
     }
 
+    void save(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            if ((*it)->canCast(t)) {
+                return (*it)->save(data,t,dst);
+            }
+        }
+
+        if (! canCast(t)) {
+            std::cerr << "Cannot find save function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
+            return;
+        }
+
+        m_save_func(data,dst);
+    }
 
 private:
     const std::type_info & m_type;
@@ -111,6 +108,27 @@ private:
         }
 
         m_childs.insert(new_child);
+    }
+
+    static bool canCast(const std::type_info & from, const std::type_info & to) {
+        if (from == to) return true; // Même type
+
+        // Vérifier si "to" est une classe polymorphe
+        const auto* abi_to = dynamic_cast<const __cxxabiv1::__class_type_info*>(&to);
+        if (!abi_to) return false;
+
+        // Vérifier si "from" est aussi une classe polymorphe
+        const auto* abi_from = dynamic_cast<const __cxxabiv1::__class_type_info*>(&from);
+        if (!abi_from) return false;
+
+        // Vérifier si un upcast est possible
+        void* buffer = nullptr;
+        if (from.__do_upcast(abi_to, &buffer)) return true;
+//        if (to.__do_upcast(abi_from, &buffer)) return true;
+
+        // Vérifier si un downcast serait possible (simulation de __dynamic_cast)
+//        return __cxxabiv1::__dynamic_cast(static_cast<void*>(nullptr), abi_from, abi_to, -1) != nullptr;
+        return false;
     }
 };
 
