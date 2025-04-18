@@ -1,7 +1,11 @@
-//#include <assist/core/Context.h>
-//#include <assist/xml/XMLFactory.h>
+#include <assist/core/Context.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/core/helper/XmlLoader.h>
+#include <assist/core/helper/FileRepository.h>
+#include <assist/core/helper/PluginRepository.h>
 
-//namespace assist::xml::Context {
+
+namespace assist::xml::Context {
 
 
 
@@ -46,13 +50,47 @@
 
 //////    void initializeDataFromXML(helper::TreeElement::SPtr rootElement);
 
-//static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
+static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
 
-//}
+}
 
-//static void load(core::Context * c, core::helper::TreeElement::SPtr parent) {
 
-//}
+//Recursive method
+static void createNodesFromXML(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
+   // std::vector<ConnectionLoading::SPtr> connections;
+   // ConnectionLoading::steal_connections(rootElement,connections);
+
+   // //First pass (creation of every node)
+   // for (unsigned i=0;i<rootElement->childs().size();i++) {
+   //     helper::TreeElement::SPtr e = rootElement->childs()[i];
+   //     load_treeElement(e);
+   // }
+
+   // ConnectionLoading::load_connections(connections);
+}
+
+static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
+    c->clear();
+
+    //load plugins
+    for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
+        core::helper::TreeElement::SPtr e = *it;
+
+       // get the name attribute of student
+       if (e->Value() != std::string("RequiredPlugin")) continue;
+
+       if (e->Attribute("plugin")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("plugin"));
+       else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName"));
+    }
+
+    //Recursive for every context
+    createNodesFromXML(c,rootElement);
+
+    //Last pass to initialize the datas
+    // initializeDataFromXML(rootElement);
+
+    c->initContext();
+}
 
 
 //bool loadView(const std::string & filename) {
@@ -381,20 +419,7 @@
 //    bool m_loaded;
 //};
 
-////Recursive method
-//void Context::createNodesFromXML(helper::TreeElement::SPtr rootElement)
-//{
-//    std::vector<ConnectionLoading::SPtr> connections;
-//    ConnectionLoading::steal_connections(rootElement,connections);
 
-//    //First pass (creation of every node)
-//    for (unsigned i=0;i<rootElement->childs().size();i++) {
-//        helper::TreeElement::SPtr e = rootElement->childs()[i];
-//        load_treeElement(e);
-//    }
-
-//    ConnectionLoading::load_connections(connections);
-//}
 
 ////void Context::initializeDataFromXML(helper::TreeElement::SPtr rootElement) {
 ////    for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
@@ -484,7 +509,7 @@
 //}
 
 
-//int res = XMLFactory::add<core::Context>(&save,&load);
+int res = XMLFactory::add<core::Context>(&save,&load);
 
-//}
+}
 

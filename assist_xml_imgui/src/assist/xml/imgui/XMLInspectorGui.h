@@ -41,7 +41,9 @@ public:
     }
 
     void draw(visual::MainWindow *) {
-        draw_tree(XMLFactory::getRoot());
+        for (auto it = XMLFactory::getRoot()->getChilds().cbegin();it!=XMLFactory::getRoot()->getChilds().cend();it++) {
+            draw_tree(*it);
+        }
     }
 
 

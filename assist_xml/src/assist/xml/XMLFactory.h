@@ -19,13 +19,7 @@ public:
     typedef void (*Save_func )(void *,core::helper::TreeElement::SPtr);
     typedef void (*Load_func )(void *,core::helper::TreeElement::SPtr);
 
-    static SPtr getRoot() {
-        static SPtr root = nullptr;
-        if (root==nullptr) {
-            root=SPtr(new XMLFactory());
-        }
-        return root;
-    }
+    static XMLFactory * getRoot();
 
     // get this factory type info
     const std::type_info& getType() const { return m_type; }
@@ -37,7 +31,6 @@ public:
     template<class T>
     static int add(void (*save_func )(T *,core::helper::TreeElement::SPtr),
                    void (*load_func )(T *,core::helper::TreeElement::SPtr)) {
-
         getRoot()->add(typeid(T),(Save_func) save_func,(Load_func) load_func);
         return 0;
     }
@@ -55,19 +48,26 @@ public:
         return core::helper::NameDecoder::decodeClassName(m_type);
     }
 
-    void save(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+    static bool save(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
+        for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
-                return (*it)->save(data,t,dst);
+                return (*it)->doSave(data,t,dst);
             }
         }
 
-        if (! canCast(t)) {
-            std::cerr << "Cannot find save function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
-            return;
+        std::cerr << "Cannot find save function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
+        return false;
+    }
+
+    static bool load(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
+        for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
+            if ((*it)->canCast(t)) {
+                return (*it)->doLoad(data,t,src);
+            }
         }
 
-        m_save_func(data,dst);
+        std::cerr << "Cannot find load function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
+        return false;
     }
 
 private:
@@ -130,6 +130,52 @@ private:
 //        return __cxxabiv1::__dynamic_cast(static_cast<void*>(nullptr), abi_from, abi_to, -1) != nullptr;
         return false;
     }
+
+    bool doSave(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            if ((*it)->canCast(t)) {
+                return (*it)->doSave(data,t,dst);
+            }
+        }
+
+        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
+        if (!data_cast) {
+            std::cerr << "Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
+            return false;
+        }
+
+        m_save_func(data_cast,dst);
+        return true;
+    }
+
+    bool doLoad(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            if ((*it)->canCast(t)) {
+                return (*it)->doLoad(data,t,src);
+            }
+        }
+
+        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
+        if (!data_cast) {
+            std::cerr << "Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
+            return false;
+        }
+
+        m_load_func(data_cast,src);
+        return true;
+    }
+};
+
+
+
+
+class XmlLoader {
+public:
+
+    static core::helper::TreeElement::SPtr load_document(const std::string filename);
+
+    static bool save_document(core::helper::TreeElement::SPtr root, const std::string filename);
+
 };
 
 }

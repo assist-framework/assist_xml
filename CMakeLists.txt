@@ -1,6 +1,6 @@
 add_search_path(${CMAKE_CURRENT_SOURCE_DIR})
 
-#add_assist_plugin(tinyXML)
+add_assist_plugin(tinyXML)
 
 add_assist_plugin(assist_xml)
 add_assist_plugin(assist_xml_core)
