@@ -59,6 +59,11 @@ public:
         return NULL;
     }
 
+    template<class T>
+    static inline bool load(void * data,core::helper::TreeElement::SPtr src) {
+        return load(data,typeid(T),src);
+    }
+
     static bool load(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
