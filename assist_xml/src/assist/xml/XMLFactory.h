@@ -48,15 +48,15 @@ public:
         return core::helper::NameDecoder::decodeClassName(m_type);
     }
 
-    static bool save(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
+    static assist::core::helper::TreeElement::SPtr save(void * data,const std::type_info & t) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
-                return (*it)->doSave(data,t,dst);
+                return (*it)->doSave(data,t);
             }
         }
 
         std::cerr << "Cannot find save function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
-        return false;
+        return NULL;
     }
 
     static bool load(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
@@ -131,21 +131,22 @@ private:
         return false;
     }
 
-    bool doSave(void * data,const std::type_info & t,core::helper::TreeElement::SPtr dst) {
+    assist::core::helper::TreeElement::SPtr doSave(void * data,const std::type_info & t) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
-                return (*it)->doSave(data,t,dst);
+                return (*it)->doSave(data,t);
             }
         }
 
         void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
         if (!data_cast) {
             std::cerr << "Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
-            return false;
+            return NULL;
         }
 
-        m_save_func(data_cast,dst);
-        return true;
+        assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
+        m_save_func(data_cast,root);
+        return root;
     }
 
     bool doLoad(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
