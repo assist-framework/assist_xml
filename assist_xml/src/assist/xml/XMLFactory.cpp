@@ -56,7 +56,7 @@ core::helper::TreeElement::SPtr XmlLoader::load_document(const std::string filen
     return root;
 }
 
-static void recursive_save_to_xml(core::helper::TreeElement::SPtr & root, TiXmlElement * rootXml) {
+static void recursive_save_to_xml(const core::helper::TreeElement::SPtr & root, TiXmlElement * rootXml) {
     for (auto it=root->attributes().cbegin();it!=root->attributes().cend();it++) {
         rootXml->SetAttribute(it->first.c_str(),it->second.c_str());
     }
@@ -101,10 +101,13 @@ bool XmlLoader::save_document(core::helper::TreeElement::SPtr root, const std::s
     TiXmlDeclaration decl( "1.0", "", "" );
     xmlDoc.InsertEndChild(decl);
 
-    TiXmlElement node(root->Value());
-    recursive_save_to_xml(root,&node);
+    //ignore first level
+    for (auto it=root->childs().cbegin();it!=root->childs().cend();it++) {
+        TiXmlElement node((*it)->Value());
+        recursive_save_to_xml((*it),&node);
+        xmlDoc.InsertEndChild(node);
+    }
 
-    xmlDoc.InsertEndChild(node);
     return xmlDoc.SaveFile(filename);
     return false;
 }

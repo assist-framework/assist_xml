@@ -7,51 +7,36 @@
 
 namespace assist::xml::Context {
 
-
-
-/////**
-//// * @brief Loads an XML file from the specified file path.
-//// *
-//// * This function attempts to load an XML file located at the given
-//// * file path. It returns a boolean indicating whether the file was
-//// * successfully loaded.
-//// *
-//// * @param fn The file path to the XML file to be loaded.
-//// * @return `true` if the XML file was successfully loaded; `false` otherwise.
-////*/
-////inline bool loadXML(const std::string & fn) {
-////    return doLoadXML(fn);
-////}
-
-/////**
-//// * @brief Saves data to an XML file at the specified file path.
-//// *
-//// * This function attempts to save data to an XML file at the given
-//// * file path. It returns a boolean indicating whether the file was
-//// * successfully saved.
-//// *
-//// * @param fn The file path where the XML file will be saved.
-//// * @return `true` if the data was successfully saved to the XML file; `false` otherwise.
-////*/
-////inline bool saveXML(const std::string & fn) {
-////    return doSaveXML(fn);
-////}
-
-
-////bool doLoadXML(const std::string & fn);
-
-////bool doSaveXML(const std::string & fn);
-
-////void load_data(helper::TreeElement::SPtr e);
-
-////void load_task(helper::TreeElement::SPtr e);
-
-////void createNodesFromXML(helper::TreeElement::SPtr rootElement);
-
-//////    void initializeDataFromXML(helper::TreeElement::SPtr rootElement);
-
 static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
+    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
 
+    std::set<std::string> plugins;
+    assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
+
+    //plugins
+    for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
+        core::helper::TreeElement::SPtr plugin=core::helper::TreeElement::create("RequiredPlugin");
+        plugin->setAttribute("plugin",it->c_str());
+        root->insertEndChild(plugin);
+    }
+
+    //data
+    if (c->getDatas().size()) {
+        assist::core::helper::TreeElement::SPtr datanode = assist::core::helper::TreeElement::create("DataNode");
+        for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
+            xml::XMLFactory::save((*it).get(),(*it)->getDataTypeInfo(),datanode);
+        }
+        root->insertEndChild(datanode);
+    }
+
+    //other
+    for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
+        if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) continue;
+
+        xml::XMLFactory::save((*it).get(),(*it)->getTypeInfo(),root);
+    }
+
+    parent->insertEndChild(root);
 }
 
 
@@ -246,7 +231,7 @@ static void load_connections(core::Context * c, std::vector<ConnectionLoading> &
 static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {
    assist::core::BaseObjectDescription arg;
 
-   e->getAttribute("classname",arg.className);
+   arg.className = e->Value();
    e->getAttribute("template",arg.templateName);
    e->getAttribute("namespace",arg.namespaceName);
 
@@ -263,8 +248,8 @@ static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::
 
 static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {
    assist::core::BaseObjectDescription arg;
-   arg.className = e->Value();
 
+   arg.className = e->Value();
    e->getAttribute("template",arg.templateName );
    e->getAttribute("namespace",arg.namespaceName);
 
@@ -278,23 +263,6 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::
    c->addNode(obj);
    steal_connections(obj,e,connections);
    xml::XMLFactory::load(obj.get(),obj->getTypeInfo(),e);
-}
-
-//Recursive method
-static void createNodesFromXML(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
-   std::vector<ConnectionLoading> connections;
-
-   //First pass (creation of every node)
-   for (unsigned i=0;i<rootElement->childs().size();i++) {
-       core::helper::TreeElement::SPtr e = rootElement->childs()[i];
-
-       if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
-
-       if(std::string(e->Value()) == std::string("DataNode")) load_data(c,e,connections);
-       else load_node(c,e,connections);
-   }
-
-   load_connections(c,connections);
 }
 
 static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
@@ -311,8 +279,32 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
        else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName"));
     }
 
-    //Recursive for every context
-    createNodesFromXML(c,rootElement);
+    std::vector<ConnectionLoading> connections;
+
+    //Second pass (creation of data)
+    for (unsigned i=0;i<rootElement->childs().size();i++) {
+        core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+
+        if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
+
+        if(std::string(e->Value()) == std::string("DataNode")) {
+            for (unsigned j=0;j<e->childs().size();j++) {
+                load_data(c,e->childs()[j],connections);
+            }
+        }
+    }
+
+    //Last pass (creation of every node)
+    for (unsigned i=0;i<rootElement->childs().size();i++) {
+        core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+
+        if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
+        if(std::string(e->Value()) == std::string("DataNode")) continue;
+
+        load_node(c,e,connections);
+    }
+
+    load_connections(c,connections);
 
     //Last pass to initialize the datas
     // initializeDataFromXML(rootElement);
