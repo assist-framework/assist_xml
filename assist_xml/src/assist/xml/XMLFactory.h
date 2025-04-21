@@ -96,28 +96,12 @@ private:
             XMLFactory::SPtr child = *it;
             if (canCast(type,child->getType())) {
                 child->add(type,s,l);
-                return;
+                // return;
             }
         }
 
-
-        //Add in current IOFactory
-        XMLFactory::SPtr new_child(new XMLFactory(type,s,l));
-
-        //test if child at current level are child of current type
-        std::vector<XMLFactory::SPtr> toRemove;
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            if (canCast((*it)->getType(),type))
-                toRemove.push_back(*it);
-        }
-
-        //if yes, add all the child to the current child and remove from the current level
-        for (unsigned i=0;i<toRemove.size();i++) {
-            new_child->m_childs.insert(toRemove[i]);
-            m_childs.erase(toRemove[i]);
-        }
-
-        m_childs.insert(new_child);
+        if (this == this->getRoot()) insert_child(type,s,l);
+        else if (canCast(type,getType())) insert_child(type,s,l);
     }
 
     static bool canCast(const std::type_info & from, const std::type_info & to) {
@@ -173,6 +157,26 @@ private:
 
         m_load_func(data_cast,src);
         return true;
+    }
+
+    void insert_child(const std::type_info & type, Save_func s,Load_func l) {
+        //Add in current IOFactory
+        XMLFactory::SPtr new_child(new XMLFactory(type,s,l));
+
+        //test if child at current level are child of current type
+        std::vector<XMLFactory::SPtr> toRemove;
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            if (canCast((*it)->getType(),type))
+                toRemove.push_back(*it);
+        }
+
+        //if yes, add all the child to the current child and remove from the current level
+        for (unsigned i=0;i<toRemove.size();i++) {
+            new_child->m_childs.insert(toRemove[i]);
+            m_childs.erase(toRemove[i]);
+        }
+
+        m_childs.insert(new_child);
     }
 };
 

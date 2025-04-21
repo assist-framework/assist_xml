@@ -70,22 +70,36 @@ namespace assist::xml::BaseNode {
 //     node->insertEndChild(component);
 // }
 
-static void save(core::BaseNode * c, core::helper::TreeElement::SPtr parent) {
+static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
     // component->setAttribute(c->getName(), value);
-    core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(c->getClassName());
+    core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(node->getClassName());
 
-    if (! c->getTemplateName().empty()) data->setAttribute("template",c->getTemplateName());
-    if (! c->getNamespaceName().empty()) data->setAttribute("namespace",c->getNamespaceName());
+    if (! node->getTemplateName().empty()) data->setAttribute("template",node->getTemplateName());
+    if (! node->getNamespaceName().empty()) data->setAttribute("namespace",node->getNamespaceName());
 
-    for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
+    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         xml::XMLFactory::save<core::BaseParams>((*it).get(),data);
+    }
+
+    auto it=node->getConnectableIterator();
+    while (!it->end()) {
+        xml::XMLFactory::save<core::BaseConnectable>(it->get(),data);
+        it->next();
     }
 
     parent->insertEndChild(data);
 }
 
-static void load(core::BaseNode * c, core::helper::TreeElement::SPtr parent) {
-    std::cout << "LOAD BASE NODE " << core::helper::NameDecoder::decodeClassName(c->getTypeInfo()) << std::endl;
+static void load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
+    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+        xml::XMLFactory::load<core::BaseParams>((*it).get(),parent);
+    }
+
+    auto it=node->getConnectableIterator();
+    while (!it->end()) {
+        xml::XMLFactory::load<core::BaseConnectable>(it->get(),parent);
+        it->next();
+    }
 }
 
 int res = XMLFactory::add<core::BaseNode>(&save,&load);

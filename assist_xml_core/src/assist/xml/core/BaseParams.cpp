@@ -12,7 +12,7 @@ static void save(core::BaseParams * c, core::helper::TreeElement::SPtr component
 }
 
 static void load(core::BaseParams * c, core::helper::TreeElement::SPtr parent) {
-
+    std::cout << "LOAD PARAM " << c->getName() << std::endl;
 }
 
 int res = XMLFactory::add<core::BaseParams>(&save,&load);
