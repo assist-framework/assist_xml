@@ -76,10 +76,25 @@ static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr comp
 
 static void load(core::BaseConnectable * c, core::helper::TreeElement::SPtr parent) {
     if (! parent->Attribute(c->getName())) return;
-    std::cerr << "CANNOT LOAD BaseConnectable" << std::endl;
+    std::cerr << "CANNOT LOAD BaseConnectable " << c->getName() << std::endl;
 }
 
 int res = XMLFactory::add<core::BaseConnectable>(&save,&load);
 
 }
 
+
+
+namespace assist::xml::BaseDataContainer {
+
+static void save(core::BaseDataContainer * c, core::helper::TreeElement::SPtr component) {
+
+}
+
+static void load(core::BaseDataContainer * c, core::helper::TreeElement::SPtr parent) {
+    std::cerr << "LOAD BaseDataContainer " << std::endl;
+}
+
+int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
+
+}
