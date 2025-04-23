@@ -14,9 +14,9 @@
 
 namespace assist::gl {
 
-void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+void loadFromXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-        this->setAttribute(it->first, it->second);
+        glc->setAttribute(it->first, it->second);
     }
 
     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
@@ -44,10 +44,10 @@ void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
     }
 }
 
-void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-    core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
+void saveToXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr currXmlElem) {
+    core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(glc->getClassName());
 
-    for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+    for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
         internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
     for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
@@ -74,16 +74,8 @@ void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
     currXmlElem->insertEndChild(internalDataXml);
 }
 
-void saveGLContext(GLContext* context, core::helper::TreeElement::SPtr xmlElem) {
-    context->saveToXml(xmlElem);
-}
 
-void loadGLContext(GLContext* context, core::helper::TreeElement::SPtr xmlElem) {
-    context->loadFromXml(xmlElem);
-}
-
-
-int glContextRegistration = xml::XMLFactory::add<GLContext>(saveGLContext, loadGLContext);
+int glContextRegistration = xml::XMLFactory::add<GLContext>(saveToXml, loadFromXml);
 
 
 
