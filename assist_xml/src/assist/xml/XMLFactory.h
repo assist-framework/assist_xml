@@ -5,7 +5,8 @@
 #include <functional>
 #include <memory>
 #include <iostream>
-#include <assist/core/helper/XmlLoader.h>
+// #include <assist/core/helper/XmlLoader.h>
+#include <assist/xml/XmlLoader.h>
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <cxxabi.h>
