@@ -19,7 +19,9 @@ find_package(assist_core REQUIRED)
 find_package(assist_xml REQUIRED)
 find_package(assist_imgui REQUIRED)
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES}
+    src/assist/xml/imgui/MainWindow.cpp
+    src/assist/xml/imgui/BaseCustomGUI.cpp)
 
 target_link_libraries(${PROJECT_NAME} assist_core assist_xml assist_imgui)
 

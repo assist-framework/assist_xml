@@ -1,6 +1,6 @@
 #include <assist/core/Context.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/core/helper/XmlLoader.h>
+// #include <assist/core/helper/XmlLoader.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 

@@ -10,9 +10,14 @@
 #include <assist/gl/interaction/BaseInteraction.h>
 #include <assist/gl/interaction/InteractionFactory.h>
 #include <assist/xml/XMLFactory.h>
+#include <assist/gl/GLContext.h>
 
 
 namespace assist::gl {
+
+// Forward declaration of the XML functions for BaseVisualModel
+void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
 void loadFromXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
@@ -38,7 +43,7 @@ void loadFromXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr lo
             continue;
         }
 
-        vm->loadFromXml(*it);
+        loadFromXml(vm.get(), *it);  // Call the non-member function
 
         node->internalData().set<BaseVisualModel>(vm);
     }
@@ -66,7 +71,7 @@ void saveToXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr curr
         _elem->setAttribute("name", (*it)->getName());
         if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
-        vm->saveToXml(_elem);
+        saveToXml(vm, _elem);  // Call the non-member function
 
         internalDataXml->insertEndChild(_elem);
     }
@@ -75,8 +80,6 @@ void saveToXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr curr
 }
 
 
-int glContextRegistration = xml::XMLFactory::add<GLContext>(saveToXml, loadFromXml);
-
-
+int glContextRegistration = xml::XMLFactory::add<assist::gl::GLContext>(saveToXml, loadFromXml);
 
 }

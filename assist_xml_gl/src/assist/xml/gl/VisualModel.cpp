@@ -3,12 +3,12 @@
 
 namespace assist::gl {
 
-void BaseVisualModel::saveToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
-    for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
+void saveToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
+    for (auto itdp = bvm->getParams().cbegin(); itdp != bvm->getParams().cend(); itdp++)
         currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 }
 
-void BaseVisualModel::loadToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
+void loadToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
     // // for each attribute in xmlElem, find corresponding parameter and set its value
     //     // for (auto& attr : xmlElem->attributes()) {
     //     //     // find parameter with matching name and update it

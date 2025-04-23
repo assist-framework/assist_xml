@@ -1,17 +1,18 @@
 #include <assist/core/model/InternalData.h>
 #include <assist/core/model/BaseData.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/xml/XmlLoader.h>
+
 
 namespace assist::core {
 
-
-
-void InternalDataContainer::InternalData::loadFromXml(core::InternalDataContainer::InternalData * id, core::InternalDataContainer::InternalData::TreeElement::SPtr currXmlElem) {
-    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
+void loadFromXml(core::InternalDataContainer::InternalData * id, core::helper::TreeElement::SPtr currXmlElem) {
+    for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
         id->setAttribute(it->first, it->second);
     }
 }
 
-void InternalDataContainer::InternalData::saveToXml(core::InternalDataContainer::InternalData * id, core::InternalDataContainer::InternalData::TreeElement::SPtr currXmlElem) {
+void saveToXml(core::InternalDataContainer::InternalData * id, core::helper::TreeElement::SPtr currXmlElem) {
     helper::TreeElement::SPtr internalDataXml = helper::TreeElement::create(id->getClassName());
 
     for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++)
@@ -20,6 +21,6 @@ void InternalDataContainer::InternalData::saveToXml(core::InternalDataContainer:
     currXmlElem->insertEndChild(internalDataXml);
 }
 
-int res = XMLFactory::add<core::InternalDataContainer::InternalData>(&saveToXml,&loadFromXml);
+int res = assist::xml::XMLFactory::add<core::InternalDataContainer::InternalData>(&saveToXml, &loadFromXml);
 
 }
