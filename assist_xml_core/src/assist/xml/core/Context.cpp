@@ -48,123 +48,51 @@ public:
    bool isLoaded() { return m_loaded; }
 
    bool load() {
-   //     if (m_loaded) return false;
+        if (m_loaded) return false;
 
-   //     auto src_node = core::Context::getRootContext()->getNode(m_src_id).lock();
-   //     if (src_node == NULL) return false;
+        auto n = m_link.find('.');
+        if (n==m_link.npos) {
+            std::string name_dst = m_link.substr(1);
+            auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
+            if (dst_node == NULL) return false;
 
-   //     auto dst_node = core::Context::getRootContext()->getNode(m_dst_id).lock();
-   //     if (dst_node == NULL) return false;
+            if (m_pin->canAddInput(dst_node.get())) {
+                m_pin->addInput(dst_node.get());
+                m_loaded = true;
+            }
 
-   //     BaseConnectable * src = src_node->getConnectable(m_src_pin,m_src_type);
-   //     if (src==NULL) return false;
+            if (m_pin->canAddOutput(dst_node.get())) {
+                m_pin->addOutput(dst_node.get());
+                m_loaded = true;
+            }
+        } else {
+            std::string name_node_dst = m_link.substr(1,n);
+            std::string name_pin_dst = m_link.substr(n+1);
 
-   //     BaseConnectable * dst = dst_node->getConnectable(m_dst_pin,m_dst_type);
-   //     if (dst==NULL) return false;
+            auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
+            if (dst_node == NULL) return false;
 
-   //     if (m_src_type==std::string("INPUT") && m_dst_type==std::string("OUTPUT")) {
-   //         if (src->canAddInput(dst)) {
-   //             src->addInput(dst);
-   //             m_loaded = true;
-   //             return true;
-   //         } else if (dst->canAddOutput(src)) {
-   //             dst->addOutput(src);
-   //             m_loaded = true;
-   //             return true;
-   //         }
-   //     }
+            auto c = dst_node->getConnectable(name_pin_dst);
+            if (c==NULL) return false;
 
-   //     if (m_src_type==std::string("OUTPUT") && m_dst_type==std::string("INPUT")) {
-   //         if (src->canAddOutput(dst)) {
-   //             src->addOutput(dst);
-   //             m_loaded = true;
-   //             return true;
-   //         } else if (dst->canAddInput(src)) {
-   //             dst->addInput(src);
-   //             m_loaded = true;
-   //             return true;
-   //         }
-   //     }
+            if (m_pin->canAddInput(c)) {
+                m_pin->addInput(c);
+                m_loaded = true;
+            }
 
-   // #ifdef ASSIST_COMPATIBILITY
-   //     //For compatibility with old param scenes
-   //     if (src->canAddInput(dst) || dst->canAddOutput(src)) {
-   //         src->addInput(dst);
-   //         dst->addOutput(src);
-   //         m_loaded = true;
-   //         std::cerr << "You are using caompatibility load of connections save/reload your scene" << std::endl;
-   //         std::cerr << *this << std::endl;
-   //         return true;
-   //     } else if (src->canAddOutput(dst) || dst->canAddInput(src)) {
-   //         src->addOutput(dst);
-   //         dst->addInput(src);
-   //         m_loaded = true;
-   //         std::cerr << "You are using caompatibility load of connections save/reload your scene" << std::endl;
-   //         std::cerr << *this << std::endl;
-   //         return true;
-   //     }
-   // #endif
+            if (m_pin->canAddOutput(c)) {
+                m_pin->addOutput(c);
+                m_loaded = true;
+            }
+        }
 
-       return false;
+       return m_loaded;
    }
 
-   //void ConnectionLoading::printError() {
-   //    if (m_loaded) return;
-
-   //    auto src_node = core::Context::getRootContext()->getNode(m_src_id).lock();
-   //    if (src_node == NULL) std::cerr << "NO SRC NODE" << std::endl;
-
-   //    auto dst_node = core::Context::getRootContext()->getNode(m_dst_id).lock();
-   //    if (dst_node == NULL) std::cerr << "NO DST NODE" << std::endl;
-
-   //    BaseConnectable * src = NULL;
-   //    BaseConnectable * dst = NULL;
-
-   //    if (src_node) {
-   //        src = src_node->getConnectable(m_src_pin,m_src_type);
-   //        if (src == NULL) std::cerr << "NO SRC Connectable" << std::endl;
-   //    }
-
-   //    if (dst_node) {
-   //        dst = dst_node->getConnectable(m_dst_pin,m_dst_type);
-   //        if (dst == NULL) std::cerr << "NO DST Connectable" << std::endl;
-   //    }
-
-   //    if (src && dst) {
-   //        if (! src->canAddInput(dst)) std::cerr << "CANNOT ADDINPUT " << src->getName() << " :: " << dst->getName()  << std::endl;
-   //        if (! src->canAddOutput(dst)) std::cerr << "CANONT ADDOUTPUT" << std::endl;
-   //    }
-   //}
-
-   // static ConnectionLoading::SPtr create(size_t id, core::helper::TreeElement::SPtr e) {
-   //     SPtr res(new ConnectionLoading());
-
-   //     res->m_src_id = id;
-   //     e->getAttribute("src_pin",res->m_src_pin);
-   //     e->getAttribute("src_type",res->m_src_type);
-
-   //     e->getAttribute("dst_id",res->m_dst_id);
-   //     e->getAttribute("dst_pin",res->m_dst_pin);
-   //     e->getAttribute("dst_type",res->m_dst_type);
-
-   //     return res;
-   // }
-
-
-   // static ConnectionLoading create(core::helper::TreeElement::SPtr e) {
-   //     SPtr res(new ConnectionLoading());
-
-   //     e->getAttribute("src_id",res->m_src_id);
-   //     e->getAttribute("src_pin",res->m_src_pin);
-   //     e->getAttribute("src_type",res->m_src_type);
-
-   //     e->getAttribute("dst_id",res->m_dst_id);
-   //     e->getAttribute("dst_pin",res->m_dst_pin);
-   //     e->getAttribute("dst_type",res->m_dst_type);
-
-   //     return res;
-   // }
-
+   friend inline std::ostream& operator << ( std::ostream& out, const ConnectionLoading & c) {
+       return out << " src_pin:" << c.m_pin->getName()
+                  << " dst_pin:" << c.m_link;
+   }
 
    ConnectionLoading(core::BaseConnectable * pin, const std::string & link)
     : m_pin(pin)
@@ -178,54 +106,40 @@ private:
    bool m_loaded;
 };
 
-static void steal_connections(core::BaseNode::SPtr c, core::helper::TreeElement::SPtr rootElement,std::vector<ConnectionLoading> & connections) {
-    // std::vector<core::helper::TreeElement::SPtr> toRemove;
+static void steal_connections(core::BaseNode::SPtr node, core::helper::TreeElement::SPtr rootElement,std::vector<ConnectionLoading> & connections) {
+    auto it=node->getConnectableIterator();
+    while (!it->end()) {
+        core::BaseConnectable * pin = it->get();
 
-    // for (unsigned i=0;i<rootElement->childs().size();i++) {
-    //     if (rootElement->childs()[i]->Value() == "Connection") {
-    //         toRemove.push_back(rootElement->childs()[i]);
-    //     } else {
-    //         steal_connections(rootElement->childs()[i],connections);
-    //     }
-    // }
-
-    // for (unsigned i=0;i<toRemove.size();i++) {
-    //     rootElement->removeChild(toRemove[i]);
-    //     connections.push_back(ConnectionLoading::create(toRemove[i]));
-    // }
-
-    for(auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
-        const std::string & value = it->second;
-        if (value.empty()) continue;
-        if (value[0] == '@') {
-            core::BaseConnectable * pin = c->getConnectable(it->first);
-            if (pin == NULL) {
-                std::cerr << c->getClassName() << " has no pin named " << it->first << std::endl;
-                continue;
+        if (rootElement->Attribute(pin->getName())) {
+            const std::string & value = rootElement->Attribute(pin->getName());
+            if (value[0] == '@') {
+                connections.push_back(ConnectionLoading(pin,value));
+                rootElement->delAttribute(pin->getName());
             }
-
-            connections.push_back(ConnectionLoading(pin,it->second));
         }
+
+        it->next();
     }
 }
 
 static void load_connections(core::Context * c, std::vector<ConnectionLoading> & connections) {
     // //load connection untile at least a new one is loaded
-    // bool new_connection = true;
-    // while (new_connection) {
-    //     new_connection = false;
-    //     for (unsigned i=0;i<connections.size();i++)
-    //         new_connection |= connections[i]->load();
-    // }
+    bool new_connection = true;
+    while (new_connection) {
+        new_connection = false;
+        for (unsigned i=0;i<connections.size();i++)
+            new_connection |= connections[i].load();
+    }
 
 
-    // //    std::cout << "NB CONNECTIONS : " << connections.size() << std::endl;
-    // for (unsigned i=0;i<connections.size();i++) {
-    //     if (! connections[i]->isLoaded()) {
-    //         std::cerr << "Cannot load connection :" << *(connections[i].get()) << std::endl;
-    //         //            connections[i]->printError();
-    //     }
-    // }
+    //    std::cout << "NB CONNECTIONS : " << connections.size() << std::endl;
+    for (unsigned i=0;i<connections.size();i++) {
+        if (! connections[i].isLoaded()) {
+            std::cerr << "Cannot load connection :" << connections[i] << std::endl;
+            //            connections[i]->printError();
+        }
+    }
 }
 
 static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {

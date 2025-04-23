@@ -83,6 +83,7 @@ static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
 
     auto it=node->getConnectableIterator();
     while (!it->end()) {
+        std::cout << "save : " << it->get()->getName() << std::endl;
         xml::XMLFactory::save<core::BaseConnectable>(it->get(),data);
         it->next();
     }
