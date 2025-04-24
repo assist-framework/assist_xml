@@ -3,6 +3,7 @@
 
 namespace assist::xml::BaseMenuNodeEditor {
 
+    , m_shareLoad(NULL)
     core::helper::TreeElement::SPtr m_shareLoad;    
     
         void initFromXml(BaseMenuNodeEditor * menu) {
