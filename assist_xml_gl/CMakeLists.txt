@@ -19,11 +19,8 @@ find_package(assist_core REQUIRED)
 find_package(assist_xml REQUIRED)
 find_package(assist_gl REQUIRED)
 
-find_package(GLEW REQUIRED)
-include_directories(${GLEW_INCLUDE_DIRS})
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES}
-    src/assist/xml/gl/GLContext.cpp)
-target_link_libraries(${PROJECT_NAME} assist_core assist_xml GL GLU GLEW )
+target_link_libraries(${PROJECT_NAME} assist_core assist_xml assist_gl)
 
 assist_create_plugin(${PROJECT_NAME})

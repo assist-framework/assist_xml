@@ -19,14 +19,14 @@
 #include <assist/visual/custom_gui/CustomGUI/NamespaceMapEntries.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::xml::imgui {
+namespace assist::visual::imgui {
 
 class XMLInspectorGui : public visual::BaseCustomGUI {
 public:
 
     XMLInspectorGui() {}
 
-    void draw_tree(XMLFactory::SPtr xml) {
+    void draw_tree(xml::XMLFactory::SPtr xml) {
         if (xml->getChilds().empty()) {
             ImGui::Text(xml->getTypeName().c_str());
         } else {
@@ -41,7 +41,7 @@ public:
     }
 
     void draw(visual::MainWindow *) {
-        for (auto it = XMLFactory::getRoot()->getChilds().cbegin();it!=XMLFactory::getRoot()->getChilds().cend();it++) {
+        for (auto it = xml::XMLFactory::getRoot()->getChilds().cbegin();it!=xml::XMLFactory::getRoot()->getChilds().cend();it++) {
             draw_tree(*it);
         }
     }

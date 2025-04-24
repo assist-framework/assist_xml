@@ -12,7 +12,7 @@
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 
 
-namespace assist::visual {
+namespace assist::xml::CustomGui {
 
 
 void CustomGui::loadFromXml(CustomGui* cg, core::helper::TreeElement::SPtr e) {
