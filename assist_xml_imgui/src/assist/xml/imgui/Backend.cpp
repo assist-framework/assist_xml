@@ -6,7 +6,6 @@
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/xml/XMLInternalDataLoading.h>
 
 namespace assist::xml::Backend {
 

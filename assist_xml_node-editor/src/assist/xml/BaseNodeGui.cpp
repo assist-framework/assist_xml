@@ -41,6 +41,7 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 //virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
 
 void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+    std::cout << "LOAD GUI CALLBACK" << std::endl;
 ////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
 
 //    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
