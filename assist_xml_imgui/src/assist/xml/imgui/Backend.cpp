@@ -32,7 +32,7 @@ void saveToXml(assist::visual::Backend * backend, core::helper::TreeElement::SPt
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
 
-    xml::XMLFactory::getRoot()->save<visual::WindowBackend>(backend->getBackend(),currXmlElem);
+    xml::XMLFactory::getRoot()->save(backend->getBackend(),typeid(*backend->getBackend()),currXmlElem);
 }
 
 int backend = xml::XMLFactory::add<visual::Backend>(saveToXml, loadFromXml);

@@ -79,21 +79,10 @@ void load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
 //}
 
 void save(visual::BaseCustomGUI * gui, core::helper::TreeElement::SPtr currXmlElem) {
-//    std::cout << "SAVE " << gui->getName() << std::endl;
-
-//    core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(gui->getClassName());
-
-//    component->setAttribute("name", gui->getName().c_str());
-//    component->setAttribute("id", gui->getId());
-
     for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
-
-//    gui->saveToXml(component);
-
-//    currXmlElem->insertEndChild(component);
 }
 
 int customgui = xml::XMLFactory::add<visual::BaseCustomGUI>(save, load);

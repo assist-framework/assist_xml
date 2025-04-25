@@ -23,4 +23,4 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME} assist_core assist_xml assist_glfw)
 
-assist_create_plugin(${PROJECT_NAME})
+assist_create_autoload(${PROJECT_NAME} assist_core assist_xml assist_glfw)
