@@ -11,9 +11,14 @@
 namespace assist::xml::Backend {
 
 void loadBackendFromXML(assist::visual::Backend * mw,core::helper::TreeElement::SPtr currXmlElem) {
-    XMLInternalDataLoading::SPtr loader(new XMLInternalDataLoading(currXmlElem));
-    loader->initFromXML(mw->getBackend(),typeid(*mw->getBackend()));
-    mw->setInternalDataLoading(loader);
+//    XMLInternalDataLoading::SPtr loader(new XMLInternalDataLoading(currXmlElem));
+//    loader->initFromXML(mw->getBackend(),typeid(*mw->getBackend()));
+//    mw->setInternalDataLoading(loader);
+
+    for (auto it=currXmlElem->childs().cbegin();it!=currXmlElem->childs().cend();it++) {
+        if ((*it)->Value() == mw->getBackend()->getClassName())
+            xml::XMLFactory::getRoot()->load(mw->getBackend(),typeid(*mw->getBackend()),*it);
+    }
 }
 
 void loadFromXml(assist::visual::Backend * mw, core::helper::TreeElement::SPtr currXmlElem) {

@@ -6,6 +6,7 @@ add_assist_plugin(assist_xml)
 add_assist_plugin(assist_xml_core)
 add_assist_plugin(assist_xml_imgui)
 add_assist_plugin(assist_xml_glfw)
+add_assist_plugin(assist_xml_node-editor)
 #add_assist_plugin(assist_xml_gl)
 #add_assist_plugin(assist_xml_imgui_gl)
 
