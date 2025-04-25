@@ -114,6 +114,30 @@ protected:
 
 };
 
+
+class CommentTreeElement : public core::helper::TreeElement {
+public:
+    static inline TreeElement::SPtr create(const std::string & name) {
+        TreeElement::SPtr res(new CommentTreeElement(name));
+        res->setThis(res);
+        return res;
+    }
+private:
+    CommentTreeElement(const std::string & s) : TreeElement(s) {}
+};
+
+class NewLineTreeElement : public core::helper::TreeElement {
+public:
+    static inline TreeElement::SPtr create() {
+        TreeElement::SPtr res(new NewLineTreeElement());
+        res->setThis(res);
+        return res;
+    }
+private:
+    NewLineTreeElement() : TreeElement("") {}
+};
+
+
 template<>
 inline void TreeElement::getAttribute<std::string>(const std::string & key,std::string & v) {
     if (!Attribute(key)) return;

@@ -20,6 +20,8 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
         root->insertEndChild(plugin);
     }
 
+    root->insertEndChild(core::helper::NewLineTreeElement::create());
+
     //data
     if (c->getDatas().size()) {
         assist::core::helper::TreeElement::SPtr datanode = assist::core::helper::TreeElement::create("DataNode");
@@ -28,6 +30,8 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
         }
         root->insertEndChild(datanode);
     }
+
+    root->insertEndChild(core::helper::NewLineTreeElement::create());
 
     //other
     for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {

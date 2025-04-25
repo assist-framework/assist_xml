@@ -1,10 +1,12 @@
-//#include <assist/core/model/Base.h>
-//#include <assist/xml/XMLFactory.h>
+#include <assist/core/model/Base.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/visual/NodeEditor.h>
 
-//namespace assist::xml::NodeEditor {
+
+namespace assist::xml::NodeEditor {
 
 
-//    void loadTagColor(core::helper::TreeElement::SPtr c) {
+void loadTagColor(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
 //        for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
 //            core::helper::TreeElement::SPtr e = *it;
 
@@ -18,7 +20,30 @@
 //                m_tag_color[tag] = color;
 //            }
 //        }
-//    }
+}
+
+void loadNodes(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
+    for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
+        if (! (*it)->Attribute("name")) {
+            std::cerr << "Cannot load " << (*it)->Value() << " without name" << std::endl;
+            return;
+        }
+
+        auto node = assist::core::Context::getRootContext()->getNode((*it)->Attribute("name")).lock();
+        if (node == NULL) {
+            std::cerr << "Cannot find node with name " << (*it)->Attribute("name") << std::endl;
+            return;
+        }
+
+    }
+
+
+}
+
+void loadGroups(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
+
+}
+
 
 //    core::BaseNode::SPtr findNode(core::helper::TreeElement::SPtr c) {
 //        if (! c->Attribute("name")) return NULL;
@@ -67,102 +92,62 @@
 ////    } else {
 ////
 ////    }
-//    }
+// }
 
-//    void loadFromXml(core::helper::TreeElement::SPtr c) {
-//        update();
-//        for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
-//            if (c->Value() == "TagColor") loadTagColor(c);
-//        }
+void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
+    ed->clear();
+    for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
+        if ((*it)->Value() == "TagColor") loadTagColor(ed,(*it));
+        else if ((*it)->Value() == "Nodes") loadNodes(ed,(*it));
+        else if ((*it)->Value() == "Groups") loadGroups(ed,(*it));
+    }
+}
 
-//        for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
-//            core::helper::TreeElement::SPtr e = *it;
-//            size_t id;
-//            e->getAttribute("id",id);
+void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) {
+    for (auto itd=ed->getParams().cbegin();itd!=ed->getParams().cend();itd++) {
+        auto d = (*itd);
+        currXmlElem->setAttribute(d->getName(), d->getValueString());
+    }
 
-//            if (e->Value() == std::string("TagColor"))  continue;
+    core::helper::TreeElement::SPtr tagColor = core::helper::TreeElement::create("TagColor");
+    for (auto it=ed->getTagColors().cbegin();it!=ed->getTagColors().cend();it++) {
+       core::helper::TreeElement::SPtr t = core::helper::TreeElement::create("Tag");
+       t->setAttribute("tag",it->first);
+       t->setAttribute("color",it->second);
+       tagColor->insertEndChild(t);
+    }
+    if (!tagColor->childs().empty())
+       currXmlElem->insertEndChild(tagColor);
 
+    auto ctx = core::Context::getRootContext();
+    core::helper::TreeElement::SPtr nodegui = core::helper::TreeElement::create("Nodes");
+    for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++) {
+        auto gui = (*it)->internalData().get<visual::BaseNodeGui>();
+        if (gui == NULL) continue;
 
-//#ifdef ASSIST_COMPATIBILITY
-//            if (e->Value() == std::string("Node")) {
-//                size_t id;
-//                e->getAttribute("id",id);
+        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create(gui->getClassName());
 
-//                for (unsigned i=0;i<e->childs().size();i++) {
-//                    if (e->childs()[i]->Value() == "NodeTaskGui") {
-//                        std::cerr << "Warning you are using an old formal for your scene save/reload" << std::endl;
-//                        e->childs()[i]->setAttribute("id",id);
-//                        loadNode(e->childs()[i]);
-////                        return;
-//                    } else if (e->childs()[i]->Value() == "DataNodeGui") {
-//                        std::cerr << "Warning you are using an old formal for your scene save/reload" << std::endl;
-//                        e->childs()[i]->setAttribute("id",id);
-//                        loadNode(e->childs()[i]);
-////                        return;
-//                    } else if (e->childs()[i]->Value() == "Group") {
-//                        std::cerr << "Warning you are using an old formal for your scene save/reload" << std::endl;
-//                        e->childs()[i]->setAttribute("id",id);
-//                        loadNode(e->childs()[i]);
-////                        return;
-//                    }
-//                }
-//            }
-//#endif
-//            loadNode(e);
-//        }
-//    }
+        _elem->setAttribute("name",(*it)->getName());
+        xml::XMLFactory::getRoot()->save(gui.get(),typeid(*gui.get()),_elem);
+        nodegui->insertEndChild(_elem);
+    }
 
-//    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-//        core::helper::TreeElement::SPtr context = core::helper::TreeElement::create(getClassName());
-////        ctx->internalData().saveToXml(root);
-////        node->insertEndChild(root);
+    if (!nodegui->childs().empty())
+        currXmlElem->insertEndChild(nodegui);
 
-////        core::helper::TreeElement::SPtr context = core::helper::TreeElement::create("Context");
+    core::helper::TreeElement::SPtr nodegroups = core::helper::TreeElement::create("Groups");
+    for (auto it=visual::NodeEditor::getContext()->getGroups().cbegin();it!=visual::NodeEditor::getContext()->getGroups().cend();it++) {
+        auto group = (*it);
+        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create((*it)->getClassName());
+        // _elem->setAttribute("id", (*it)->getId());
+        xml::XMLFactory::getRoot()->save(group.get(),typeid(*group.get()),_elem);
+        nodegroups->insertEndChild(_elem);
+    }
 
-//        core::helper::TreeElement::SPtr tagColor = core::helper::TreeElement::create("TagColor");
-//        for (auto it=m_tag_color.cbegin();it!=m_tag_color.cend();it++) {
-//            core::helper::TreeElement::SPtr t = core::helper::TreeElement::create("Tag");
-//            t->setAttribute("tag",it->first);
-//            t->setAttribute("color",it->second);
-//            tagColor->insertEndChild(t);
-//        }
-//        if (!tagColor->childs().empty())
-//            context->insertEndChild(tagColor);
+    if (!nodegroups->childs().empty())
+       currXmlElem->insertEndChild(nodegroups);
+}
 
-//        auto ctx = core::Context::getRootContext();
-//        //First we export datas
-//        for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++)
-//        {
-//            auto gui = (*it)->internalData().get<BaseNodeGui>();
-//            if (gui == NULL) continue;
+int res = XMLFactory::add<visual::NodeEditor>(&save,&load);
 
-
-//            core::helper::TreeElement::SPtr _elem;
-//            if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-//                _elem = core::helper::TreeElement::create("DataNode");
-////                _elem->setAttribute("className", (*it)->getClassName());
-//            } else {
-//                _elem = core::helper::TreeElement::create((*it)->getClassName());
-//            }
-
-//            if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
-//            _elem->setAttribute("name", (*it)->getName());
-
-//            gui->saveToXml(_elem);
-
-//            context->insertEndChild(_elem);
-//        }
-
-////        for (auto it=ctx->getGroups().cbegin();it!=ctx->getGroups().cend();it++)
-////        {
-////            core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
-////            _elem->setAttribute("id", (*it)->getId());
-////            saveNodeInternalData((*it)->internalData() ,context,_elem);
-////        }
-
-//        currXmlElem->insertEndChild(context);
-//    }
-    
-//int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
-
-//}
+}

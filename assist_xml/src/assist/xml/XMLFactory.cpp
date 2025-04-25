@@ -1,6 +1,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <iostream>
 #include <tinyxml.h>
+#include <assist/xml/XmlLoader.h>
 
 namespace assist::xml {
 
@@ -9,28 +10,6 @@ XMLFactory * XMLFactory::getRoot() {
     if (root==NULL) root=new XMLFactory();
     return root;
 }
-
-class CommentTreeElement : public core::helper::TreeElement {
-public:
-    static inline TreeElement::SPtr create(const std::string & name) {
-        TreeElement::SPtr res(new CommentTreeElement(name));
-        res->setThis(res);
-        return res;
-    }
-private:
-    CommentTreeElement(const std::string & s) : TreeElement(s) {}
-};
-
-class NewLineTreeElement : public core::helper::TreeElement {
-public:
-    static inline TreeElement::SPtr create() {
-        TreeElement::SPtr res(new NewLineTreeElement());
-        res->setThis(res);
-        return res;
-    }
-private:
-    NewLineTreeElement() : TreeElement("") {}
-};
 
 static void recursive_load_from_xml(core::helper::TreeElement::SPtr & root, TiXmlElement * rootElement) {
     for (const TiXmlAttribute *attr = rootElement->FirstAttribute(); attr != 0; attr = attr->Next()) {
@@ -65,10 +44,10 @@ static void recursive_save_to_xml(const core::helper::TreeElement::SPtr & root, 
     for (auto it=root->childs().cbegin();it!=root->childs().cend();it++) {
         core::helper::TreeElement::SPtr e = *it;
 
-        if (std::dynamic_pointer_cast<CommentTreeElement>(e)) {
+        if (std::dynamic_pointer_cast<assist::core::helper::CommentTreeElement>(e)) {
             TiXmlComment t(e->Value().c_str());
             rootXml->InsertEndChild(t);
-        } else if (std::dynamic_pointer_cast<NewLineTreeElement>(e)) {
+        } else if (std::dynamic_pointer_cast<assist::core::helper::NewLineTreeElement>(e)) {
 
             class TiXmlNewLine : public TiXmlText {
             public:

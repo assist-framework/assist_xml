@@ -1,15 +1,18 @@
-//#include <assist/core/model/Base.h>
-//#include <assist/xml/XMLFactory.h>
+#include <assist/core/model/Base.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/visual/drawing/BaseNodeGui.h>
 
-//namespace assist::xml::BaseNodeGui {
+namespace assist::xml::BaseNodeGui {
 
-//void saveToXml(core::helper::TreeElement::SPtr baseNodeGui) override {
+void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+    // std::cout << "SAVE " << gui->getClassName() << std::endl;
+
 ////        core::InternalDataContainer::InternalDataWithParams::saveToXml(currXmlElem);
 
 ////        auto baseNodeGui = core::helper::TreeElement::create(getInternalDataName());
 
-//    for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-//        baseNodeGui->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+    for (auto itdp = gui->getParams().cbegin(); itdp != gui->getParams().cend(); itdp++)
+       baseNodeGui->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
 //    const auto & p = m_params[""];
 //    baseNodeGui->setAttribute("position",p.position);
@@ -33,11 +36,11 @@
 ////                baseNodeGui->insertEndChild(core::helper::TreeElement::create("HideWidget"));
 ////            }
 ////        }
-//}
+}
 
 //virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
 
-//void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
 ////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
 
 //    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
@@ -84,7 +87,7 @@
 ////            }
 ////        }
 
-//}
+}
 
 ////    static inline ImRect ImRect_Expanded(const ImRect& rect, float x, float y) {
 ////        auto result = rect;
@@ -96,6 +99,6 @@
 ////    }
 
 
-//int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
+int res = XMLFactory::add<visual::BaseNodeGui>(&save,&load);
 
-//}
+}
