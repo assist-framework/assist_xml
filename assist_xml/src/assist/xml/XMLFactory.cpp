@@ -51,6 +51,7 @@ core::helper::TreeElement::SPtr XmlLoader::load_document(const std::string filen
     }
 
     TiXmlElement * rootElement = doc.RootElement();
+    if (rootElement==NULL) return NULL;
     auto root = core::helper::TreeElement::create(rootElement->Value());
     recursive_load_from_xml(root,rootElement);
     return root;

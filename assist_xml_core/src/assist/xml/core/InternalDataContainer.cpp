@@ -6,18 +6,13 @@
 namespace assist::xml::InternalDataContainer {
 
 static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
-    // void InternalDataContainer::saveToXml(helper::TreeElement::SPtr currXmlElem) {
-    //     for (auto itd=m_internalData.cbegin();itd!=m_internalData.cend();itd++) {
-    //         core::InternalDataContainer::InternalData::SPtr d = (*itd).second;
-    //         d->saveToXml(currXmlElem);
-    //     }
-
-    //     //Save back all the unused XML elements
-    //     for (auto it=getXmlElements()->childs().cbegin();it!=getXmlElements()->childs().cend();it++) {
-    //         core::helper::TreeElement::SPtr e = *it;
-    //         currXmlElem->insertEndChild(e);
-    //     }
-    // }
+    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
+    for (auto it=c->cbegin();it!=c->cend();it++) {
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
+        xml::XMLFactory::getRoot()->save(it->second.get(),typeid(*it->second.get()),component);
+        root->insertEndChild(component);
+    }
+    parent->insertEndChild(root);
 }
 
 static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {

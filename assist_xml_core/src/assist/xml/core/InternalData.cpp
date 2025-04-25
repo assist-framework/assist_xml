@@ -13,12 +13,8 @@ void loadFromXml(core::InternalDataContainer::InternalData * id, core::helper::T
 }
 
 void saveToXml(core::InternalDataContainer::InternalData * id, core::helper::TreeElement::SPtr currXmlElem) {
-    helper::TreeElement::SPtr internalDataXml = helper::TreeElement::create(id->getClassName());
-
     for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++)
-        internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-
-    currXmlElem->insertEndChild(internalDataXml);
+        currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 }
 
 int res = assist::xml::XMLFactory::add<core::InternalDataContainer::InternalData>(&saveToXml, &loadFromXml);

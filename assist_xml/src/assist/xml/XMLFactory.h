@@ -112,9 +112,9 @@ private:
         const auto* abi_to = dynamic_cast<const __cxxabiv1::__class_type_info*>(&to);
         if (!abi_to) return false;
 
-        // Vérifier si "from" est aussi une classe polymorphe
-        const auto* abi_from = dynamic_cast<const __cxxabiv1::__class_type_info*>(&from);
-        if (!abi_from) return false;
+//        // Vérifier si "from" est aussi une classe polymorphe
+//        const auto* abi_from = dynamic_cast<const __cxxabiv1::__class_type_info*>(&from);
+//        if (!abi_from) return false;
 
         // Vérifier si un upcast est possible
         void* buffer = nullptr;
