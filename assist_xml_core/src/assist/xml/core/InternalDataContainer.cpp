@@ -17,12 +17,13 @@ static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPt
 
 static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
     XMLInternalDataLoading::SPtr loader(new XMLInternalDataLoading(parent));
-    loader->setXmlElements(c);
+
+    for (auto it=c->cbegin();it!=c->cend();it++) {
+        auto ptr = it->second.get();
+        loader->initFromXML(ptr,typeid(*it->second.get()));
+    }
+
     c->setInternalDataLoading(loader);
-    //    for (auto it=elem->childs().cbegin();it!=elem->childs().cend();it++) {
-    //        std::cout << "SET XML" << (*it)->Value() << std::endl;
-    //        setXmlElements((*it));
-    //    }
 }
 
 int res = XMLFactory::add<core::InternalDataContainer>(&save,&load);

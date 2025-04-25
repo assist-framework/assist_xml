@@ -15,11 +15,11 @@ namespace assist::xml::CustomGui {
 
 
 void load(visual::CustomGui* cg, core::helper::TreeElement::SPtr e) {
-//    clear_custom_gui();
+    cg->clear_custom_gui();
 
-//    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-//        createCustomGuiFromXml(*it);
-//    }
+    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+        cg->createCustomGUI((*it)->Value(),(*it)->attributes());
+    }
 }
 
 void save(visual::CustomGui * gui, core::helper::TreeElement::SPtr currXmlElem) {

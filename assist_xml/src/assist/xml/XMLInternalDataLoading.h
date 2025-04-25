@@ -1,9 +1,9 @@
 #include <assist/core/Context.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::xml::InternalDataContainer {
+namespace assist::xml {
 
-class XMLInternalDataLoading : public core::InternalDataContainer::InternalDataLoading {
+class XMLInternalDataLoading : public core::InternalLoadingOwner::InternalDataLoading {
 public:
 
     typedef std::shared_ptr<XMLInternalDataLoading> SPtr;
@@ -35,26 +35,18 @@ public:
 
     }
 
-    void internalDataCreated(core::InternalDataContainer::InternalData * i) override {
-        initFromXML(i);
+    void componentCreated(void * i,const std::type_info & t) override {
+        initFromXML(i,t);
     }
 
-    inline void setXmlElements(core::InternalDataContainer * c) {
-        for (auto it=c->cbegin();it!=c->cend();it++) {
-            auto ptr = it->second.get();
-            initFromXML(ptr);
-        }
-    }
-
-
-    inline void initFromXML(core::InternalDataContainer::InternalData * po) {
+    inline void initFromXML(void * po,const std::type_info & t) {
         // if (m_loadedXMLElements==NULL) return;
 
         //Find if internal data has already been loaded from view file
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == po->getClassName()) {
+            if (m_loadedXMLElements->childs()[i]->Value() == core::helper::NameDecoder::decodeClassName(t)) {
                 // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
-                xml::XMLFactory::load<core::InternalDataContainer::InternalData>(po, m_loadedXMLElements->childs()[i]);
+                xml::XMLFactory::load(po, t, m_loadedXMLElements->childs()[i]);
                 m_loadedXMLElements->removeChild(m_loadedXMLElements->childs()[i]);
                 return;
             }
