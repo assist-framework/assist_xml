@@ -10,7 +10,7 @@ public:
     typedef std::shared_ptr<XmlLoadingNodeGuiCallback> SPtr;
 
     XmlLoadingNodeGuiCallback(assist::core::helper::TreeElement::SPtr xml)
-        : m_loadedXMLElements(xml) {}
+    : m_loadedXMLElements(xml) {}
 
     bool empty() override {
         return m_loadedXMLElements == NULL;
@@ -87,7 +87,7 @@ void loadNodes(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
             node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(*it));
         } else {
             // std::cout << "INIT NOW" << std::endl;
-            xml::XMLFactory::getRoot()->load(gui.get(),typeid(*gui.get()),*it);
+            xml::XMLFactory::getRoot()->load(gui,*it);
         }
     }
 
@@ -183,7 +183,7 @@ void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) 
         core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create(gui->getClassName());
 
         _elem->setAttribute("name",(*it)->getName());
-        xml::XMLFactory::getRoot()->save(gui.get(),typeid(*gui.get()),_elem);
+        xml::XMLFactory::getRoot()->save(gui,_elem);
         nodegui->insertEndChild(_elem);
     }
 
@@ -195,7 +195,7 @@ void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) 
         auto group = (*it);
         core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create((*it)->getClassName());
         // _elem->setAttribute("id", (*it)->getId());
-        xml::XMLFactory::getRoot()->save(group.get(),typeid(*group.get()),_elem);
+        xml::XMLFactory::getRoot()->save(group,_elem);
         nodegroups->insertEndChild(_elem);
     }
 

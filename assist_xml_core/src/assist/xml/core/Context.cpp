@@ -26,7 +26,7 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
     if (c->getDatas().size()) {
         assist::core::helper::TreeElement::SPtr datanode = assist::core::helper::TreeElement::create("DataNode");
         for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
-            xml::XMLFactory::save((*it).get(),(*it)->getDataTypeInfo(),datanode);
+            xml::XMLFactory::save(*it,datanode);
         }
         root->insertEndChild(datanode);
     }
@@ -37,7 +37,7 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
     for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) continue;
 
-        xml::XMLFactory::save((*it).get(),(*it)->getTypeInfo(),root);
+        xml::XMLFactory::save(*it,root);
     }
 
     parent->insertEndChild(root);
@@ -158,7 +158,7 @@ static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::
 
    c->addNode(dataNode);
    steal_connections(dataNode,e,connections);
-   xml::XMLFactory::load(dataNode.get(),dataNode->getDataTypeInfo(),e);
+   xml::XMLFactory::load(dataNode,e);
 }
 
 static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {
@@ -177,7 +177,7 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::
 
    c->addNode(obj);
    steal_connections(obj,e,connections);
-   xml::XMLFactory::load(obj.get(),obj->getTypeInfo(),e);
+   xml::XMLFactory::load(obj,e);
 }
 
 static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {

@@ -6,9 +6,7 @@ namespace assist::xml::imgui {
 
 static inline bool save_file(const std::string & filename) {
     assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Factory");//first level (i.e. Factory) will be ignored when save document
-    bool saved = assist::xml::XMLFactory::getRoot()->save(assist::core::Context::getRootContext(),
-                                                          typeid(assist::core::Context),
-                                                          root);
+    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(),root);
 
     if (! saved) {
         std::cerr << "Cannot save Context" << std::endl;
@@ -36,9 +34,7 @@ static inline bool save_file(const std::string & filename) {
     }
 
     assist::core::helper::TreeElement::SPtr view = assist::core::helper::TreeElement::create("View");//first level (i.e. Factory) will be ignored when save document
-    bool saved_view = assist::xml::XMLFactory::getRoot()->save(&assist::core::Context::getRootContext()->internalData(),
-                                                               typeid(assist::core::InternalDataContainer),
-                                                               view);
+    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(),view);
     if (! saved_view) {
         std::cerr << "Cannot save View Context" << std::endl;
         return false;
@@ -72,9 +68,7 @@ public:
                 return;
             }
 
-            bool success = assist::xml::XMLFactory::getRoot()->load(assist::core::Context::getRootContext(),
-                                                                    typeid(assist::core::Context),
-                                                                    loaded);
+            bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(),loaded);
 
             if (success)
                 assist::core::helper::FileRepository::setScenePath(m_openFileDialog.GetSelected().string());

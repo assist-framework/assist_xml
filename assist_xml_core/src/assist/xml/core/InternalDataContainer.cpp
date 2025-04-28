@@ -52,7 +52,7 @@ public:
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
             if (m_loadedXMLElements->childs()[i]->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
                 // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
-                assist::xml::XMLFactory::load(po, t, m_loadedXMLElements->childs()[i]);
+                assist::xml::XMLFactory::load(po,t,m_loadedXMLElements->childs()[i]);
                 m_loadedXMLElements->removeChild(m_loadedXMLElements->childs()[i]);
                 return;
             }
@@ -92,7 +92,7 @@ static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPt
     assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
     for (auto it=c->cbegin();it!=c->cend();it++) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
-        xml::XMLFactory::getRoot()->save(it->second.get(),typeid(*it->second.get()),component);
+        xml::XMLFactory::getRoot()->save(it->second,component);
         root->insertEndChild(component);
     }
     parent->insertEndChild(root);

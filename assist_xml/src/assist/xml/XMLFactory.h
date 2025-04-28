@@ -50,9 +50,25 @@ public:
     }
 
     template<class T>
-    static inline bool save(void * data,core::helper::TreeElement::SPtr src) {
+    static inline bool save(T * data,core::helper::TreeElement::SPtr src) {
         return save(data,typeid(T),src);
     }
+
+    template<class T>
+    static inline bool save(std::shared_ptr<T> data,core::helper::TreeElement::SPtr src) {
+        return save(data.get(),typeid(T),src);
+    }
+
+    template<class T>
+    static inline bool load(T * data,core::helper::TreeElement::SPtr src) {
+        return load(data,typeid(T),src);
+    }
+
+    template<class T>
+    static inline bool load(std::shared_ptr<T> data,core::helper::TreeElement::SPtr src) {
+        return load(data.get(),typeid(T),src);
+    }
+
 
     static inline bool save(void * data,const std::type_info & t,assist::core::helper::TreeElement::SPtr root) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
@@ -63,11 +79,6 @@ public:
 
         std::cerr << "Cannot find save function for type " << core::helper::NameDecoder::decodeFullName(t) << std::endl;
         return false;
-    }
-
-    template<class T>
-    static inline bool load(void * data,core::helper::TreeElement::SPtr src) {
-        return load(data,typeid(T),src);
     }
 
     static bool load(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {

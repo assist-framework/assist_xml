@@ -25,16 +25,21 @@ static void save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent)
 
     save_value(c,data);
     for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-        xml::XMLFactory::getRoot()->save((*it).get(),typeid(*(*it).get()),data);
+        xml::XMLFactory::save(*it,data);
     }
 
     parent->insertEndChild(data);
 }
 
 static void load(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
-    std::cout << "LOAD DATA " << core::helper::NameDecoder::decodeFullName(c->getDataTypeInfo()) << std::endl;
+    for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
+        xml::XMLFactory::load(*it,parent);
+    }
 
-
+    if (parent->Attribute("value")) {
+        std::string value(parent->Attribute("value"));
+        c->setValueString(value.c_str());
+    }
 }
 
 

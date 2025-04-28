@@ -51,6 +51,10 @@ namespace assist::xml::BaseConnectable {
 // }
 
 static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+    std::cout << "SAVE CONNECTABLE" << std::endl;
+    std::cout << "POPO : " << c->getName() << std::endl;
+
+
     std::vector<core::BaseConnectable*> inputs;
     c->getInputs(inputs);
     if (inputs.size()) {
@@ -85,16 +89,16 @@ int res = XMLFactory::add<core::BaseConnectable>(&save,&load);
 
 
 
-namespace assist::xml::BaseDataContainer {
+// namespace assist::xml::BaseDataContainer {
 
-static void save(core::BaseDataContainer * c, core::helper::TreeElement::SPtr component) {
+// static void save(core::BaseDataContainer * c, core::helper::TreeElement::SPtr component) {
 
-}
+// }
 
-static void load(core::BaseDataContainer * c, core::helper::TreeElement::SPtr parent) {
-    std::cerr << "LOAD BaseDataContainer " << std::endl;
-}
+// static void load(core::BaseDataContainer * c, core::helper::TreeElement::SPtr parent) {
+//     std::cerr << "LOAD BaseDataContainer " << std::endl;
+// }
 
-int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
+// int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
 
-}
+// }

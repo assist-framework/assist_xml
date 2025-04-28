@@ -15,9 +15,11 @@ void loadBackendFromXML(assist::visual::Backend * mw,core::helper::TreeElement::
 //    mw->setInternalDataLoading(loader);
 
     for (auto it=currXmlElem->childs().cbegin();it!=currXmlElem->childs().cend();it++) {
-        if ((*it)->Value() == mw->getBackend()->getClassName())
-            xml::XMLFactory::getRoot()->load(mw->getBackend(),typeid(*mw->getBackend()),*it);
+        if ((*it)->Value() == mw->getBackend()->getClassName()) {
+            xml::XMLFactory::load(mw->getBackend(),typeid(*mw->getBackend()),*it);
+        }
     }
+
 }
 
 void loadFromXml(assist::visual::Backend * mw, core::helper::TreeElement::SPtr currXmlElem) {
@@ -31,9 +33,17 @@ void saveToXml(assist::visual::Backend * backend, core::helper::TreeElement::SPt
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
 
-    xml::XMLFactory::getRoot()->save(backend->getBackend(),typeid(*backend->getBackend()),currXmlElem);
+    xml::XMLFactory::save(backend->getBackend(),currXmlElem);
 }
 
 int backend = xml::XMLFactory::add<visual::Backend>(saveToXml, loadFromXml);
+
+
+
+// void loadWindowBackend(assist::visual::WindowBackend * mw, core::helper::TreeElement::SPtr currXmlElem) {}
+
+// void saveWindowBackend(assist::visual::WindowBackend * backend, core::helper::TreeElement::SPtr currXmlElem) {}
+
+// int window_backend = xml::XMLFactory::add<visual::WindowBackend>(saveWindowBackend, loadWindowBackend);
 
 }
