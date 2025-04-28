@@ -33,11 +33,11 @@ public:
     }
 
     void componentCreated(void * po,const std::type_info & t) override {
+        if (! core::helper::AbiCast::can_dynamic_cast(typeid(visual::BaseNodeGui),t)) return;
+
         //Find if internal data has already been loaded from view file
-        if (m_loadedXMLElements->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
-            assist::xml::XMLFactory::load(po, t, m_loadedXMLElements);
-            m_loadedXMLElements = NULL;
-        }
+        assist::xml::XMLFactory::load(po, t, m_loadedXMLElements);
+        m_loadedXMLElements = NULL;
     }
 
     static SPtr create(assist::core::helper::TreeElement::SPtr e) {
@@ -49,53 +49,39 @@ private:
 };
 
 void loadTagColor(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
-//        for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
-//            core::helper::TreeElement::SPtr e = *it;
+    std::string tag;
+    Vec4f color;
 
-//            if (e->Value() == std::string("Tag")) {
-//                std::string tag;
-//                Vec4f color;
+    c->getAttribute("tag",tag);
+    c->getAttribute("color",color);
 
-//                e->getAttribute("tag",tag);
-//                e->getAttribute("color",color);
-
-//                m_tag_color[tag] = color;
-//            }
-//        }
+    ed->setTagColors(tag,color);
 }
 
-void loadNodes(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
-    for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
-        if (! (*it)->Attribute("name")) {
-            std::cerr << "Cannot load " << (*it)->Value() << " without name" << std::endl;
-            return;
-        }
-
-        auto node = assist::core::Context::getRootContext()->getNode((*it)->Attribute("name")).lock();
-        if (node == NULL) {
-            std::cerr << "Cannot find node with name " << (*it)->Attribute("name") << std::endl;
-            return;
-        }
-
-        // std::cout << "FOUND NODE" << std::endl;
-        // ed->setNotifyer(NodeEditorLoading::create(*it));
-
-        auto gui = node->internalData().get<visual::BaseNodeGui>();
-
-        if (gui == NULL) {
-            // std::cout << "INIT LATER" << std::endl;
-            node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(*it));
-        } else {
-            // std::cout << "INIT NOW" << std::endl;
-            xml::XMLFactory::getRoot()->load(gui,*it);
-        }
+void loadNode(visual::NodeEditor * /*ed*/, core::helper::TreeElement::SPtr c) {
+    if (! c->Attribute("name")) {
+        std::cerr << "Cannot load " << c->Value() << " without name" << std::endl;
+        return;
     }
 
+    auto node = assist::core::Context::getRootContext()->getNode(c->Attribute("name")).lock();
+    if (node == NULL) {
+        std::cerr << "Cannot find node with name " << c->Attribute("name") << std::endl;
+        return;
+    }
 
+    auto gui = node->internalData().get<visual::BaseNodeGui>();
+
+    //if the node-component is not yet created, we save the XML data
+    //Indeed we don't know yet which class to create since we don't have any Factory to create the type
+    //As soon as the component is created we load the data from the callback
+    if (gui == NULL) node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
+    else xml::XMLFactory::load(gui,c);
 }
 
-void loadGroups(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
-
+void loadGroup(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
+    visual::GroupNodeGui::SPtr group = ed->createGroup();
+    xml::XMLFactory::load(group,c);
 }
 
 
@@ -151,9 +137,9 @@ void loadGroups(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
 void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     ed->clear();
     for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
-        if ((*it)->Value() == "TagColor") loadTagColor(ed,(*it));
-        else if ((*it)->Value() == "Groups") loadGroups(ed,(*it));
-        else if ((*it)->Value() == "Nodes") loadNodes(ed,(*it));
+        if ((*it)->Value() == "Tag") loadTagColor(ed,(*it));
+        else if ((*it)->Value() == "Group") loadGroup(ed,(*it));
+        else if ((*it)->Value() == "Node") loadNode(ed,(*it));
         else std::cerr << (*it)->Value() << " not valid in loading NodeEditor" << std::endl;
     }
 }
@@ -164,43 +150,35 @@ void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) 
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
 
-    core::helper::TreeElement::SPtr tagColor = core::helper::TreeElement::create("TagColor");
     for (auto it=ed->getTagColors().cbegin();it!=ed->getTagColors().cend();it++) {
-       core::helper::TreeElement::SPtr t = core::helper::TreeElement::create("Tag");
-       t->setAttribute("tag",it->first);
-       t->setAttribute("color",it->second);
-       tagColor->insertEndChild(t);
+        core::helper::TreeElement::SPtr t = core::helper::TreeElement::create("Tag");
+        t->setAttribute("tag",it->first);
+        t->setAttribute("color",it->second);
+        currXmlElem->insertEndChild(t);
     }
-    if (!tagColor->childs().empty())
-       currXmlElem->insertEndChild(tagColor);
 
     auto ctx = core::Context::getRootContext();
-    core::helper::TreeElement::SPtr nodegui = core::helper::TreeElement::create("Nodes");
     for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++) {
         auto gui = (*it)->internalData().get<visual::BaseNodeGui>();
         if (gui == NULL) continue;
 
-        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create(gui->getClassName());
+        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Node");
+        // core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create(gui->getClassName());
 
         _elem->setAttribute("name",(*it)->getName());
-        xml::XMLFactory::getRoot()->save(gui,_elem);
-        nodegui->insertEndChild(_elem);
+        xml::XMLFactory::save(gui,_elem);
+        currXmlElem->insertEndChild(_elem);
     }
 
-    if (!nodegui->childs().empty())
-        currXmlElem->insertEndChild(nodegui);
 
-    core::helper::TreeElement::SPtr nodegroups = core::helper::TreeElement::create("Groups");
     for (auto it=visual::NodeEditor::getContext()->getGroups().cbegin();it!=visual::NodeEditor::getContext()->getGroups().cend();it++) {
         auto group = (*it);
-        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create((*it)->getClassName());
+        core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create("Group");
+        // core::helper::TreeElement::SPtr _elem = core::helper::TreeElement::create((*it)->getClassName());
         // _elem->setAttribute("id", (*it)->getId());
-        xml::XMLFactory::getRoot()->save(group,_elem);
-        nodegroups->insertEndChild(_elem);
+        xml::XMLFactory::save(group,_elem);
+        currXmlElem->insertEndChild(_elem);
     }
-
-    if (!nodegroups->childs().empty())
-       currXmlElem->insertEndChild(nodegroups);
 }
 
 int res = XMLFactory::add<visual::NodeEditor>(&save,&load);

@@ -92,7 +92,7 @@ static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPt
     assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
     for (auto it=c->cbegin();it!=c->cend();it++) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
-        xml::XMLFactory::getRoot()->save(it->second,component);
+        xml::XMLFactory::save(it->second,component);
         root->insertEndChild(component);
     }
     parent->insertEndChild(root);

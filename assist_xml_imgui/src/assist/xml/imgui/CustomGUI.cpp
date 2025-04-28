@@ -29,7 +29,7 @@ void save(visual::CustomGui * gui, core::helper::TreeElement::SPtr currXmlElem) 
 
     for (auto it=gui->getCustomGui().cbegin();it!=gui->getCustomGui().cend();it++) {
         core::helper::TreeElement::SPtr gui = core::helper::TreeElement::create((*it)->getClassName());
-        xml::XMLFactory::getRoot()->save(*it,gui);
+        xml::XMLFactory::save(*it,gui);
         currXmlElem->insertEndChild(gui);
     }
 }

@@ -18,7 +18,7 @@ void save(visual::NodeView * v,core::helper::TreeElement::SPtr c) {
         xml::XMLFactory::save(*itd,c);
     }
 
-    // xml::XMLFactory::getRoot()->save(v->getMenu(),typeid(*v->getMenu()),c);
+    // xml::XMLFactory::save(v->getMenu(),typeid(*v->getMenu()),c);
 }
     
 int res = XMLFactory::add<visual::NodeView>(&save,&load);

@@ -11,22 +11,24 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 
 ////        auto baseNodeGui = core::helper::TreeElement::create(getInternalDataName());
 
-    for (auto itdp = gui->getParams().cbegin(); itdp != gui->getParams().cend(); itdp++)
-       baseNodeGui->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+    for (auto itdp = gui->getParams().cbegin(); itdp != gui->getParams().cend(); itdp++) {
+       xml::XMLFactory::save(*itdp, baseNodeGui);
+    }
 
-    const auto & p = gui->getContextParams()[""];
-    baseNodeGui->setAttribute("position",p.position);
-    baseNodeGui->setAttribute("size",p.size);
+    const auto & default_params = gui->getContextParams()[""];
+    baseNodeGui->setAttribute("position",default_params.position);
+    baseNodeGui->setAttribute("size",default_params.size);
 
-//    for (auto it=m_params.cbegin();it!=m_params.cend();it++) {
-//        if (it->first.empty()) continue;
+    const auto & params = gui->getContextParams();
+    for (auto it=params.cbegin();it!=params.cend();it++) {
+       if (it->first.empty()) continue;
 
-//        auto view_node = core::helper::TreeElement::create("Param");
-//        view_node->setAttribute("context",it->first);
-//        view_node->setAttribute("position",it->second.position);
-//        view_node->setAttribute("size",it->second.size);
-//        baseNodeGui->insertEndChild(view_node);
-//    }
+       auto view_node = core::helper::TreeElement::create("Param");
+       view_node->setAttribute("context",it->first);
+       view_node->setAttribute("position",it->second.position);
+       view_node->setAttribute("size",it->second.size);
+       baseNodeGui->insertEndChild(view_node);
+    }
 
 //    save_pin_export(baseNodeGui);
 
@@ -43,8 +45,8 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
 ////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
 
-    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-        gui->setAttribute(it->first, it->second);
+    for (auto it=gui->getParams().cbegin(); it!=gui->getParams().cend(); it++) {
+        xml::XMLFactory::load(*it, loadedInternalData);
     }
 
     auto & p = gui->getContextParams()[""];
@@ -54,15 +56,16 @@ void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInter
 ////        auto node = getNode().lock();
 ////        if (! node) return;
 
-////        for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
-////            auto c = loadedInternalData->childs()[i];
-////            if (c->Value() == "Param") {
-////                std::string cid("");
-////                c->getAttribute("context",cid);
-////                auto & param = m_params[cid];
-////                c->getAttribute("position",param.position);
-////                c->getAttribute("size",param.size);
-////            } else if (c->Value() == "ParamExportOut") {
+    for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
+        auto c = loadedInternalData->childs()[i];
+        if (c->Value() == "Param") {
+            std::string cid("");
+            c->getAttribute("context",cid);
+            auto & param = gui->getContextParams()[cid];
+            c->getAttribute("position",param.position);
+            c->getAttribute("size",param.size);
+        }
+        // else if (c->Value() == "ParamExportOut") {
 ////                std::string name;
 ////                c->getAttribute("name",name);
 ////                auto p = node->getConnectable(name,"OUTPUT");
@@ -85,7 +88,7 @@ void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInter
 ////            } else if (c->Value() == "HideWidget") {
 ////                node->internalData().get_or_create<HideWidget>();
 ////            }
-////        }
+    }
 
 }
 
