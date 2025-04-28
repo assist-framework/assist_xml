@@ -9,5 +9,5 @@ add_assist_plugin(assist_xml_glfw)
 add_assist_plugin(assist_xml_node-editor)
 #add_assist_plugin(assist_xml_gl)
 #add_assist_plugin(assist_xml_imgui_gl)
-
+add_assist_plugin(assist_xml_sofa)
 
