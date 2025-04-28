@@ -4,85 +4,49 @@
 
 namespace assist::xml::NodeEditor {
 
-class NodeEditorLoading : public core::CreationNotifyer::InternalNotifyer {
+class XmlLoadingNodeGuiCallback : public assist::core::CreationCallback {
 public:
 
-    typedef std::shared_ptr<NodeEditorLoading> SPtr;
+    typedef std::shared_ptr<XmlLoadingNodeGuiCallback> SPtr;
 
-    NodeEditorLoading(core::helper::TreeElement::SPtr xml)
-    : m_loadedXMLElements(xml) {}
+    XmlLoadingNodeGuiCallback(assist::core::helper::TreeElement::SPtr xml)
+        : m_loadedXMLElements(xml) {}
+
+    bool empty() override {
+        return m_loadedXMLElements == NULL;
+    }
 
     bool has(const std::string & type) override {
-        for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == type) {
-                return true;
-            }
+        if (m_loadedXMLElements->Value() == type) {
+            return true;
         }
 
         return false;
     }
 
     void clear(const std::string & type) {
-        std::vector<core::helper::TreeElement::SPtr> to_remove;
-        for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == type) {
-                to_remove.push_back(m_loadedXMLElements->childs()[i]);
-            }
+        if (m_loadedXMLElements->Value() != type) {
+            std::cerr << "Error trying to delete a callback with wrong name" << std::endl;
+            return;
         }
-
-        //Delete XML component: avoids saving it twice afterwards
-        for (unsigned i=0;i<to_remove.size();i++)
-            m_loadedXMLElements->removeChild(to_remove[i]);
-
+        m_loadedXMLElements = NULL;
     }
 
-    void componentCreated(void * i,const std::type_info & t) override {
-        std::cout << "CALL CREATE" << std::endl;
-        initFromXML(i,t);
-    }
-
-    inline void initFromXML(void * po,const std::type_info & t) {
-        // if (m_loadedXMLElements==NULL) return;
-
+    void componentCreated(void * po,const std::type_info & t) override {
         //Find if internal data has already been loaded from view file
-        for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == core::helper::NameDecoder::decodeClassName(t)) {
-                // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
-                xml::XMLFactory::load(po, t, m_loadedXMLElements->childs()[i]);
-                m_loadedXMLElements->removeChild(m_loadedXMLElements->childs()[i]);
-                return;
-            }
+        if (m_loadedXMLElements->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
+            assist::xml::XMLFactory::load(po, t, m_loadedXMLElements);
+            m_loadedXMLElements = NULL;
         }
     }
 
-    // template<class CLASS>
-    // std::shared_ptr<CLASS> get_from_xml() {
-    //     size_t hash = typeid(CLASS).hash_code();
-    //     auto it = m_internalData.find(hash);
-    //     if (it==m_internalData.cend()) {
-    //         if (m_loadedXMLElements==NULL) return NULL;
-
-    //         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-    //             if (m_loadedXMLElements->childs()[i]->Value() == helper::NameDecoder::decodeClassName(typeid(CLASS))) {
-    //                 std::shared_ptr<CLASS> ptr = std::shared_ptr<CLASS>(new CLASS());
-    //                 m_internalData[hash] = ptr;
-    //                 initFromXML(ptr.get());
-    //                 return ptr;
-    //             }
-    //         }
-
-    //         return NULL;
-    //     } else return std::dynamic_pointer_cast<CLASS>(it->second);
-    // }
-
-    static SPtr create(core::helper::TreeElement::SPtr e) {
-        return SPtr(new NodeEditorLoading(e));
+    static SPtr create(assist::core::helper::TreeElement::SPtr e) {
+        return SPtr(new XmlLoadingNodeGuiCallback(e));
     }
 
 private:
-    core::helper::TreeElement::SPtr m_loadedXMLElements;
+    assist::core::helper::TreeElement::SPtr m_loadedXMLElements;
 };
-
 
 void loadTagColor(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
 //        for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
@@ -113,6 +77,18 @@ void loadNodes(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
             return;
         }
 
+        // std::cout << "FOUND NODE" << std::endl;
+        // ed->setNotifyer(NodeEditorLoading::create(*it));
+
+        auto gui = node->internalData().get<visual::BaseNodeGui>();
+
+        if (gui == NULL) {
+            // std::cout << "INIT LATER" << std::endl;
+            node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(*it));
+        } else {
+            // std::cout << "INIT NOW" << std::endl;
+            xml::XMLFactory::getRoot()->load(gui.get(),typeid(*gui.get()),*it);
+        }
     }
 
 
@@ -177,7 +153,7 @@ void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
         if ((*it)->Value() == "TagColor") loadTagColor(ed,(*it));
         else if ((*it)->Value() == "Groups") loadGroups(ed,(*it));
-        else if ((*it)->Value() == "Nodes") ed->setNotifyer(NodeEditorLoading::create(*it));
+        else if ((*it)->Value() == "Nodes") loadNodes(ed,(*it));
         else std::cerr << (*it)->Value() << " not valid in loading NodeEditor" << std::endl;
     }
 }

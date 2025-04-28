@@ -13,7 +13,6 @@
 
 namespace assist::xml::CustomGui {
 
-
 void load(visual::CustomGui* cg, core::helper::TreeElement::SPtr e) {
     cg->clear_custom_gui();
 

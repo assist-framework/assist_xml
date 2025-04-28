@@ -43,9 +43,6 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
     parent->insertEndChild(root);
 }
 
-
-
-
 class ConnectionLoading {
 public:
 

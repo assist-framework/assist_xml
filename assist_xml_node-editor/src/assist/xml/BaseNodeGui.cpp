@@ -14,9 +14,9 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
     for (auto itdp = gui->getParams().cbegin(); itdp != gui->getParams().cend(); itdp++)
        baseNodeGui->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
-//    const auto & p = m_params[""];
-//    baseNodeGui->setAttribute("position",p.position);
-//    baseNodeGui->setAttribute("size",p.size);
+    const auto & p = gui->getContextParams()[""];
+    baseNodeGui->setAttribute("position",p.position);
+    baseNodeGui->setAttribute("size",p.size);
 
 //    for (auto it=m_params.cbegin();it!=m_params.cend();it++) {
 //        if (it->first.empty()) continue;
@@ -41,16 +41,16 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 //virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
 
 void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
-    std::cout << "LOAD GUI CALLBACK" << std::endl;
+    std::cout << "LOAD GUI CALLBACK" << gui->getName() << std::endl;
 ////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
 
-//    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-//        this->setAttribute(it->first, it->second);
-//    }
+    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
+        gui->setAttribute(it->first, it->second);
+    }
 
-//    auto & p = m_params[""];
-//    loadedInternalData->getAttribute("position",p.position);
-//    loadedInternalData->getAttribute("size",p.size);
+    auto & p = gui->getContextParams()[""];
+    loadedInternalData->getAttribute("position",p.position);
+    loadedInternalData->getAttribute("size",p.size);
 
 ////        auto node = getNode().lock();
 ////        if (! node) return;

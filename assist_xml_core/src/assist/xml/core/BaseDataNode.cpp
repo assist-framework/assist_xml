@@ -25,7 +25,7 @@ static void save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent)
 
     save_value(c,data);
     for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-        xml::XMLFactory::save<core::BaseParams>((*it).get(),data);
+        xml::XMLFactory::getRoot()->save((*it).get(),typeid(*(*it).get()),data);
     }
 
     parent->insertEndChild(data);

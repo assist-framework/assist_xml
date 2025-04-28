@@ -133,7 +133,7 @@ private:
             }
         }
 
-        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
+        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,m_type,t);
         if (!data_cast) {
             std::cerr << "Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
             return false;
@@ -150,7 +150,7 @@ private:
             }
         }
 
-        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
+        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,m_type,t);
         if (!data_cast) {
             std::cerr << "Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
             return false;

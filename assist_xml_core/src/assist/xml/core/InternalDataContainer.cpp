@@ -4,13 +4,22 @@
 
 namespace assist::xml::InternalDataContainer {
 
-class InternalDataLoading : public core::CreationNotifyer::InternalNotifyer {
+class XmlInternalDataCallback : public assist::core::CreationCallback {
 public:
 
-    typedef std::shared_ptr<InternalDataLoading> SPtr;
+    typedef std::shared_ptr<XmlInternalDataCallback> SPtr;
 
-    InternalDataLoading(core::helper::TreeElement::SPtr xml)
-        : m_loadedXMLElements(xml) {}
+    XmlInternalDataCallback(core::InternalDataContainer * c,assist::core::helper::TreeElement::SPtr xml)
+    : m_loadedXMLElements(xml) {
+        for (auto it=c->cbegin();it!=c->cend();it++) {
+            auto ptr = it->second.get();
+            componentCreated(ptr,typeid(*it->second.get()));
+        }
+    }
+
+    bool empty() override {
+        return m_loadedXMLElements == NULL;
+    }
 
     bool has(const std::string & type) override {
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
@@ -23,7 +32,7 @@ public:
     }
 
     void clear(const std::string & type) {
-        std::vector<core::helper::TreeElement::SPtr> to_remove;
+        std::vector<assist::core::helper::TreeElement::SPtr> to_remove;
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
             if (m_loadedXMLElements->childs()[i]->Value() == type) {
                 to_remove.push_back(m_loadedXMLElements->childs()[i]);
@@ -36,18 +45,14 @@ public:
 
     }
 
-    void componentCreated(void * i,const std::type_info & t) override {
-        initFromXML(i,t);
-    }
-
-    inline void initFromXML(void * po,const std::type_info & t) {
-        // if (m_loadedXMLElements==NULL) return;
+    void componentCreated(void * po,const std::type_info & t) override {
+        if (m_loadedXMLElements==NULL) return;
 
         //Find if internal data has already been loaded from view file
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-            if (m_loadedXMLElements->childs()[i]->Value() == core::helper::NameDecoder::decodeClassName(t)) {
+            if (m_loadedXMLElements->childs()[i]->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
                 // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
-                xml::XMLFactory::load(po, t, m_loadedXMLElements->childs()[i]);
+                assist::xml::XMLFactory::load(po, t, m_loadedXMLElements->childs()[i]);
                 m_loadedXMLElements->removeChild(m_loadedXMLElements->childs()[i]);
                 return;
             }
@@ -74,13 +79,14 @@ public:
     //     } else return std::dynamic_pointer_cast<CLASS>(it->second);
     // }
 
-    static SPtr create(core::helper::TreeElement::SPtr e) {
-        return SPtr(new InternalDataLoading(e));
+    static SPtr create(core::InternalDataContainer * c,assist::core::helper::TreeElement::SPtr e) {
+        return SPtr(new XmlInternalDataCallback(c, e));
     }
 
 private:
-    core::helper::TreeElement::SPtr m_loadedXMLElements;
+    assist::core::helper::TreeElement::SPtr m_loadedXMLElements;
 };
+
 
 static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
     assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
@@ -93,14 +99,7 @@ static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPt
 }
 
 static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
-    InternalDataLoading::SPtr loader = InternalDataLoading::create(parent);
-
-    for (auto it=c->cbegin();it!=c->cend();it++) {
-        auto ptr = it->second.get();
-        loader->initFromXML(ptr,typeid(*it->second.get()));
-    }
-
-    c->setNotifyer(loader);
+    c->addNotifyer(XmlInternalDataCallback::create(c,parent));
 }
 
 int res = XMLFactory::add<core::InternalDataContainer>(&save,&load);
