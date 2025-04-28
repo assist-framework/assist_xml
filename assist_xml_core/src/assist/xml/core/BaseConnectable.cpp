@@ -51,10 +51,6 @@ namespace assist::xml::BaseConnectable {
 // }
 
 static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
-    std::cout << "SAVE CONNECTABLE" << std::endl;
-    std::cout << "POPO : " << c->getName() << std::endl;
-
-
     std::vector<core::BaseConnectable*> inputs;
     c->getInputs(inputs);
     if (inputs.size()) {
@@ -79,7 +75,6 @@ static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr comp
 }
 
 static void load(core::BaseConnectable * c, core::helper::TreeElement::SPtr parent) {
-    if (! parent->Attribute(c->getName())) return;
     std::cerr << "CANNOT LOAD BaseConnectable " << c->getName() << std::endl;
 }
 
@@ -89,16 +84,21 @@ int res = XMLFactory::add<core::BaseConnectable>(&save,&load);
 
 
 
-// namespace assist::xml::BaseDataContainer {
+namespace assist::xml::BaseDataOut {
 
-// static void save(core::BaseDataContainer * c, core::helper::TreeElement::SPtr component) {
+static void save(core::BaseDataOut * c, core::helper::TreeElement::SPtr component) {
 
-// }
+}
 
-// static void load(core::BaseDataContainer * c, core::helper::TreeElement::SPtr parent) {
-//     std::cerr << "LOAD BaseDataContainer " << std::endl;
-// }
+static void load(core::BaseDataOut * c, core::helper::TreeElement::SPtr parent) {
+    if (! parent->Attribute(c->getName())) {
+        std::cerr << "XML has no attribute " << c->getName() << std::endl;
+        return;
+    }
 
-// int res = XMLFactory::add<core::BaseDataContainer>(&save,&load);
+    c->setValueString(parent->Attribute(c->getName()));
+}
 
-// }
+int res = XMLFactory::add<core::BaseDataOut>(&save,&load);
+
+}

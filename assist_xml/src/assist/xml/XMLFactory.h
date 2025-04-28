@@ -65,6 +65,7 @@ public:
     template<class T>
     static inline bool load(std::shared_ptr<T> data,core::helper::TreeElement::SPtr src) { return load(data.get(),src); }
 
+// private:
     static inline bool save(void * data,const std::type_info & t,assist::core::helper::TreeElement::SPtr root) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
@@ -118,7 +119,7 @@ private:
             }
         }
 
-        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,m_type,t);
+        void * data_cast = core::helper::AbiCast::abi_dynamic_cast(data,t,m_type);
         if (!data_cast) {
             std::cerr << "[XML] Error cannot cast " << core::helper::NameDecoder::decodeFullName(t) << " to " << core::helper::NameDecoder::decodeFullName(m_type) << std::endl;
             return false;

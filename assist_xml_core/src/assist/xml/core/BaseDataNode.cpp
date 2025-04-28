@@ -31,14 +31,30 @@ static void save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent)
     parent->insertEndChild(data);
 }
 
-static void load(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
-    for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-        xml::XMLFactory::load(*it,parent);
-    }
+static void load(core::BaseDataNode * data, core::helper::TreeElement::SPtr parent) {
+    // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
+    //     xml::XMLFactory::load(*it,parent);
+    // }
 
-    if (parent->Attribute("value")) {
-        std::string value(parent->Attribute("value"));
-        c->setValueString(value.c_str());
+    // if (parent->Attribute("value")) {
+    //     std::string value(parent->Attribute("value"));
+    //     c->setValueString(value.c_str());
+    // }
+
+    for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->first == "namespace") continue;
+        if (it->first == "template") continue;
+
+        if (it->first == "value") {
+            std::string value(parent->Attribute("value"));
+            data->setValueString(value.c_str());
+        } else if (auto p = data->getParam(it->first).lock()) {
+            xml::XMLFactory::load(p,parent);
+        } else if (auto n = data->getConnectable(it->first)) {
+            xml::XMLFactory::load(n,parent);
+        } else {
+            std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;
+        }
     }
 }
 
