@@ -13,7 +13,7 @@ static void save(core::BaseParams * c, core::helper::TreeElement::SPtr component
 
 static void load(core::BaseParams * c, core::helper::TreeElement::SPtr parent) {
     if (! parent->Attribute(c->getName())) {
-        std::cerr << "XML has no attribute " << c->getName() << std::endl;
+        std::cerr << "XML has no BaseParams attribute " << c->getName() << std::endl;
         return;
     }
 

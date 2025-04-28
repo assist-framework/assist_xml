@@ -92,7 +92,7 @@ static void save(core::BaseDataOut * c, core::helper::TreeElement::SPtr componen
 
 static void load(core::BaseDataOut * c, core::helper::TreeElement::SPtr parent) {
     if (! parent->Attribute(c->getName())) {
-        std::cerr << "XML has no attribute " << c->getName() << std::endl;
+        std::cerr << "XML has no BaseDataOut attribute " << c->getName() << std::endl;
         return;
     }
 
