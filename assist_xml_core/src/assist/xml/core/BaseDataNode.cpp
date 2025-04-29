@@ -4,7 +4,16 @@
 namespace assist::xml::BaseDataNode {
 
 static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
-    if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
+    std::vector<core::BaseConnectable *> input;
+    c->getInputs(input);
+
+    if (input.size()) {
+        std::string path;
+        for (unsigned i=0;i<input.size();i++) {
+            path+=input[i]->getPath();
+        }
+        parent->setAttribute("value",path);
+    } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
         parent->setAttribute("value",c->getLoadedStringValue());
     } else {
         if (c->hasFlag(core::BaseDataNode::NO_SAVE)) return;
