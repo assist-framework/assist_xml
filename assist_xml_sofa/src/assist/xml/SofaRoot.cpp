@@ -52,6 +52,26 @@ namespace assist::xml::SofaRoot {
 //     return NULL;
 // }
 
+void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::SPtr parent) {
+    sofa::core::objectmodel::BaseObjectDescription desc;
+    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        desc.setAttribute(it->first,it->second);
+    }
+    desc.setAttribute("type",parent->Value());
+
+    if (parent->Value() == "Node") {
+        auto new_node = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
+        new_node->parse(&desc);
+        node->addChild(new_node);
+
+        for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+            load_sofa_object(new_node.get(),*it);
+        }
+    } else {
+        auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc);
+        if (object) object->parse(&desc);
+    }
+}
 
 void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     // m_loaded = node;
@@ -82,6 +102,10 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
             std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
         }
     }
+
+    for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
+        load_sofa_object(root->getSofaObject(),*it);
+    }
 }
 
 void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
@@ -94,7 +118,9 @@ void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::Tree
         if (data->getDefaultValueString() == data->getValueString()) continue;
         if (data->getCounter() == 0) continue;
 
-        elm->setAttribute(data->getName(),data->getValueString());
+//        if (data->getOutputs().)
+
+        //        elm->setAttribute(data->getName(),data->getValueString());
     }
 
     root->insertEndChild(elm);
