@@ -53,7 +53,7 @@ namespace assist::xml::SofaRoot {
 // }
 
 
-void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr node) {
+void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     // m_loaded = node;
     // for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
     //     if (it->first == "classname") continue;
@@ -69,10 +69,70 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr node) {
     // for (unsigned i=0;i<node->childs().size();i++) {
     //     load_sofa_root(node->childs()[i]);
     // }
+
+    for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->first == "namespace") continue;
+        if (it->first == "template") continue;
+
+        if (auto p = root->getParam(it->first).lock()) {
+            xml::XMLFactory::load(p,parent);
+        } else if (auto n = root->getConnectable(it->first)) {
+            xml::XMLFactory::load(n,parent);
+        } else {
+            std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
+        }
+    }
 }
 
-void save(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr node) {
+void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
+    if (object->getClassName() == "RequiredPlugin") return;
 
+    core::helper::TreeElement::SPtr elm = core::helper::TreeElement::create(object->getClassName());
+
+    for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
+        sofa::core::objectmodel::BaseData* data = *it;
+        if (data->getDefaultValueString() == data->getValueString()) continue;
+        if (data->getCounter() == 0) continue;
+
+        elm->setAttribute(data->getName(),data->getValueString());
+    }
+
+    root->insertEndChild(elm);
+}
+
+void save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr root) {
+    if (node == NULL) return;
+
+    for (unsigned i=0;i<node->object.size();i++) {
+        save_object(node->object[i].get(),root);
+    }
+
+    for (unsigned i=0;i<node->child.size();i++) {
+        core::helper::TreeElement::SPtr sub_node = core::helper::TreeElement::create("Node");
+        save_node(node->child[i].get(),sub_node);
+        root->insertEndChild(sub_node);
+    }
+}
+
+
+void save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
+    root->insertEndChild(core::helper::NewLineTreeElement::create());
+    core::helper::TreeElement::SPtr sofa = core::helper::TreeElement::create("SofaRoot");
+
+    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
+        xml::XMLFactory::save(*it,sofa);
+    }
+
+    auto it=node->getConnectableIterator();
+    while (!it->end()) {
+        xml::XMLFactory::save(it->get(),sofa);
+        it->next();
+    }
+
+    save_node(node->getSofaObject(),sofa);
+
+    root->insertEndChild(sofa);
+    root->insertEndChild(core::helper::NewLineTreeElement::create());
 }
     
 int res = XMLFactory::add<sofaplugin::SofaRoot>(&save,&load);

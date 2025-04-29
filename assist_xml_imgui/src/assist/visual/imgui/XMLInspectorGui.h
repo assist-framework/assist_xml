@@ -28,7 +28,7 @@ public:
 
     void draw_tree(xml::XMLFactory::SPtr xml) {
         if (xml->getChilds().empty()) {
-            ImGui::Text(xml->getTypeName().c_str());
+            ImGui::Text("%s",xml->getTypeName().c_str());
         } else {
             if (ImGui::TreeNode(xml->getTypeName().c_str())) {
                 for (auto it=xml->getChilds().cbegin();it!=xml->getChilds().cend();it++) {
