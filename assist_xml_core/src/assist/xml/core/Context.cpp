@@ -108,23 +108,28 @@ private:
 };
 
 static void steal_connections(core::BaseNode::SPtr node, core::helper::TreeElement::SPtr rootElement,std::vector<ConnectionLoading> & connections) {
-    auto it=node->getConnectableIterator();
-    while (!it->end()) {
-        core::BaseConnectable * pin = it->get();
+    std::vector<std::string> toDelete;
+    for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
+        const std::string & value = it->second;
+        if (value[0] == '@') {
+            core::BaseConnectable * pin = node->getConnectable(it->first);
 
-        if (rootElement->Attribute(pin->getName())) {
-            const std::string & value = rootElement->Attribute(pin->getName());
-            if (value[0] == '@') {
+            if (pin == NULL) {
+                std::cerr << "Node " << node->getName() << " (" << node->getClassName() << ") has no attribute "  << it->first << std::endl;
+            } else {
                 connections.push_back(ConnectionLoading(pin,value));
-                rootElement->delAttribute(pin->getName());
             }
-        }
 
-        it->next();
+            toDelete.push_back(it->first);
+        }
+    }
+
+    for (unsigned i=0;i<toDelete.size();i++) {
+        rootElement->delAttribute(toDelete[i]);
     }
 }
 
-static void load_connections(core::Context * c, std::vector<ConnectionLoading> & connections) {
+static void load_connections(std::vector<ConnectionLoading> & connections) {
     // //load connection untile at least a new one is loaded
     bool new_connection = true;
     while (new_connection) {
@@ -219,7 +224,7 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
         load_node(c,e,connections);
     }
 
-    load_connections(c,connections);
+    load_connections(connections);
 
     //Last pass to initialize the datas
     // initializeDataFromXML(rootElement);
