@@ -69,7 +69,9 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
         }
     } else {
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc);
-        if (object) object->parse(&desc);
+        if (object) {
+            object->parse(&desc);
+        }
     }
 }
 
@@ -90,6 +92,7 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     //     load_sofa_root(node->childs()[i]);
     // }
 
+    sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
@@ -99,9 +102,11 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
         } else if (auto n = root->getConnectable(it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
-            std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
+            desc.setAttribute(it->first,it->second);
+            //std::cerr << root->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << root->getName() << std::endl;
         }
     }
+    root->getSofaObject()->parse(&desc);
 
     for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
         load_sofa_object(root->getSofaObject(),*it);
