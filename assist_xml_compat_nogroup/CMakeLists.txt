@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_textConverter)
+project(assist_xml_compat_nogroup)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
@@ -20,13 +20,13 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_xml REQUIRED)
 
-add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
+add_library(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
                       assist_core                      
                       assist_xml
+                      assist_sofa
 
 )
 
-
-set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-rpath,../lib")
+assist_create_plugin(${PROJECT_NAME})
 
