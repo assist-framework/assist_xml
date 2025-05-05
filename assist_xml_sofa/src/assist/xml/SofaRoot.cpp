@@ -76,6 +76,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 //        auto new_node = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         new_node->parse(&desc);
+        new_node->internalData().create<LoadedSofaValue>(parent);
         node->addChild(new_node);
 
         for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
@@ -87,7 +88,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
             object->parse(&desc);
             auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
             assist->internalData().create<LoadedSofaValue>(parent);
-            object->init();
+//            object->init();
         }
     }
 }
@@ -128,6 +129,13 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
         load_sofa_object(root->getSofaObject(),*it);
     }
+
+//    root->getSofaObject()->initVisualContext();
+    root->getSofaObject()->init(sofa::core::execparams::defaultInstance());
+    root->getSofaObject()->initialize();
+//    sofa::simulation::node::initRoot(root->getSofaObject());
+//    sofa::simulation::node::initTextures(root->getSofaObject());
+//    sofa::simulation::node::init(root->getSofaObject());
 }
 
 void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
@@ -161,6 +169,16 @@ void save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr roo
 
     for (unsigned i=0;i<node->child.size();i++) {
         core::helper::TreeElement::SPtr sub_node = core::helper::TreeElement::create("Node");
+
+        //restore xml attributes
+        if (auto assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node->child[i])) {
+            if (auto loaded = assist->internalData().get<LoadedSofaValue>()) {
+                for (auto it=loaded->getLoaded()->attributes().cbegin();it!=loaded->getLoaded()->attributes().cend();it++) {
+                    sub_node->setAttribute(it->first,it->second);
+                }
+            }
+        }
+
         save_node(node->child[i].get(),sub_node);
         root->insertEndChild(sub_node);
     }
