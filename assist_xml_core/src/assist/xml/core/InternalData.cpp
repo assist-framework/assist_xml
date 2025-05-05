@@ -8,7 +8,7 @@ namespace assist::core {
 
 void loadFromXml(core::InternalData * id, core::helper::TreeElement::SPtr currXmlElem) {
     for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
-        id->setAttribute(it->first, it->second);
+        id->setParam(it->first, it->second);
     }
 }
 

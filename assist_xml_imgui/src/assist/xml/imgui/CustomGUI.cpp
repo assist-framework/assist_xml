@@ -13,11 +13,24 @@
 
 namespace assist::xml::CustomGui {
 
+void create_custom_gui(visual::CustomGui* cg, core::helper::TreeElement::SPtr parent) {
+    auto gui = cg->createCustomGUI(parent->Value());
+    if (!gui) return;
+
+    for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (auto p = gui->getParam(it->first).lock()) {
+            xml::XMLFactory::load(p,parent);
+        } else {
+            std::cerr << parent->Value() << " has no attribute " << it->first << ". cannot load attribute in class " << gui->getClassName() << std::endl;
+        }
+    }
+}
+
 void load(visual::CustomGui* cg, core::helper::TreeElement::SPtr e) {
     cg->clear_custom_gui();
 
     for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-        cg->createCustomGUI((*it)->Value(),(*it)->attributes());
+        create_custom_gui(cg,*it);
     }
 }
 

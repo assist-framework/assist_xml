@@ -45,8 +45,19 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
 ////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
 
-    for (auto it=gui->getParams().cbegin(); it!=gui->getParams().cend(); it++) {
-        xml::XMLFactory::load(*it, loadedInternalData);
+//    for (auto it=gui->getParams().cbegin(); it!=gui->getParams().cend(); it++) {
+//        xml::XMLFactory::load(*it, loadedInternalData);
+//    }
+    for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
+        if (it->first == "position") continue;
+        if (it->first == "size") continue;
+        if (it->first == "name") continue;
+
+        if (auto p = gui->getParam(it->first).lock()) {
+            xml::XMLFactory::load(p,loadedInternalData);
+        } else {
+            std::cerr << "BaseNodeGui has no attribute " << it->first << ". cannot load attribute in node " << gui->getName() << std::endl;
+        }
     }
 
     auto & p = gui->getContextParams()[""];

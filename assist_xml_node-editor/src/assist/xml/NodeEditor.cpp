@@ -136,14 +136,12 @@ void loadGroup(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
 
 void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     ed->clear();
-    std::cout << ">NODF" << std::endl;
     for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
         if ((*it)->Value() == "Tag") loadTagColor(ed,(*it));
         else if ((*it)->Value() == "Group") loadGroup(ed,(*it));
         else if ((*it)->Value() == "Node") loadNode(ed,(*it));
         else std::cerr << (*it)->Value() << " not valid in loading NodeEditor" << std::endl;
     }
-    std::cout << "<NODF" << std::endl;
 }
 
 void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) {
