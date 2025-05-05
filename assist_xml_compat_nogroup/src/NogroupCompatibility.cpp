@@ -3,47 +3,200 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/XmlCompatibility.h>
 
-namespace assist::xml {
+namespace assist::xml
+{
 
+    class Nogroup_Compatibility : public XMLCompatibility
+    {
+    public:
+        typedef std::shared_ptr<Nogroup_Compatibility> SPtr;
 
-class Nogroup_Compatibility : public XMLCompatibility {
-public:
-    typedef std::shared_ptr<Nogroup_Compatibility> SPtr;
+        // core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded) override {
 
+        //     //write:
+        //     //auto res = core::helper::TreeElement::create("DataNode"); // create a tree
+        //     //auto rt = core::helper::TreeElement::create(loaded->Value()); // create a tree
+        //     //rt->addAttribute("dst_type","OUTPUT")
 
-    core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded) override {
+        //     //auto c = core::helper::TreeElement::create(...)
+        //     //rt->insertEndChild(c);
 
-        //write:
-        //auto res = core::helper::TreeElement::create("DataNode"); // create a tree
-        //auto rt = core::helper::TreeElement::create(loaded->Value()); // create a tree
-        //rt->addAttribute("dst_type","OUTPUT")
+        //     //read
+        //     //loaded->Value() // get name of tree elem
+        //     //loaded->attributes()  ==> map<string,string>
+        //     //loaded->childs() ==> vector<core::helper::TreeElement::SPtr>
+        //     for (unsigned i=0;i<loaded->childs().size();i++) {
+        //         std::cout << loaded->childs()[i]->Value() << std::endl;
+        //     }
+        //     return loaded;
+        // }
 
-        //auto c = core::helper::TreeElement::create(...)
-        //rt->insertEndChild(c);
-
-
-        //read
-        //loaded->Value() // get name of tree elem
-        //loaded->attributes()  ==> map<string,string>
-        //loaded->childs() ==> vector<core::helper::TreeElement::SPtr>
-        for (unsigned i=0;i<loaded->childs().size();i++) {
-            std::cout << loaded->childs()[i]->Value() << std::endl;
+        static void dumpTree(const core::helper::TreeElement::SPtr &e, std::ostream &os, int indent = 0)
+        {
+            std::string i(indent, ' ');
+            os << i << "<" << e->Value();
+            for (auto &kv : e->attributes())
+                os << " " << kv.first << "=\"" << kv.second << "\"";
+            auto &kids = e->childs();
+            if (kids.empty())
+            {
+                os << " />\n";
+            }
+            else
+            {
+                os << ">\n";
+                for (auto &c : kids)
+                    dumpTree(c, os, indent + 2);
+                os << i << "</" << e->Value() << ">\n";
+            }
         }
-        return loaded;
+
+        core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded)
+        {
+            using TE = core::helper::TreeElement;
+            using SPtr = TE::SPtr;
+            using Map = std::unordered_map<std::string, std::string>;
+
+            Map idToName;
+            for (auto &c : loaded->childs())
+            {
+                if (c->Value() == "DataNode")
+                {
+                    auto id = c->attributes().at("id");
+                    auto name = c->attributes().at("name");
+                    idToName[id] = name;
+                }
+            }
+
+            auto root = TE::create("Node");
+
+            for (auto &c : loaded->childs())
+            {
+                if (c->Value() == "RequiredPlugin")
+                {
+                    auto plugin = TE::create("RequiredPlugin");
+                    plugin->addAttribute("plugin",
+                                         c->attributes().at("plugin"));
+                    root->insertEndChild(plugin);
+                }
+            }
+            {
+                auto p = TE::create("RequiredPlugin");
+                p->addAttribute("plugin", "assist_xml");
+                root->insertEndChild(p);
+            }
+
+            {
+                auto dataRoot = TE::create("DataNode");
+                for (auto &c : loaded->childs())
+                {
+                    if (c->Value() == "DataNode")
+                    {
+                        auto cls = c->attributes().at("classname"); // i will replace it with "bool"
+                        auto name = c->attributes().at("name");
+                        auto leaf = TE::create(cls);
+                        leaf->addAttribute("name", name);
+
+                        dataRoot->insertEndChild(leaf);
+                    }
+                }
+                root->insertEndChild(dataRoot);
+            }
+
+            for (auto &c : loaded->childs())
+            {
+                if (c->Value() == "NotEngine")
+                {
+                    auto name = c->attributes().at("name");
+                    auto ns = c->attributes().at("namespace");
+                    std::string out;
+                    for (auto &cc : c->childs())
+                        if (cc->Value() == "Connection")
+                            out = "@" + idToName[cc->attributes().at("dst_id")];
+
+                    auto ne = TE::create("NotEngine");
+                    ne->addAttribute("name", name);
+                    ne->addAttribute("namespace", ns);
+                    ne->addAttribute("output", out);
+                    root->insertEndChild(ne);
+                }
+            }
+
+            dumpTree(root, std::cout);
+            return root;
+        }
+
+        core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded)
+        {
+            using TE = core::helper::TreeElement;
+            using SPtr = TE::SPtr;
+
+            auto root = TE::create("Node");
+
+            {
+                auto backend = TE::create("Backend");
+                for (auto &c : loaded->childs())
+                    if (c->Value() == "Backend")
+                        for (auto &gb : c->childs())
+                            if (gb->Value() == "GlfwBackend")
+                            {
+                                auto ngb = TE::create("GlfwBackend");
+                                for (auto &ew : gb->childs())
+                                    if (ew->Value() == "ExternalWindow")
+                                    {
+                                        auto w = TE::create("Window");
+                                        for (auto &kv : ew->attributes())
+                                            w->addAttribute(kv.first, kv.second);
+                                        ngb->insertEndChild(w);
+                                    }
+                                backend->insertEndChild(ngb);
+                            }
+                root->insertEndChild(backend);
+            }
+
+            {
+                auto ne = TE::create("NodeEditor");
+                for (auto &c : loaded->childs())
+                    if (c->Value() == "NodeEditor")
+                        for (auto &n : c->childs())
+                            if (n->Value() == "NotEngine" || n->Value() == "DataNode")
+                            {
+                                auto node = TE::create("Node");
+                                node->addAttribute("name", n->attributes().at("name"));
+                                node->addAttribute("position", n->attributes().at("position"));
+                                node->addAttribute("size", n->attributes().at("size"));
+                                ne->insertEndChild(node);
+                            }
+                root->insertEndChild(ne);
+            }
+
+            {
+                auto cg = TE::create("CustomGui");
+                for (auto &c : loaded->childs())
+                    if (c->Value() == "CustomGui")
+                        for (auto &e : c->childs())
+                        {
+                            auto ne = TE::create(e->Value());
+                            for (auto &kv : e->attributes())
+                            {
+                                auto key = kv.first == "id" ? "window" : kv.first;
+                                ne->addAttribute(key, kv.second);
+                            }
+                            cg->insertEndChild(ne);
+                        }
+                root->insertEndChild(cg);
+            }
+
+            // debug
+            dumpTree(root, std::cout);
+            return root;
+        }
+    };
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void)
+    {
+        assist::xml::CompatibilityFactory::create_compatibility<Nogroup_Compatibility>();
     }
-
-    core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded) override {
-        return loaded;
-    }
-
-
-};
-
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-    assist::xml::CompatibilityFactory::create_compatibility<Nogroup_Compatibility>();
-}
-
-
 
 }
