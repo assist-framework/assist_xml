@@ -3,6 +3,8 @@
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
 
+#define VERSION "nogroup"
+
 namespace assist::xml {
 
 XMLFactory * XMLFactory::getRoot() {
@@ -21,6 +23,14 @@ static void recursive_load_from_xml(core::helper::TreeElement::SPtr & root, TiXm
         recursive_load_from_xml(child,e);
         root->insertEndChild(child);
     }
+}
+
+const char * XmlLoader::version(const std::string filename) {
+    TiXmlDocument doc;
+    if (!doc.LoadFile(filename)) {
+        return NULL;
+    }
+    return doc.ToDeclaration()->Version();
 }
 
 core::helper::TreeElement::SPtr XmlLoader::load_document(const std::string filename) {
@@ -78,7 +88,7 @@ static void recursive_save_to_xml(const core::helper::TreeElement::SPtr & root, 
 bool XmlLoader::save_document(core::helper::TreeElement::SPtr root, const std::string filename) {
     TiXmlDocument xmlDoc;
 
-    TiXmlDeclaration decl( "1.0", "", "" );
+    TiXmlDeclaration decl( VERSION, "", "" );
     xmlDoc.InsertEndChild(decl);
 
     //ignore first level

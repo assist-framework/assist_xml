@@ -11,5 +11,5 @@ add_assist_plugin(assist_xml_node-editor)
 #add_assist_plugin(assist_xml_imgui_gl)
 add_assist_plugin(assist_xml_sofa)
 
-add_assist_plugin(assist_xml_compat_nogroup)
+add_assist_plugin(assist_xml_compat)
 

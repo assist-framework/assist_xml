@@ -94,8 +94,6 @@ public:
         m_value = v;
     }
 
-
-
     void setThis(std::weak_ptr<TreeElement> t) { m_this = t; }
 
 protected:

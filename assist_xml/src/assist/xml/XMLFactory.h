@@ -229,6 +229,8 @@ private:
 class XmlLoader {
 public:
 
+    static const char * version(const std::string filename);
+
     static core::helper::TreeElement::SPtr load_document(const std::string filename);
 
     static bool save_document(core::helper::TreeElement::SPtr root, const std::string filename);
