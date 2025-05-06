@@ -3,7 +3,7 @@
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
 
-#define VERSION "nogroup"
+#define VERSION "2.0"
 
 namespace assist::xml {
 

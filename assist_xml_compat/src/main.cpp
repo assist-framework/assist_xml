@@ -35,7 +35,10 @@ int main(int argc, char* argv[]) {
 
     std::string parent_dir = assist::core::helper::FileRepository::getParentDirectory(argv[1]);
     std::string file_name = assist::core::helper::FileRepository::fileName_NoExt(argv[1]);
-    std::string save_conv_model = parent_dir + "/" + file_name + "_conv.flow";
+    std::string save_conv_model;
+
+    if (parent_dir.empty()) save_conv_model = file_name + "_conv.flow";
+    else save_conv_model = parent_dir + "/" + file_name + "_conv.flow";
 
     auto conv_model = convert->convert_model(loaded);
     if (conv_model) {
