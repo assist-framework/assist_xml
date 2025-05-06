@@ -192,7 +192,10 @@ public:
         return root;
     }
 
-
+private:
+    std::vector<core::helper::TreeElement::SPtr> m_required_plugins;
+    std::vector<core::helper::TreeElement::SPtr> m_data_node;
+    std::vector<core::helper::TreeElement::SPtr> m_task_node;
 };
 
 int nogroup_comapt = CompatibilityFactory::add_compatibility<Nogroup_Compatibility>("1.0");
