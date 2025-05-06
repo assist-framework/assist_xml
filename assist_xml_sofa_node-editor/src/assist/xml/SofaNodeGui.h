@@ -14,9 +14,11 @@ void save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNode
     if (!root) return;
 
     auto elm = core::helper::TreeElement::create("SofaNode");
-    elm->setAttribute("path",root->getPathName());
     ParamsContainer::save(gui,elm);
-    baseNodeGui->insertEndChild(elm);
+    if (elm->attributes().size()) {
+        elm->setAttribute("path",root->getPathName());
+        baseNodeGui->insertEndChild(elm);
+    }
 
     for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
         auto assist = gui->getGuiObject(*it);

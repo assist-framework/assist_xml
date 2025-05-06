@@ -13,7 +13,6 @@ void save(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr baseNo
     if (!object) return;
 
     auto elm = core::helper::TreeElement::create("SofaObject");
-//    ParamsContainer::save(gui,elm);
     elm->setAttribute("path",object->getPathName());
 
     baseNodeGui->insertEndChild(elm);

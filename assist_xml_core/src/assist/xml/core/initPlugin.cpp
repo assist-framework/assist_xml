@@ -8,6 +8,7 @@
 #include <assist/xml/core/InternalData.h>
 #include <assist/xml/core/InternalDataContainer.h>
 #include <assist/xml/core/BaseDataOut.h>
+#include <assist/xml/core/BaseNode.h>
 
 namespace assist::xml {
 
@@ -20,6 +21,7 @@ static void initPlugin(void) {
     XMLFactory::add<core::Context>(&Context::save,&Context::load);
     XMLFactory::add<core::InternalData>(&InternalData::save,&InternalData::load);
     XMLFactory::add<core::InternalDataContainer>(&InternalDataContainer::save,&InternalDataContainer::load);
+    XMLFactory::add<core::BaseNode>(&BaseNode::save,&BaseNode::load);
 }
 
 }
