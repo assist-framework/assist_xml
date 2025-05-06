@@ -1,3 +1,5 @@
+#pramga once
+
 //#include <assist/core/model/Base.h>
 //#include <assist/xml/XMLFactory.h>
 

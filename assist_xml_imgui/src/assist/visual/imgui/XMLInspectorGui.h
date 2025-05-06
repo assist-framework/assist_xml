@@ -30,7 +30,7 @@ public:
         if (xml->getChilds().empty()) {
             ImGui::Text("%s",xml->getTypeName().c_str());
         } else {
-            if (ImGui::TreeNode(xml->getTypeName().c_str())) {
+            if (ImGui::TreeNodeEx(xml->getTypeName().c_str(),ImGuiTreeNodeFlags_DefaultOpen)) {
                 for (auto it=xml->getChilds().cbegin();it!=xml->getChilds().cend();it++) {
                     draw_tree(*it);
                 }

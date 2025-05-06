@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 
@@ -19,8 +21,6 @@ static void load(core::BaseParams * c, core::helper::TreeElement::SPtr parent) {
 
     c->setValueString(parent->Attribute(c->getName()));
 }
-
-int res = XMLFactory::add<core::BaseParams>(&save,&load);
 
 }
 

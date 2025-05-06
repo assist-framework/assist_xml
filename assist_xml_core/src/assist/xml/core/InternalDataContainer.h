@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/Context.h>
 #include <assist/xml/XMLFactory.h>
@@ -101,8 +103,6 @@ static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPt
 static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
     c->addNotifyer(XmlInternalDataCallback::create(c,parent));
 }
-
-int res = XMLFactory::add<core::InternalDataContainer>(&save,&load);
 
 }
 

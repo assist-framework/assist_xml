@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/NodeEditor.h>
@@ -180,7 +182,5 @@ void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) 
         currXmlElem->insertEndChild(_elem);
     }
 }
-
-int res = XMLFactory::add<visual::NodeEditor>(&save,&load);
 
 }

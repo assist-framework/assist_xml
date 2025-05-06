@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
@@ -43,11 +45,6 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 //virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
 
 void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
-////        core::InternalDataContainer::InternalDataWithParams::loadFromXml(loadedInternalData);
-
-//    for (auto it=gui->getParams().cbegin(); it!=gui->getParams().cend(); it++) {
-//        xml::XMLFactory::load(*it, loadedInternalData);
-//    }
     for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
         if (it->first == "position") continue;
         if (it->first == "size") continue;
@@ -64,9 +61,6 @@ void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInter
     loadedInternalData->getAttribute("position",p.position);
     loadedInternalData->getAttribute("size",p.size);
 
-////        auto node = getNode().lock();
-////        if (! node) return;
-
     for (unsigned i=0;i<loadedInternalData->childs().size();i++) {
         auto c = loadedInternalData->childs()[i];
         if (c->Value() == "Param") {
@@ -76,43 +70,7 @@ void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInter
             c->getAttribute("position",param.position);
             c->getAttribute("size",param.size);
         }
-        // else if (c->Value() == "ParamExportOut") {
-////                std::string name;
-////                c->getAttribute("name",name);
-////                auto p = node->getConnectable(name,"OUTPUT");
-////                if (p) p->internalData().get_or_create<ParamExportOut>();
-////            } else if (c->Value() == "ParamExportIn") {
-////                std::string name;
-////                c->getAttribute("name",name);
-////                auto p = node->getConnectable(name,"INPUT");
-////                if (p) p->internalData().get_or_create<ParamExportIn>();
-////            } else if (c->Value() == "LinkHideIn") {
-////                std::string name;
-////                c->getAttribute("name",name);
-////                auto p = node->getConnectable(name,"INPUT");
-////                if (p) p->internalData().get_or_create<LinkHideIn>();
-////            } else if (c->Value() == "LinkHideIn") {
-////                std::string name;
-////                c->getAttribute("name",name);
-////                auto p = node->getConnectable(name,"OUTPUT");
-////                if (p) p->internalData().get_or_create<LinkHideOut>();
-////            } else if (c->Value() == "HideWidget") {
-////                node->internalData().get_or_create<HideWidget>();
-////            }
     }
-
 }
-
-////    static inline ImRect ImRect_Expanded(const ImRect& rect, float x, float y) {
-////        auto result = rect;
-////        result.Min.x -= x;
-////        result.Min.y -= y;
-////        result.Max.x += x;
-////        result.Max.y += y;
-////        return result;
-////    }
-
-
-int res = XMLFactory::add<visual::BaseNodeGui>(&save,&load);
 
 }

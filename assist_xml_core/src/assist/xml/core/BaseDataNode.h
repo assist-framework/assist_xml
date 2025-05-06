@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
 
@@ -90,8 +92,6 @@ static void load(core::BaseDataNode * data, core::helper::TreeElement::SPtr pare
 //         endEdit();
 //     }
 // }
-
-int res = XMLFactory::add<core::BaseDataNode>(&save,&load);
 
 }
 

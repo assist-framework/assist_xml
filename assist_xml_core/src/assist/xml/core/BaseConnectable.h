@@ -1,0 +1,37 @@
+#pragma once
+
+#include <assist/core/model/Base.h>
+#include <assist/xml/XMLFactory.h>
+
+namespace assist::xml::BaseConnectable {
+
+static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+    std::vector<core::BaseConnectable*> inputs;
+    c->getInputs(inputs);
+    if (inputs.size()) {
+        std::string link;
+        for (unsigned i=0;i<inputs.size();i++) {
+            if (i>0) link+=" ";
+            link += inputs[i]->getPath();
+        }
+        component->setAttribute(c->getName(),link);
+    }
+
+    std::vector<core::BaseConnectable*> outputs;
+    c->getOutputs(outputs);
+    if (outputs.size()) {
+        std::string link;
+        for (unsigned i=0;i<outputs.size();i++) {
+            if (i>0) link+=" ";
+            link += outputs[i]->getPath();
+        }
+        component->setAttribute(c->getName(),link);
+    }
+}
+
+static void load(core::BaseConnectable * c, core::helper::TreeElement::SPtr /*parent*/) {
+    std::cerr << "CANNOT LOAD BaseConnectable " << c->getName() << std::endl;
+}
+
+}
+

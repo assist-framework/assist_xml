@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/NodeView.h>
@@ -31,7 +33,5 @@ void save(visual::NodeView * v,core::helper::TreeElement::SPtr c) {
 
     // xml::XMLFactory::save(v->getMenu(),typeid(*v->getMenu()),c);
 }
-    
-int res = XMLFactory::add<visual::NodeView>(&save,&load);
 
 }
