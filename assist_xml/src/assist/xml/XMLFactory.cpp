@@ -129,13 +129,18 @@ namespace assist::xml
         TiXmlDeclaration decl(VERSION, "", "");
         xmlDoc.InsertEndChild(decl);
 
-        // ignore first level
-        for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
-        {
-            TiXmlElement node((*it)->Value());
-            recursive_save_to_xml((*it), &node);
-            xmlDoc.InsertEndChild(node);
-        }
+
+        TiXmlElement node(root->Value().c_str());
+        recursive_save_to_xml(root, &node);
+        xmlDoc.InsertEndChild(node);
+
+        // // ignore first level
+        // for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
+        // {
+        //     TiXmlElement node((*it)->Value());
+        //     recursive_save_to_xml((*it), &node);
+        //     xmlDoc.InsertEndChild(node);
+        // }
 
         return xmlDoc.SaveFile(filename);
         return false;

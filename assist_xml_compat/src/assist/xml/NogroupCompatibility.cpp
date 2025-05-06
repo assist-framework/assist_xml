@@ -68,7 +68,7 @@ public:
             }
         }
 
-        auto root = TE::create("Node");
+        auto root = TE::create("Root");
 
         for (auto &c : loaded->childs())
         {
@@ -80,11 +80,11 @@ public:
                 root->insertEndChild(plugin);
             }
         }
-        {
-            auto p = TE::create("RequiredPlugin");
-            p->addAttribute("plugin", "assist_xml");
-            root->insertEndChild(p);
-        }
+        // {
+        //     auto p = TE::create("RequiredPlugin");
+        //     p->addAttribute("plugin", "assist_xml");
+        //     root->insertEndChild(p);
+        // }
 
         {
             auto dataRoot = TE::create("DataNode");
@@ -96,6 +96,11 @@ public:
                     auto name = c->attributes().at("name");
                     auto leaf = TE::create(cls);
                     leaf->addAttribute("name", name);
+                    for (auto &kv : c->attributes()) {
+                        if (kv.first != "classname" && kv.first != "name" && kv.first != "id") {
+                            leaf->addAttribute(kv.first, kv.second);
+                        }
+                    }
 
                     dataRoot->insertEndChild(leaf);
                 }
@@ -105,20 +110,53 @@ public:
 
         for (auto &c : loaded->childs())
         {
-            if (c->Value() == "NotEngine")
+            if (c->Value() == "NotEngine" || c->Value() == "TypeConv")
             {
                 auto name = c->attributes().at("name");
                 auto ns = c->attributes().at("namespace");
                 std::string out;
+                std::string in;
                 for (auto &cc : c->childs())
-                    if (cc->Value() == "Connection")
-                        out = "@" + idToName[cc->attributes().at("dst_id")];
+                    if (cc->Value() == "Connection"){
+                        in = "@" + idToName[cc->attributes().at("src_id")];
+                        out = "@" + idToName[cc->attributes().at("dst_id")];}
 
-                auto ne = TE::create("NotEngine");
+                auto ne = TE::create(c->Value());
                 ne->addAttribute("name", name);
-                ne->addAttribute("namespace", ns);
-                ne->addAttribute("output", out);
+                // ne->addAttribute("namespace", ns);
+                if (in != "@")
+                    ne->addAttribute("input", in);
+                if (out != "@")
+                    ne->addAttribute("output", out);
+
+                for (auto &kv : c->attributes()) {
+                    if (kv.first != "src_id" && kv.first != "name" && kv.first != "id" && kv.first != "dst_id") {
+                        ne->addAttribute(kv.first, kv.second);
+                    }
+                }
+                
                 root->insertEndChild(ne);
+            }
+        }
+
+        {
+            using TE = core::helper::TreeElement;
+            auto cloneTree = [&](auto&& self, const TE::SPtr& src) -> TE::SPtr {
+                auto dst = TE::create(src->Value());
+                for (auto& kv : src->attributes())
+                    if(kv.first != "id")
+                        dst->addAttribute(kv.first, kv.second);
+                for (auto& ch : src->childs())
+                    dst->insertEndChild(self(self, ch));
+                return dst;
+            };
+
+            
+            for (auto& c : loaded->childs()) {
+                auto v = c->Value();
+                if (v != "DataNode" && v != "RequiredPlugin" && v != "NotEngine" && v != "TypeConv") {
+                    root->insertEndChild(cloneTree(cloneTree, c));
+                }
             }
         }
 
@@ -131,7 +169,7 @@ public:
         using TE = core::helper::TreeElement;
         using SPtr = TE::SPtr;
 
-        auto root = TE::create("Node");
+        auto root = TE::create("Root");
 
         {
             auto backend = TE::create("Backend");
