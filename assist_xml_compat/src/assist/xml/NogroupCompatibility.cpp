@@ -122,7 +122,7 @@ public:
             }
         }
 
-        dumpTree(root, std::cout);
+        // dumpTree(root, std::cout);
         return root;
     }
 
@@ -188,7 +188,7 @@ public:
         }
 
         // debug
-        dumpTree(root, std::cout);
+        // dumpTree(root, std::cout);
         return root;
     }
 

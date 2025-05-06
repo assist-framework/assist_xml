@@ -229,7 +229,10 @@ private:
 class XmlLoader {
 public:
 
-    static const char * version(const std::string filename);
+    // static const char * version(const std::string filename);
+
+    static std::string version(const std::string &filename);
+
 
     static core::helper::TreeElement::SPtr load_document(const std::string filename);
 
