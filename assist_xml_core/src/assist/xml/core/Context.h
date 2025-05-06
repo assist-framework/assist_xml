@@ -9,7 +9,7 @@
 namespace assist::xml::Context {
 
 static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
-    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
+    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");
 
     std::set<std::string> plugins;
     assist::core::helper::PluginRepository::getLoadedPlugins(plugins);

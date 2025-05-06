@@ -114,7 +114,8 @@ public:
         if (m_saveAsFileDialog.HasSelected()) {
             std::string scene = m_saveAsFileDialog.GetSelected().string();
             if (!scene.empty()) {
-                if (save_file(scene)) assist::core::helper::FileRepository::setScenePath(scene);;
+                if (save_file(scene))
+                    assist::core::helper::FileRepository::setScenePath(scene);;
             }
 
             m_saveAsFileDialog.ClearSelected();
