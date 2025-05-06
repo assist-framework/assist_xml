@@ -4,7 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/xml/core/ConnectionLoading.h>
+#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml::Context {
 
@@ -44,7 +44,7 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
     parent->insertEndChild(root);
 }
 
-static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {
+static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -58,11 +58,11 @@ static void load_data(core::Context * c, core::helper::TreeElement::SPtr e,std::
    }
 
    c->addNode(dataNode);
-   ConnectionLoading::steal_connections(dataNode,e,connections);
+   ConnectionLoading::steal_connections<AssistConnectionLoading>(e,dataNode);
    xml::XMLFactory::load(dataNode,e);
 }
 
-static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::vector<ConnectionLoading> & connections) {
+static void load_node(core::Context * c, core::helper::TreeElement::SPtr e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -77,7 +77,7 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e,std::
    }
 
    c->addNode(obj);
-   ConnectionLoading::steal_connections(obj,e,connections);
+   ConnectionLoading::steal_connections<AssistConnectionLoading>(e,obj);
    xml::XMLFactory::load(obj,e);
 }
 
@@ -95,8 +95,6 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
        else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName"));
     }
 
-    std::vector<ConnectionLoading> connections;
-
     //Second pass (creation of data)
     for (unsigned i=0;i<rootElement->childs().size();i++) {
         core::helper::TreeElement::SPtr e = rootElement->childs()[i];
@@ -105,7 +103,7 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
 
         if(std::string(e->Value()) == std::string("DataNode")) {
             for (unsigned j=0;j<e->childs().size();j++) {
-                load_data(c,e->childs()[j],connections);
+                load_data(c,e->childs()[j]);
             }
         }
     }
@@ -117,10 +115,10 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
         if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
         if(std::string(e->Value()) == std::string("DataNode")) continue;
 
-        load_node(c,e,connections);
+        load_node(c,e);
     }
 
-    ConnectionLoading::load_connections(connections);
+    ConnectionLoading::load_connections();
 
     //Last pass to initialize the datas
     // initializeDataFromXML(rootElement);

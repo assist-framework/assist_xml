@@ -2,8 +2,94 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml::SofaRoot {
+
+
+class SofaConnectionLoading : public BaseConnectionLoading {
+public:
+    SofaConnectionLoading(sofa::core::objectmodel::BaseObject::SPtr node)
+    : m_node(node)
+    , m_pin(NULL)
+    {}
+
+    sofaplugin::SofaParamsWrapper::SPtr getData(const std::string & name) {
+        auto assistObject = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
+        if (!assistObject) return NULL;
+
+        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
+            if ((*it)->getName() == name) {
+                return assistObject->export_wrapper(*it);
+            }
+        }
+        return NULL;
+    }
+
+    bool parse(const std::string & key,const std::string & val) {
+        m_pin = getData(key);
+
+        if (m_pin == NULL) {
+            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
+            return false;
+        }
+
+        m_link = val;
+        return true;
+    }
+
+    std::string toString() {
+        return std::string (" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
+    }
+
+    bool load() {
+         if (m_loaded) return false;
+
+         auto n = m_link.find('.');
+         if (n==m_link.npos) {
+             std::string name_dst = m_link.substr(1);
+             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
+             if (dst_node == NULL) return false;
+
+             if (m_pin->canAddInput(dst_node.get())) {
+                 m_pin->addInput(dst_node.get());
+                 m_loaded = true;
+             }
+
+//             if (m_pin->canAddOutput(dst_node.get())) {
+//                 m_pin->addOutput(dst_node.get());
+//                 m_loaded = true;
+//             }
+         } else {
+             std::string name_node_dst = m_link.substr(1,n);
+             std::string name_pin_dst = m_link.substr(n+1);
+
+             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
+             if (dst_node == NULL) return false;
+
+             auto c = dst_node->getConnectable(name_pin_dst);
+             if (c==NULL) return false;
+
+             if (m_pin->canAddInput(c)) {
+                 m_pin->addInput(c);
+                 m_loaded = true;
+             }
+
+//             if (m_pin->canAddOutput(c)) {
+//                 m_pin->addOutput(c);
+//                 m_loaded = true;
+//             }
+         }
+
+        return m_loaded;
+    }
+
+private:
+   sofa::core::objectmodel::BaseObject::SPtr m_node;
+   sofaplugin::SofaParamsWrapper::SPtr m_pin;
+   std::string m_link;
+
+};
 
 class LoadedSofaValue : public core::InternalData {
 public:
@@ -18,13 +104,12 @@ private:
 };
 
 void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::SPtr parent) {
-    sofa::core::objectmodel::BaseObjectDescription desc;
-    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-        desc.setAttribute(it->first,it->second);
-    }
-    desc.setAttribute("type",parent->Value());
-
     if (parent->Value() == "Node") {
+        sofa::core::objectmodel::BaseObjectDescription desc;
+        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            desc.setAttribute(it->first,it->second);
+        }
+
 //        auto new_node = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         new_node->parse(&desc);
@@ -35,12 +120,21 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
             load_sofa_object(new_node.get(),*it);
         }
     } else {
-        auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc);
+        sofa::core::objectmodel::BaseObjectDescription desc_create;
+        desc_create.setAttribute("type",parent->Value());
+        auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
         if (object) {
-            object->parse(&desc);
             auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
             assist->internalData().create<LoadedSofaValue>(parent);
-//            object->init();
+
+            ConnectionLoading::steal_connections<SofaConnectionLoading>(parent,object);
+
+            sofa::core::objectmodel::BaseObjectDescription desc;
+            for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+                desc.setAttribute(it->first,it->second);
+            }
+
+            object->parse(&desc);
         }
     }
 }
