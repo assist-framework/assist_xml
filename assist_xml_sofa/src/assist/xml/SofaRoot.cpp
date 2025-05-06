@@ -5,54 +5,6 @@
 
 namespace assist::xml::SofaRoot {
 
-    // , m_loaded(NULL)
-    // core::helper::TreeElement::SPtr m_loaded;
-    
-// inline void load_sofa_root(core::helper::TreeElement::SPtr c) {
-//    if (c->Attribute("id")) {
-//        size_t id;
-//        c->getAttribute("id",id);
-//        auto node = core::Context::getRootContext()->getNode(id).lock();
-//        if (auto sofa = std::dynamic_pointer_cast<SofaObject>(node)) {
-//            sofa->load_object(c);
-//            return;
-//        }
-//    }
-
-//    core::Context::getRootContext()->load_treeElement(c);
-// }
-
-    
-    
-// core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseObject * obj) {
-//     if (m_loaded == NULL) return NULL;
-
-//     for (unsigned i=0;i<m_loaded->childs().size();i++) {
-//         if (m_loaded->childs()[i]->Value() == obj->getClassName()) {
-//             if (m_loaded->childs()[i]->Attribute("name") &&
-//                 m_loaded->childs()[i]->Attribute("name") != obj->getName()) continue;
-
-//             return m_loaded->childs()[i];
-//         }
-//     }
-
-//     return NULL;
-// }
-
-// core::helper::TreeElement::SPtr getLoadedData(sofa::core::objectmodel::BaseNode * node) {
-//     if (m_loaded == NULL) return NULL;
-
-//     for (unsigned i=0;i<m_loaded->childs().size();i++) {
-//         if (m_loaded->childs()[i]->Value() == "Node") {
-//             if (m_loaded->childs()[i]->Attribute("name") &&
-//                 m_loaded->childs()[i]->Attribute("name") != node->getName()) continue;
-
-//             return m_loaded->childs()[i];
-//         }
-//     }
-//     return NULL;
-// }
-
 class LoadedSofaValue : public core::InternalData {
 public:
 
@@ -94,22 +46,6 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 }
 
 void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
-    // m_loaded = node;
-    // for (auto it=node->attributes().cbegin();it!=node->attributes().cend();it++) {
-    //     if (it->first == "classname") continue;
-    //     else if (it->first == "template") continue;
-    //     else if (it->first == "id") continue;
-    //     else setAttribute(it->first,it->second);
-    // }
-
-    // if (! d_filename.getValue().empty()) {
-    //     load_sofa();
-    // };
-
-    // for (unsigned i=0;i<node->childs().size();i++) {
-    //     load_sofa_root(node->childs()[i]);
-    // }
-
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
@@ -130,34 +66,40 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
         load_sofa_object(root->getSofaObject(),*it);
     }
 
-//    root->getSofaObject()->initVisualContext();
     root->getSofaObject()->init(sofa::core::execparams::defaultInstance());
     root->getSofaObject()->initialize();
-//    sofa::simulation::node::initRoot(root->getSofaObject());
-//    sofa::simulation::node::initTextures(root->getSofaObject());
-//    sofa::simulation::node::init(root->getSofaObject());
 }
 
 void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
     if (object->getClassName() == "RequiredPlugin") return;
 
     auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
+    core::helper::TreeElement::SPtr elm;
+
     if (auto loaded = assist->internalData().get<LoadedSofaValue>()) {
-        root->insertEndChild(loaded->getLoaded());
+        elm = loaded->getLoaded();
     } else {
-        core::helper::TreeElement::SPtr elm = core::helper::TreeElement::create(object->getClassName());
-        for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
-            sofa::core::objectmodel::BaseData* data = *it;
-            if (data->getDefaultValueString() == data->getValueString()) continue;
-            if (data->getCounter() == 0) continue;
-
-    //        if (data->getOutputs().)
-
-            //        elm->setAttribute(data->getName(),data->getValueString());
-        }
-
-        root->insertEndChild(elm);
+        elm = core::helper::TreeElement::create(object->getClassName());
     }
+
+    for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
+        sofa::core::objectmodel::BaseData* data = *it;
+        auto wrapper = assist->getWrapper(data).lock();
+        if (!wrapper) continue;
+        std::cout << data->getName() << " is wrapped" << std::endl;
+        if (wrapper->getInLinked() == NULL) continue;
+
+        elm->setAttribute(data->getName(),
+                          wrapper->getInLinked()->getPath());
+
+//        data->getFlag()
+
+//        if (data->getDefaultValueString() == data->getValueString()) continue;
+//        if (data->getCounter() == 0) continue;
+
+    }
+
+    root->insertEndChild(elm);
 }
 
 void save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr root) {
