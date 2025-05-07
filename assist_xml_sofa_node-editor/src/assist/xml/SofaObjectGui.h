@@ -9,13 +9,13 @@
 namespace assist::xml::SofaObjectRefGui {
 
 void save(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
-    auto object = gui->getNode();
-    if (!object) return;
+//    auto object = gui->getNode();
+//    if (!object) return;
 
-    auto elm = core::helper::TreeElement::create("SofaObject");
-    elm->setAttribute("path",object->getPathName());
+//    auto elm = core::helper::TreeElement::create("SofaObject");
+//    elm->setAttribute("path",object->getPathName());
 
-    baseNodeGui->insertEndChild(elm);
+//    baseNodeGui->insertEndChild(elm);
 }
 
 void load(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {

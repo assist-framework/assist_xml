@@ -7,7 +7,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/xml/XmlCompatibility.h>
-
+#include <assist/visual/NodeEditor.h>
 
 static inline bool save_file(const std::string & filename) {
     assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");//first level (i.e. Factory) will be ignored when save document
@@ -57,6 +57,7 @@ static inline bool save_file(const std::string & filename) {
     return true;
 }
 
+static int s_schedul;
 
 int main(int argc, char* argv[]) {
 //    assist::core::Context * ctx = assist::core::Context::getRootContext();
@@ -99,13 +100,16 @@ int main(int argc, char* argv[]) {
             std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
         }
 
-        assist::core::helper::Scheduler::executeLater([argv](){
-            std::string parent_dir = assist::core::helper::FileRepository::getParentDirectory(argv[1]);
-            std::string file_name = assist::core::helper::FileRepository::fileName_NoExt(argv[1]);
 
-            if (parent_dir.empty()) save_file(file_name + "_conv.flow");
-            else save_file(parent_dir + "/" + file_name + "_conv.flow");
-        });
+        std::string parent_dir = assist::core::helper::FileRepository::getParentDirectory(argv[1]);
+        std::string file_name = assist::core::helper::FileRepository::fileName_NoExt(argv[1]);
+
+        assist::visual::NodeEditor::getContext()->update();
+
+        if (parent_dir.empty()) save_file(file_name + "_conv.flow");
+        else save_file(parent_dir + "/" + file_name + "_conv.flow");
+        assist::core::helper::Scheduler::removeScheduler(&s_schedul);
+
 
         assist::core::helper::Scheduler::start();
         std::cout << "End main thread..." << std::endl;

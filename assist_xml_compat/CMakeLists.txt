@@ -22,6 +22,7 @@ find_package(assist_xml REQUIRED)
 find_package(assist_sofa REQUIRED)
 find_package(assist_imgui REQUIRED)
 find_package(assist_glfw REQUIRED)
+find_package(assist_node-editor REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
@@ -30,5 +31,6 @@ target_link_libraries(${PROJECT_NAME}
                       assist_sofa
                       assist_imgui
                       assist_glfw
+                      assist_node-editor
 )
 

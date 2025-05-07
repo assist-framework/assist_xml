@@ -153,6 +153,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 //        auto new_node = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         new_node->parse(&desc);
+
         new_node->internalData().create<LoadedSofaValue>(parent);
         node->addChild(new_node);
 

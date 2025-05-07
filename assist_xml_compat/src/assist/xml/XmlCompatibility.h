@@ -259,12 +259,46 @@ private:
     core::BaseNode::SPtr m_node;
 };
 
+class SofaObjectInternalNode : public InternalNode {
+public :
+    typedef std::shared_ptr<SofaObjectInternalNode> SPtr;
+
+    SofaObjectInternalNode(sofa::core::objectmodel::BaseObject::SPtr n)
+    : m_node(n) {}
+
+    core::BaseConnectable * getConnectable(const std::string & s) override {
+        return NULL;
+//        return m_node->getConnectable(s);
+    }
+
+private:
+    sofa::core::objectmodel::BaseObject::SPtr m_node;
+};
+
+class SofaNodeInternalNode : public InternalNode {
+public :
+    typedef std::shared_ptr<SofaNodeInternalNode> SPtr;
+
+    SofaNodeInternalNode(sofa::simulation::Node * n)
+    : m_node(n) {}
+
+    core::BaseConnectable * getConnectable(const std::string & s) override {
+        return NULL;
+//        return m_node->getConnectable(s);
+    }
+
+private:
+    sofa::simulation::Node * m_node;
+};
+
+
+
 class OldConnection : public BaseConnectionLoading {
 public:
 
     typedef std::shared_ptr<OldConnection> SPtr;
 
-    OldConnection(core::helper::TreeElement::SPtr c, std::map<std::string,InternalNode::SPtr> & m)
+    OldConnection(core::helper::TreeElement::SPtr c, std::map<size_t,InternalNode::SPtr> & m)
     : m_connection(c)
     , m_map(m) {}
 
@@ -274,10 +308,10 @@ public:
         std::string src_id(m_connection->Attribute("src_id"));
         std::string src_pin(m_connection->Attribute("src_pin"));
 
-        auto it_src = m_map.find(src_id);
+        auto it_src = m_map.find(std::stoull(src_id));
         if (it_src == m_map.cend()) return false;
 
-        auto it_dst = m_map.find(dst_id);
+        auto it_dst = m_map.find(std::stoull(dst_id));
         if (it_dst == m_map.cend()) return false;
 
         core::BaseConnectable * c_src = it_src->second->getConnectable(src_pin);
@@ -311,7 +345,7 @@ public:
 
 private:
     core::helper::TreeElement::SPtr m_connection;
-    std::map<std::string,InternalNode::SPtr> & m_map;
+    std::map<size_t,InternalNode::SPtr> & m_map;
 };
 
 
@@ -340,7 +374,8 @@ public:
        }
 
        core::Context::getRootContext()->addNode(dataNode);
-       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(dataNode));
+       size_t load_id = std::stoull(id);
+       m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(dataNode));
 
        xml::XMLFactory::load(dataNode,e);
     }
@@ -361,7 +396,8 @@ public:
            std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
            return;
        }
-       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+       size_t load_id = std::stoull(id);
+       m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
 
        core::Context::getRootContext()->addNode(obj);
 
@@ -405,27 +441,44 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
 
-//        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-//        if (root == NULL)
-//        {
-//           std::cout << "Error loadling sofa file : " << scene << std::endl;
-//           return;
+        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        if (root == NULL)
+        {
+           std::cout << "Error loadling sofa file : " << scene << std::endl;
+           return;
+        }
+
+        //    //        m_node = root;
+        while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
+        while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
+
+//        auto sofa_scn = xml::XmlLoader::load_document(scene);
+//        if (sofa_scn) {
+//            std::map<std::string,unsigned> tmp_name;
+//            for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
+//                parse_sofa_name(tmp_name,*it);
+//            }
+//            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
 //        }
 
-//        //    //        m_node = root;
-//        while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
-//        while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
 
-        auto sofa_scn = xml::XmlLoader::load_document(scene);
-        if (sofa_scn) {
-            std::map<std::string,unsigned> tmp_name;
-            for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
-                parse_sofa_name(tmp_name,*it);
-            }
-            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+    }
+
+    void set_sofa_id(size_t id,sofa::simulation::Node * node) {
+//        std::size_t id = std::hash<std::string>{}(getSofaObject()->getName());
+        for (auto it=node->object.begin();it!=node->object.end();it++) {
+            size_t hash_id = id + std::hash<std::string>{}((*it)->getName());
+
+            m_map_id[hash_id] = SofaObjectInternalNode::SPtr(new SofaObjectInternalNode(*it));
         }
 
 
+        for (auto it=node->child.begin();it!=node->child.end();it++) {
+            size_t hash_id = id + std::hash<std::string>{}((*it)->getName());
+
+            m_map_id[hash_id] = SofaNodeInternalNode::SPtr(new SofaNodeInternalNode((*it).get()));
+            set_sofa_id(hash_id,(*it).get());
+        }
     }
 
     void load_sofa(core::helper::TreeElement::SPtr e) {
@@ -445,20 +498,28 @@ public:
            std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
            return;
        }
-       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+
+       for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
+           if (it->first == "filename") continue;
+           if (it->first == "id") continue;
+
+           if (auto p = obj->getParam(it->first).lock()) {
+               xml::XMLFactory::load(p,e);
+           } else {
+               std::cerr << "SofaRoot has no attribute " << it->first << ". cannot load attribute in node " << obj->getName() << std::endl;
+           }
+       }
 
        core::Context::getRootContext()->addNode(obj);
        load_sofa_scene(obj,filename);
 
-//       for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-//            auto c = *it;
-//            if (c->Value() == "Connection") {
-//                OldConnection::SPtr l(new OldConnection(c,m_map_id));
-//                ConnectionLoading::add(l);
-//            }
-//       }
 
-//       xml::XMLFactory::load(obj,e);
+
+//       size_t hash_id = std::hash<std::string>{}(obj->getName());
+       size_t load_id = std::stoull(id);
+       m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+
+       set_sofa_id(load_id,obj->getSofaObject());
     }
 
 
@@ -500,7 +561,17 @@ public:
     }
 
     core::helper::TreeElement::SPtr convert_node_ed(core::helper::TreeElement::SPtr loaded) {
-        return loaded;
+
+        auto res = core::helper::TreeElement::create("NodeEditor");
+        for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
+            auto e = *it;
+            auto intenral = core::helper::TreeElement::create("Node");
+            for (auto a=e->attributes().cbegin();a!=e->attributes().cend();a++) {
+                intenral->setAttribute(a->first,a->second);
+            }
+            res->insertEndChild(intenral);
+        }
+        return res;
     }
 
     core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded) {
@@ -522,7 +593,7 @@ public:
     }
 
 private:
-    std::map<std::string,InternalNode::SPtr> m_map_id;
+    std::map<size_t,InternalNode::SPtr> m_map_id;
 };
 
 
