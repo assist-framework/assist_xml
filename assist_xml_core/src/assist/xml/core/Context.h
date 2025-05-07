@@ -8,8 +8,8 @@
 
 namespace assist::xml::Context {
 
-static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
-    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");
+static void save(core::Context * c, core::helper::TreeElement::SPtr root) {
+//    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");
 
     std::set<std::string> plugins;
     assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
@@ -41,7 +41,7 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr parent) {
         xml::XMLFactory::save(*it,root);
     }
 
-    parent->insertEndChild(root);
+//    parent->insertEndChild(root);
 }
 
 static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {

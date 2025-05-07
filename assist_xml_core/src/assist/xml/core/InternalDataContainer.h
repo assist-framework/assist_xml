@@ -91,13 +91,11 @@ private:
 
 
 static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
-    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Root");
     for (auto it=c->cbegin();it!=c->cend();it++) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
         xml::XMLFactory::save(it->second,component);
-        root->insertEndChild(component);
+        parent->insertEndChild(component);
     }
-    parent->insertEndChild(root);
 }
 
 static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {

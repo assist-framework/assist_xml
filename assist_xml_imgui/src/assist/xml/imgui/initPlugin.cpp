@@ -5,7 +5,7 @@
 namespace assist::xml::imgui {
 
 static inline bool save_file(const std::string & filename) {
-    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Factory");//first level (i.e. Factory) will be ignored when save document
+    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");//first level (i.e. Factory) will be ignored when save document
     bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(),root);
 
     if (! saved) {

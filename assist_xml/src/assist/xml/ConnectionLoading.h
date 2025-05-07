@@ -117,7 +117,7 @@ public:
                  m_loaded = true;
              }
          } else {
-             std::string name_node_dst = m_link.substr(1,n);
+             std::string name_node_dst = m_link.substr(1,n-1);
              std::string name_pin_dst = m_link.substr(n+1);
 
              auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
