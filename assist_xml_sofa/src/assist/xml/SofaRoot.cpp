@@ -4,11 +4,42 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/xml/ConnectionLoading.h>
 
+
+
+
+
+
+
+
+#include <sofa/simulation/SceneCheckMainRegistry.h>
+
+//#include <SceneChecking/SceneCheckerVisitor.h>
+
+//namespace sofa::_scenechecking_
+//{
+
+//SceneCheckerListener* SceneCheckerListener::getInstance()
+//{
+//    static SceneCheckerListener sceneLoaderListener;
+//    return &sceneLoaderListener;
+//}
+
+//void SceneCheckerListener::rightAfterLoadingScene(sofa::simulation::Node::SPtr node, simulation::SceneLoader* sceneLoader)
+//{
+//    if(node.get())
+//    {
+
+
+
+
 namespace assist::xml::SofaRoot {
 
 
 class SofaConnectionLoading : public BaseConnectionLoading {
 public:
+
+    typedef std::shared_ptr<SofaConnectionLoading> SPtr;
+
     SofaConnectionLoading(sofa::core::objectmodel::BaseObject::SPtr node)
     : m_node(node)
     , m_pin(NULL)
@@ -42,9 +73,28 @@ public:
         return std::string (" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
     }
 
-    bool load() {
-         if (m_loaded) return false;
 
+    static void steal_connections(core::helper::TreeElement::SPtr rootElement,sofa::core::objectmodel::BaseObject::SPtr node) {
+        std::vector<std::string> toDelete;
+        for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
+            const std::string & value = it->second;
+            if (value[0] == core::BaseConnectable::linkStr()[0]) {
+                SPtr l(new SofaConnectionLoading(node));
+                if (l->parse(it->first,it->second)) {
+                    ConnectionLoading::add(l);
+                    toDelete.push_back(it->first);
+                } else {
+                    std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
+                }
+            }
+        }
+
+        for (unsigned i=0;i<toDelete.size();i++) {
+            rootElement->delAttribute(toDelete[i]);
+        }
+    }
+
+    bool load() {
          auto n = m_link.find('.');
          if (n==m_link.npos) {
              std::string name_dst = m_link.substr(1);
@@ -53,13 +103,8 @@ public:
 
              if (m_pin->canAddInput(dst_node.get())) {
                  m_pin->addInput(dst_node.get());
-                 m_loaded = true;
+                 return true;
              }
-
-//             if (m_pin->canAddOutput(dst_node.get())) {
-//                 m_pin->addOutput(dst_node.get());
-//                 m_loaded = true;
-//             }
          } else {
              std::string name_node_dst = m_link.substr(1,n-1);
              std::string name_pin_dst = m_link.substr(n+1);
@@ -72,16 +117,11 @@ public:
 
              if (m_pin->canAddInput(c)) {
                  m_pin->addInput(c);
-                 m_loaded = true;
+                return true;
              }
-
-//             if (m_pin->canAddOutput(c)) {
-//                 m_pin->addOutput(c);
-//                 m_loaded = true;
-//             }
          }
 
-        return m_loaded;
+         return false;
     }
 
 private:
@@ -127,7 +167,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
             auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
             assist->internalData().create<LoadedSofaValue>(parent);
 
-            ConnectionLoading::steal_connections<SofaConnectionLoading>(parent,object);
+            SofaConnectionLoading::steal_connections(parent,object);
 
             sofa::core::objectmodel::BaseObjectDescription desc;
             for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {

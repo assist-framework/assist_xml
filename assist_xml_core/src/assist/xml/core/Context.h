@@ -58,7 +58,9 @@ static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {
    }
 
    c->addNode(dataNode);
-   ConnectionLoading::steal_connections<AssistConnectionLoading>(e,dataNode);
+
+   AssistConnectionLoading::steal_connections(e,dataNode);
+
    xml::XMLFactory::load(dataNode,e);
 }
 
@@ -77,7 +79,7 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e) {
    }
 
    c->addNode(obj);
-   ConnectionLoading::steal_connections<AssistConnectionLoading>(e,obj);
+   AssistConnectionLoading::steal_connections(e,obj);
    xml::XMLFactory::load(obj,e);
 }
 

@@ -4,52 +4,527 @@
 #include <vector>
 #include <functional>
 #include <assist/xml/XmlLoader.h>
+#include <assist/xml/ConnectionLoading.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::xml {
+
+//class Nogroup_Compatibility : public XMLCompatibility
+//{
+//public:
+//    typedef std::shared_ptr<Nogroup_Compatibility> SPtr;
+
+//    // core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded) override {
+
+//    //     //write:
+//    //     //auto res = core::helper::TreeElement::create("DataNode"); // create a tree
+//    //     //auto rt = core::helper::TreeElement::create(loaded->Value()); // create a tree
+//    //     //rt->addAttribute("dst_type","OUTPUT")
+
+//    //     //auto c = core::helper::TreeElement::create(...)
+//    //     //rt->insertEndChild(c);
+
+//    //     //read
+//    //     //loaded->Value() // get name of tree elem
+//    //     //loaded->attributes()  ==> map<string,string>
+//    //     //loaded->childs() ==> vector<core::helper::TreeElement::SPtr>
+//    //     for (unsigned i=0;i<loaded->childs().size();i++) {
+//    //         std::cout << loaded->childs()[i]->Value() << std::endl;
+//    //     }
+//    //     return loaded;
+//    // }
+
+//    static void dumpTree(const core::helper::TreeElement::SPtr &e, std::ostream &os, int indent = 0)
+//    {
+//        std::string i(indent, ' ');
+//        os << i << "<" << e->Value();
+//        for (auto &kv : e->attributes())
+//            os << " " << kv.first << "=\"" << kv.second << "\"";
+//        auto &kids = e->childs();
+//        if (kids.empty())
+//        {
+//            os << " />\n";
+//        }
+//        else
+//        {
+//            os << ">\n";
+//            for (auto &c : kids)
+//                dumpTree(c, os, indent + 2);
+//            os << i << "</" << e->Value() << ">\n";
+//        }
+//    }
+
+//    core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded)
+//    {
+//        using TE = core::helper::TreeElement;
+//        using SPtr = TE::SPtr;
+//        using Map = std::unordered_map<std::string, std::string>;
+
+//        Map idToName;
+//        for (auto &c : loaded->childs())
+//        {
+//            // if (c->Value() == "DataNode")
+//            // {
+//                auto id = c->attributes().at("id");
+//                auto name = c->attributes().at("name");
+//                idToName[id] = name;
+//            // }
+//        }
+
+//        auto root = TE::create("Root");
+
+//        for (auto &c : loaded->childs())
+//        {
+//            if (c->Value() == "RequiredPlugin")
+//            {
+//                auto plugin = TE::create("RequiredPlugin");
+//                plugin->addAttribute("plugin",
+//                                     c->attributes().at("plugin"));
+//                root->insertEndChild(plugin);
+//            }
+//        }
+
+//        {
+//            auto dataRoot = TE::create("DataNode");
+//            for (auto &c : loaded->childs())
+//            {
+//                if (c->Value() == "DataNode")
+//                {
+//                    auto cls = c->attributes().at("classname"); // i will replace it with "bool"
+//                    auto name = c->attributes().at("name");
+//                    auto leaf = TE::create(cls);
+//                    leaf->addAttribute("name", name);
+//                    for (auto &kv : c->attributes()) {
+//                        if (kv.first != "classname" && kv.first != "name" && kv.first != "id") {
+//                            leaf->addAttribute(kv.first, kv.second);
+//                        }
+//                    }
+
+//                    dataRoot->insertEndChild(leaf);
+//                }
+//            }
+//            root->insertEndChild(dataRoot);
+//        }
+
+//        for (auto &c : loaded->childs())
+//        {
+
+//            auto name = c->attributes().at("name");
+//            auto ns = c->attributes().at("namespace");
+//            std::string out;
+//            std::string in;
+//            for (auto &cc : c->childs())
+//                if (cc->Value() == "Connection"){
+//                    in = "@" + idToName[cc->attributes().at("src_id")];
+//                    out = "@" + idToName[cc->attributes().at("dst_id")];}
+
+//            auto ne = TE::create(c->Value());
+//            ne->addAttribute("name", name);
+//            if (in != "@")
+//                ne->addAttribute("input", in);
+//            if (out != "@")
+//                ne->addAttribute("output", out);
+
+//            for (auto &kv : c->attributes()) {
+//                if (kv.first != "src_id" && kv.first != "name" && kv.first != "id" && kv.first != "dst_id") {
+//                    ne->addAttribute(kv.first, kv.second);
+//                }
+//            }
+
+//            root->insertEndChild(ne);
+
+//        }
+
+//        {
+//            // process top‐level Connection elements: assign input/output to the referenced nodes
+//            for (auto &c : loaded->childs()) {
+//                if (c->Value() == "Connection") {
+//                    auto srcId  = c->attributes().at("src_id");
+//                    auto dstId  = c->attributes().at("dst_id");
+//                    auto srcName = idToName[srcId];
+//                    auto dstName = idToName[dstId];
+//                    for (auto &node : root->childs()) {
+//                        auto it = node->attributes().find("name");
+//                        if (it == node->attributes().end())
+//                            continue;
+//                        if (it->second == srcName)
+//                            node->addAttribute("output", "@" + dstName);
+//                        if (it->second == dstName)
+//                            node->addAttribute("input", "@" + srcName);
+//                    }
+//                }
+//            }
+//        }
+
+
+
+//        // dumpTree(root, std::cout);
+//        return root;
+//    }
+
+//    core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded)
+//    {
+//        using TE = core::helper::TreeElement;
+//        using SPtr = TE::SPtr;
+
+//        auto root = TE::create("Root");
+
+//        {
+//            auto backend = TE::create("Backend");
+//            for (auto &c : loaded->childs())
+//                if (c->Value() == "Backend")
+//                    for (auto &gb : c->childs())
+//                        if (gb->Value() == "GlfwBackend")
+//                        {
+//                            auto ngb = TE::create("GlfwBackend");
+//                            for (auto &ew : gb->childs())
+//                                if (ew->Value() == "ExternalWindow")
+//                                {
+//                                    auto w = TE::create("Window");
+//                                    for (auto &kv : ew->attributes())
+//                                        w->addAttribute(kv.first, kv.second);
+//                                    ngb->insertEndChild(w);
+//                                }
+//                            backend->insertEndChild(ngb);
+//                        }
+//            root->insertEndChild(backend);
+//        }
+
+//        {
+//            auto ne = TE::create("NodeEditor");
+//            for (auto &c : loaded->childs())
+//                if (c->Value() == "NodeEditor")
+//                    for (auto &n : c->childs())
+//                        if (n->Value() == "NotEngine" || n->Value() == "DataNode")
+//                        {
+//                            auto node = TE::create("Node");
+//                            node->addAttribute("name", n->attributes().at("name"));
+//                            node->addAttribute("position", n->attributes().at("position"));
+//                            node->addAttribute("size", n->attributes().at("size"));
+//                            ne->insertEndChild(node);
+//                        }
+//            root->insertEndChild(ne);
+//        }
+
+//        {
+//            auto cg = TE::create("CustomGui");
+//            for (auto &c : loaded->childs())
+//                if (c->Value() == "CustomGui")
+//                    for (auto &e : c->childs())
+//                    {
+//                        auto ne = TE::create(e->Value());
+//                        for (auto &kv : e->attributes())
+//                        {
+//                            auto key = kv.first == "id" ? "window" : kv.first;
+//                            ne->addAttribute(key, kv.second);
+//                        }
+//                        cg->insertEndChild(ne);
+//                    }
+//            root->insertEndChild(cg);
+//        }
+
+//        // debug
+//        // dumpTree(root, std::cout);
+//        return root;
+//    }
+
+//private:
+//    std::vector<core::helper::TreeElement::SPtr> m_required_plugins;
+//    std::vector<core::helper::TreeElement::SPtr> m_data_node;
+//    std::vector<core::helper::TreeElement::SPtr> m_task_node;
+//};
+
+//int nogroup_comapt = CompatibilityFactory::add_compatibility<Nogroup_Compatibility>("1.0");
+
+//}
+
+class InternalNode {
+public :
+    typedef std::shared_ptr<InternalNode> SPtr;
+
+    virtual core::BaseConnectable * getConnectable(const std::string & s) = 0;
+
+};
+
+class AssistInternalNode : public InternalNode {
+public :
+    typedef std::shared_ptr<AssistInternalNode> SPtr;
+
+    AssistInternalNode(core::BaseNode::SPtr n)
+    : m_node(n) {}
+
+    core::BaseConnectable * getConnectable(const std::string & s) override { return m_node->getConnectable(s); }
+
+private:
+    core::BaseNode::SPtr m_node;
+};
+
+class OldConnection : public BaseConnectionLoading {
+public:
+
+    typedef std::shared_ptr<OldConnection> SPtr;
+
+    OldConnection(core::helper::TreeElement::SPtr c, std::map<std::string,InternalNode::SPtr> & m)
+    : m_connection(c)
+    , m_map(m) {}
+
+    bool load() {
+        std::string dst_id(m_connection->Attribute("dst_id"));
+        std::string dst_pin(m_connection->Attribute("dst_pin"));
+        std::string src_id(m_connection->Attribute("src_id"));
+        std::string src_pin(m_connection->Attribute("src_pin"));
+
+        auto it_src = m_map.find(src_id);
+        if (it_src == m_map.cend()) return false;
+
+        auto it_dst = m_map.find(dst_id);
+        if (it_dst == m_map.cend()) return false;
+
+        core::BaseConnectable * c_src = it_src->second->getConnectable(src_pin);
+        if (c_src==NULL) return false;
+
+        core::BaseConnectable * c_dst = it_dst->second->getConnectable(dst_pin);
+        if (c_dst==NULL) return false;
+
+        bool loaded = false;
+        if (c_src->canAddInput(c_dst)) {
+            c_src->addInput(c_dst);
+            loaded = true;
+        }
+
+        if (c_src->canAddOutput(c_dst)) {
+            c_src->addOutput(c_dst);
+            loaded = true;
+        }
+        return loaded;
+    }
+
+    std::string toString() {
+        std::string res;
+        res += "dst_id=" + std::string(m_connection->Attribute("dst_id")) + " ";
+        res += "dst_pin=" + std::string(m_connection->Attribute("dst_pin")) + " ";
+        res += "src_id=" + std::string(m_connection->Attribute("src_id")) + " ";
+        res += "src_pin=" + std::string(m_connection->Attribute("src_pin")) + " ";
+        return res;
+    }
+
+
+private:
+    core::helper::TreeElement::SPtr m_connection;
+    std::map<std::string,InternalNode::SPtr> & m_map;
+};
+
+
 
 class XMLCompatibility {
 public:
     typedef std::shared_ptr<XMLCompatibility> SPtr;
 
-    virtual core::helper::TreeElement::SPtr convert_model(core::helper::TreeElement::SPtr loaded) = 0;
 
-    virtual core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded) = 0;
+    void load_data(core::helper::TreeElement::SPtr e) {
+       assist::core::BaseObjectDescription arg;
 
-};
+       e->getAttribute("classname",arg.className);
+       e->getAttribute("template",arg.templateName);
+       e->getAttribute("namespace",arg.namespaceName);
 
+       std::string id;
+       e->getAttribute("id",id);
+       e->delAttribute("id");
+       e->delAttribute("classname");
 
-class CompatibilityFactory {
-public:
+       core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
+       if (! dataNode) {
+           std::cerr << "Error cannot create Data with type " << arg.className << std::endl;
+           return ;
+       }
 
-    static void printAvail() {
-        std::cout << "Avalaible compatibility version are " << std::endl;
-        for (auto it=getFactory()->m_compat.cbegin();it!=getFactory()->m_compat.cend();it++) {
-            std::cout << " - " << it->first << std::endl;
+       core::Context::getRootContext()->addNode(dataNode);
+       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(dataNode));
+
+       xml::XMLFactory::load(dataNode,e);
+    }
+
+    void load_node(core::helper::TreeElement::SPtr e) {
+       assist::core::BaseObjectDescription arg;
+
+       arg.className = e->Value();
+       e->getAttribute("template",arg.templateName );
+       e->getAttribute("namespace",arg.namespaceName);
+
+       std::string id;
+       e->getAttribute("id",id);
+       e->delAttribute("id");
+
+       core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
+       if (obj == NULL) {
+           std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
+           return;
+       }
+       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+
+       core::Context::getRootContext()->addNode(obj);
+
+       for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+            auto c = *it;
+            if (c->Value() == "Connection") {
+                OldConnection::SPtr l(new OldConnection(c,m_map_id));
+                ConnectionLoading::add(l);
+            }
+       }
+
+       xml::XMLFactory::load(obj,e);
+    }
+
+    void parse_sofa_name(std::map<std::string,unsigned> & map, core::helper::TreeElement::SPtr e) {
+        if (e->Value() == "Node") {
+            std::map<std::string,unsigned> tmp_name;
+            for (auto it = e->childs().cbegin();it!=e->childs().cend();it++)    {
+                parse_sofa_name(tmp_name,*it);
+            }
+        } else {
+            if (e->Attribute("name")) return;
+
+            map[e->Value()]++;
+            unsigned id = map[e->Value()];
+            e->setAttribute("name",e->Value() + std::to_string(id));
+
         }
     }
 
-    static XMLCompatibility::SPtr getCompatibility(const char * n) {
-        if (n == NULL) return NULL;
+    void load_sofa_scene(sofaplugin::SofaRoot::SPtr sofa, const std::string & filename) {
+//        if (d_filename.getValue().empty()) return;
 
-        auto it = getFactory()->m_compat.find(n);
-        if (it == getFactory()->m_compat.cend()) return NULL;
+        std::string scene = assist::core::helper::FileRepository::getFullPath(filename);
+        if (scene.empty()) {
+           std::cout << "Cannot load scene " << filename << scene << std::endl;
+           return;
+        }
 
-        return it->second();
+        if (filename == scene) return; //already initialized
+
+        sofa::helper::system::DataRepository.addLastPath(scene);
+
+//        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+//        if (root == NULL)
+//        {
+//           std::cout << "Error loadling sofa file : " << scene << std::endl;
+//           return;
+//        }
+
+//        //    //        m_node = root;
+//        while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
+//        while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
+
+        auto sofa_scn = xml::XmlLoader::load_document(scene);
+        if (sofa_scn) {
+            std::map<std::string,unsigned> tmp_name;
+            for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
+                parse_sofa_name(tmp_name,*it);
+            }
+            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+        }
+
+
     }
 
-    template<class T>
-    static int add_compatibility(const char * version) {
-        getFactory()->m_compat[version] = [](){ return XMLCompatibility::SPtr(new T()); };
-        return getFactory()->m_compat.size();
+    void load_sofa(core::helper::TreeElement::SPtr e) {
+       assist::core::BaseObjectDescription arg;
+
+       arg.className = e->Value();
+       std::string filename;
+       e->getAttribute("filename",filename);
+       e->delAttribute("filename");
+
+       std::string id;
+       e->getAttribute("id",id);
+       e->delAttribute("id");
+
+       sofaplugin::SofaRoot::SPtr obj = std::dynamic_pointer_cast<sofaplugin::SofaRoot>(core::ObjectFactory::create(&arg));
+       if (obj == NULL) {
+           std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
+           return;
+       }
+       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+
+       core::Context::getRootContext()->addNode(obj);
+       load_sofa_scene(obj,filename);
+
+//       for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+//            auto c = *it;
+//            if (c->Value() == "Connection") {
+//                OldConnection::SPtr l(new OldConnection(c,m_map_id));
+//                ConnectionLoading::add(l);
+//            }
+//       }
+
+//       xml::XMLFactory::load(obj,e);
+    }
+
+
+    void load_model(core::helper::TreeElement::SPtr rootElement) {
+        //load plugins
+        for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+           // get the name attribute of student
+           if (e->Value() != std::string("RequiredPlugin")) continue;
+
+           if (e->Attribute("plugin")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("plugin"));
+           else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName"));
+        }
+
+        //Second pass (creation of data)
+        for (unsigned i=0;i<rootElement->childs().size();i++) {
+            core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+
+            if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
+
+            if(std::string(e->Value()) == std::string("DataNode")) {
+                load_data(e);
+            }
+        }
+
+        //Last pass (creation of every node)
+        for (unsigned i=0;i<rootElement->childs().size();i++) {
+            core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+
+            if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
+            if(std::string(e->Value()) == std::string("DataNode")) continue;
+
+            if(std::string(e->Value()) == std::string("SofaRoot")) load_sofa(e);
+            else load_node(e);
+        }
+
+        ConnectionLoading::load_connections();
+    }
+
+    core::helper::TreeElement::SPtr convert_node_ed(core::helper::TreeElement::SPtr loaded) {
+        return loaded;
+    }
+
+    core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded) {
+        auto res = core::helper::TreeElement::create("Node");
+
+        for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
+            auto e = *it;
+
+            if (e->Value() == "Backend") {
+                res->insertEndChild(e);
+            } else if (e->Value() == "CustomGui") {
+                res->insertEndChild(e);
+            } else if (e->Value() == "NodeEditor") {
+                res->insertEndChild(convert_node_ed(e));
+            }
+        }
+
+        return res;
     }
 
 private:
-    std::map<std::string,std::function<XMLCompatibility::SPtr()> > m_compat;
-
-    static CompatibilityFactory * getFactory();
-
-    CompatibilityFactory() {}
+    std::map<std::string,InternalNode::SPtr> m_map_id;
 };
+
 
 
 
