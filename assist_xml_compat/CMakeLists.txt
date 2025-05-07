@@ -20,12 +20,15 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_xml REQUIRED)
 find_package(assist_sofa REQUIRED)
+find_package(assist_imgui REQUIRED)
+find_package(assist_glfw REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
                       assist_core                      
                       assist_xml
                       assist_sofa
-
+                      assist_imgui
+                      assist_glfw
 )
 
