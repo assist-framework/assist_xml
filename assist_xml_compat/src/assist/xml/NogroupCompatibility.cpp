@@ -60,12 +60,13 @@ public:
         Map idToName;
         for (auto &c : loaded->childs())
         {
-            // if (c->Value() == "DataNode")
-            // {
+            if (c->Value() == "DataNode")
+            {
                 auto id = c->attributes().at("id");
                 auto name = c->attributes().at("name");
+                std::cout << "id: " << id << " name: " << name << std::endl;
                 idToName[id] = name;
-            // }
+            }
         }
 
         auto root = TE::create("Root");
@@ -80,6 +81,11 @@ public:
                 root->insertEndChild(plugin);
             }
         }
+        // {
+        //     auto p = TE::create("RequiredPlugin");
+        //     p->addAttribute("plugin", "assist_xml");
+        //     root->insertEndChild(p);
+        // }
 
         {
             auto dataRoot = TE::create("DataNode");
@@ -117,6 +123,7 @@ public:
 
             auto ne = TE::create(c->Value());
             ne->addAttribute("name", name);
+            // ne->addAttribute("namespace", ns);
             if (in != "@")
                 ne->addAttribute("input", in);
             if (out != "@")
@@ -127,7 +134,7 @@ public:
                     ne->addAttribute(kv.first, kv.second);
                 }
             }
-
+            
             root->insertEndChild(ne);
 
         }
@@ -142,7 +149,7 @@ public:
                     auto dstName = idToName[dstId];
                     for (auto &node : root->childs()) {
                         auto it = node->attributes().find("name");
-                        if (it == node->attributes().end())
+                        if (it == node->attributes().end()) 
                             continue;
                         if (it->second == srcName)
                             node->addAttribute("output", "@" + dstName);
@@ -153,7 +160,7 @@ public:
             }
         }
 
-
+        
 
         // dumpTree(root, std::cout);
         return root;
