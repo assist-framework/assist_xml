@@ -579,11 +579,39 @@ public:
         auto res = core::helper::TreeElement::create("NodeEditor");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             auto e = *it;
+
+            size_t id;
+            e->getAttribute("id",id);
+            auto obj_it = m_map_id.find(id);
+            if (obj_it == m_map_id.cend()) {
+                std::cerr << "Missing object in view file " << e->Value() << std::endl;
+                continue;
+            }
+
+            //sofa has no cuistomegui anymore
+            if (dynamic_pointer_cast<SofaObjectInternalNode>(obj_it->second) ||
+                dynamic_pointer_cast<SofaNodeInternalNode>(obj_it->second)) continue;
+
             auto intenral = core::helper::TreeElement::create("Node");
             for (auto a=e->attributes().cbegin();a!=e->attributes().cend();a++) {
+                if (a->first == "id") continue;
+                if (a->first == "template") continue;
                 intenral->setAttribute(a->first,a->second);
             }
             res->insertEndChild(intenral);
+        }
+        return res;
+    }
+
+    core::helper::TreeElement::SPtr convert_customgui(core::helper::TreeElement::SPtr loaded) {
+        auto res = core::helper::TreeElement::create("CustomGui");
+        for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
+            if ((*it)->Value() == "GLRenderingFrame") {
+                (*it)->setValue("OpenGlViewer");
+            }
+            (*it)->delAttribute("id");
+
+            res->insertEndChild(*it);
         }
         return res;
     }
@@ -597,7 +625,7 @@ public:
             if (e->Value() == "Backend") {
                 res->insertEndChild(e);
             } else if (e->Value() == "CustomGui") {
-                res->insertEndChild(e);
+                res->insertEndChild(convert_customgui(e));
             } else if (e->Value() == "NodeEditor") {
                 res->insertEndChild(convert_node_ed(e));
             }
