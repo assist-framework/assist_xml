@@ -444,25 +444,25 @@ public:
 
         sofa::helper::system::DataRepository.addLastPath(scene);
 
-        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-        if (root == NULL)
-        {
-           std::cout << "Error loadling sofa file : " << scene << std::endl;
-           return;
-        }
+        // sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        // if (root == NULL)
+        // {
+        //    std::cout << "Error loadling sofa file : " << scene << std::endl;
+        //    return;
+        // }
 
-        //    //        m_node = root;
-        while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
-        while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
+        // //    //        m_node = root;
+        // while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
+        // while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
 
-       // auto sofa_scn = xml::XmlLoader::load_document(scene);
-       // if (sofa_scn) {
-       //     std::map<std::string,unsigned> tmp_name;
-       //     for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
-       //         parse_sofa_name(tmp_name,*it);
-       //     }
-       //     xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
-       // }
+       auto sofa_scn = xml::XmlLoader::load_document(scene);
+       if (sofa_scn) {
+           std::map<std::string,unsigned> tmp_name;
+           for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
+               parse_sofa_name(tmp_name,*it);
+           }
+           xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+       }
     }
 
     void set_sofa_id(size_t id,sofa::simulation::Node * node) {
