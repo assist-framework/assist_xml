@@ -46,15 +46,19 @@ public:
     {}
 
     sofaplugin::SofaParamsWrapper::SPtr getData(const std::string & name) {
-        auto assistObject = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
-        if (!assistObject) return NULL;
-
-        for (auto it=m_node->getDataFields().cbegin();it!=m_node->getDataFields().cend();it++) {
-            if ((*it)->getName() == name) {
-                return assistObject->export_wrapper(*it);
-            }
+        auto it = m_node->getDataAliases().find(name);
+        if (it == m_node->getDataAliases().cend()) {
+            std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
+            return NULL;
         }
-        return NULL;
+
+        auto assistObject = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
+        if (!assistObject) {
+            std::cerr << "Cannot create assist-sofa object " << std::endl;
+            return NULL;
+        }
+
+        return assistObject->export_wrapper(it->second);
     }
 
     bool parse(const std::string & key,const std::string & val) {
@@ -200,9 +204,6 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
         load_sofa_object(root->getSofaObject(),*it);
     }
-
-    root->getSofaObject()->init(sofa::core::execparams::defaultInstance());
-    root->getSofaObject()->initialize();
 }
 
 void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
@@ -221,7 +222,6 @@ void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::Tree
         sofa::core::objectmodel::BaseData* data = *it;
         auto wrapper = assist->getWrapper(data).lock();
         if (!wrapper) continue;
-        std::cout << data->getName() << " is wrapped" << std::endl;
         if (wrapper->getInLinked() == NULL) continue;
 
         elm->setAttribute(data->getName(),

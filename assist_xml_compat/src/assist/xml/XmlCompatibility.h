@@ -267,8 +267,11 @@ public :
     : m_node(n) {}
 
     core::BaseConnectable * getConnectable(const std::string & s) override {
-        return NULL;
-//        return m_node->getConnectable(s);
+        auto it = m_node->getDataAliases().find(s);
+        if (it == m_node->getDataAliases().cend()) return NULL;
+
+        auto assist = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
+        return assist->export_wrapper(it->second).get();
     }
 
 private:
@@ -452,16 +455,14 @@ public:
         while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
         while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
 
-//        auto sofa_scn = xml::XmlLoader::load_document(scene);
-//        if (sofa_scn) {
-//            std::map<std::string,unsigned> tmp_name;
-//            for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
-//                parse_sofa_name(tmp_name,*it);
-//            }
-//            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
-//        }
-
-
+       // auto sofa_scn = xml::XmlLoader::load_document(scene);
+       // if (sofa_scn) {
+       //     std::map<std::string,unsigned> tmp_name;
+       //     for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
+       //         parse_sofa_name(tmp_name,*it);
+       //     }
+       //     xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+       // }
     }
 
     void set_sofa_id(size_t id,sofa::simulation::Node * node) {
@@ -478,6 +479,18 @@ public:
 
             m_map_id[hash_id] = SofaNodeInternalNode::SPtr(new SofaNodeInternalNode((*it).get()));
             set_sofa_id(hash_id,(*it).get());
+        }
+    }
+
+    void load_sofa_connection(core::helper::TreeElement::SPtr e) {
+        for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+            if((*it)->Value() != "Connection") {
+                std::cerr << "Cannot read internal connection with value " << (*it)->Value() << std::endl;
+                continue;
+            }
+
+            OldConnection::SPtr l(new OldConnection(*it,m_map_id));
+            ConnectionLoading::add(l);
         }
     }
 
@@ -513,13 +526,14 @@ public:
        core::Context::getRootContext()->addNode(obj);
        load_sofa_scene(obj,filename);
 
-
-
-//       size_t hash_id = std::hash<std::string>{}(obj->getName());
        size_t load_id = std::stoull(id);
        m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
 
        set_sofa_id(load_id,obj->getSofaObject());
+
+       for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
+           load_sofa_connection(*it);
+       }
     }
 
 
