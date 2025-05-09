@@ -6,6 +6,7 @@
 #include <assist/xml/XmlLoader.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <assist/sofaplugin/SofaRoot.h>
+#include <assist/core/helper/NameDecoder.h>
 
 namespace assist::xml {
 
@@ -244,6 +245,8 @@ public :
 
     virtual core::BaseConnectable * getConnectable(const std::string & s) = 0;
 
+    virtual std::string getClassName() = 0;
+
 };
 
 class AssistInternalNode : public InternalNode {
@@ -254,6 +257,8 @@ public :
     : m_node(n) {}
 
     core::BaseConnectable * getConnectable(const std::string & s) override { return m_node->getConnectable(s); }
+
+    std::string getClassName() override { return m_node->getClassName(); }
 
 private:
     core::BaseNode::SPtr m_node;
@@ -266,13 +271,20 @@ public :
     SofaObjectInternalNode(sofa::core::objectmodel::BaseObject::SPtr n)
     : m_node(n) {}
 
-    core::BaseConnectable * getConnectable(const std::string & s) override {
-        auto it = m_node->getDataAliases().find(s);
-        if (it == m_node->getDataAliases().cend()) return NULL;
-
+    core::BaseConnectable * getConnectable(const std::string & name) override {
         auto assist = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
-        return assist->export_wrapper(it->second).get();
+        for (auto it = assist->getConnectableIterator();!it->end();it->next()) {
+            core::BaseConnectable * pin = it->get();
+            if (pin->getName() == name) return pin;
+        }
+
+        auto it_data = m_node->getDataAliases().find(name);
+        if (it_data == m_node->getDataAliases().cend()) return NULL;
+
+        return assist->export_wrapper(it_data->second).get();
     }
+
+    std::string getClassName() override { return m_node->getClassName(); }
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_node;
@@ -286,9 +298,20 @@ public :
     : m_node(n) {}
 
     core::BaseConnectable * getConnectable(const std::string & s) override {
+//        auto assist = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
+//        for (auto it = assist->getConnectableIterator();!it->end();it->next()) {
+//            core::BaseConnectable * pin = it->get();
+//            if (pin->getName() == name) return pin;
+//        }
+
+//        auto it_data = m_node->getDataAliases().find(s);
+//        if (it_data == m_node->getDataAliases().cend()) return NULL;
+
+//        return assist->export_wrapper(it_data->second).get();
         return NULL;
-//        return m_node->getConnectable(s);
     }
+
+    std::string getClassName() override { return m_node->getClassName(); }
 
 private:
     sofa::simulation::Node * m_node;
@@ -310,38 +333,67 @@ public:
         std::string dst_pin(m_connection->Attribute("dst_pin"));
         std::string src_id(m_connection->Attribute("src_id"));
         std::string src_pin(m_connection->Attribute("src_pin"));
+        std::string src_type(m_connection->Attribute("src_type"));
 
         auto it_src = m_map.find(std::stoull(src_id));
-        if (it_src == m_map.cend()) return false;
+        if (it_src == m_map.cend()) {
+            m_error = " no source node with id " + std::stoull(src_id);
+            return false;
+        }
 
         auto it_dst = m_map.find(std::stoull(dst_id));
-        if (it_dst == m_map.cend()) return false;
+        if (it_dst == m_map.cend()) {
+            m_error = " no dest node with id " + std::stoull(dst_id);
+            return false;
+        }
 
         core::BaseConnectable * c_src = it_src->second->getConnectable(src_pin);
-        if (c_src==NULL) return false;
+        if (c_src==NULL) {
+            m_error = " no src pin " + src_pin + " in class " + it_src->second->getClassName() ;
+            return false;
+        }
 
         core::BaseConnectable * c_dst = it_dst->second->getConnectable(dst_pin);
-        if (c_dst==NULL) return false;
+        if (c_dst==NULL) {
+            m_error = " no src pin " + dst_pin + " in class " + it_dst->second->getClassName() ;
+            return false;
+        }
 
         bool loaded = false;
-        if (c_src->canAddInput(c_dst)) {
-            c_src->addInput(c_dst);
-            loaded = true;
+        m_error = " cannot connect " + it_src->second->getClassName() + "." + c_src->getName() + "(" + core::helper::NameDecoder::decodeClassName(typeid(*c_src)) + ") to " +
+                                       it_dst->second->getClassName() + "." + c_dst->getName() + "(" + core::helper::NameDecoder::decodeClassName(typeid(*c_dst)) + ")";
+
+        if (src_type=="INPUT") {
+            if (c_src->canAddInput(c_dst)) {
+                c_src->addInput(c_dst);
+                loaded = true;
+            }
+            if (c_dst->canAddOutput(c_src)) {
+                c_dst->addOutput(c_src);
+                loaded = true;
+            }
+        } else {
+            if (c_dst->canAddInput(c_src)) {
+                c_dst->addInput(c_src);
+                loaded = true;
+            }
+            if (c_src->canAddOutput(c_dst)) {
+                c_src->addOutput(c_dst);
+                loaded = true;
+            }
         }
 
-        if (c_src->canAddOutput(c_dst)) {
-            c_src->addOutput(c_dst);
-            loaded = true;
-        }
         return loaded;
     }
 
     std::string toString() {
-        std::string res;
-        res += "dst_id=" + std::string(m_connection->Attribute("dst_id")) + " ";
+        std::string res = m_error;
+        res += " : dst_id=" + std::string(m_connection->Attribute("dst_id")) + " ";
         res += "dst_pin=" + std::string(m_connection->Attribute("dst_pin")) + " ";
         res += "src_id=" + std::string(m_connection->Attribute("src_id")) + " ";
         res += "src_pin=" + std::string(m_connection->Attribute("src_pin")) + " ";
+        res += "src_type=" + std::string(m_connection->Attribute("src_type")) + " ";
+
         return res;
     }
 
@@ -349,6 +401,7 @@ public:
 private:
     core::helper::TreeElement::SPtr m_connection;
     std::map<size_t,InternalNode::SPtr> & m_map;
+    std::string m_error;
 };
 
 
@@ -596,6 +649,7 @@ public:
             for (auto a=e->attributes().cbegin();a!=e->attributes().cend();a++) {
                 if (a->first == "id") continue;
                 if (a->first == "template") continue;
+                if (a->first == "className") continue;
                 intenral->setAttribute(a->first,a->second);
             }
             res->insertEndChild(intenral);

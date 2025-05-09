@@ -6,22 +6,31 @@
 namespace assist::xml::BaseDataNode {
 
 static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
+    std::cout << "SAVE DATA : " << c->getName() << std::endl;
+
     std::vector<core::BaseConnectable *> input;
     c->getInputs(input);
 
+    std::cout << "INPUT SIZE : " << input.size() << std::endl;
     if (input.size()) {
         std::string path;
         for (unsigned i=0;i<input.size();i++) {
             path+=input[i]->getPath();
+
+            std::cout << "PATH : " << input[i]->getPath() << std::endl;
         }
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
+        std::cout << "SAVE_XML : " << c->getLoadedStringValue() << std::endl;
         parent->setAttribute("value",c->getLoadedStringValue());
     } else {
+        std::cout << "ELSE : " << std::endl;
         if (c->hasFlag(core::BaseDataNode::NO_SAVE)) return;
+        std::cout << "ELSE nosave : " << std::endl;
         if (c->getNbModification() == 0) return;
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return;
+        std::cout << "DEFAULT VALUE : " << value << std::endl;
 
         parent->setAttribute("value",value);
     }
