@@ -284,7 +284,7 @@ public :
         return assist->export_wrapper(it_data->second).get();
     }
 
-    std::string getClassName() override { return m_node->getClassName(); }
+    std::string getClassName() override { return m_node->getClassName() + "[" + m_node->getPathName() + "]"; }
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_node;
