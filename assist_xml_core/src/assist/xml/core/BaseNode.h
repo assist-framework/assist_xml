@@ -75,10 +75,12 @@ static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
         xml::XMLFactory::save(*it,data);
     }
 
-    auto it=node->getConnectableIterator();
-    while (!it->end()) {
-        xml::XMLFactory::save(it->get(),data);
-        it->next();
+    if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
+        auto it=l->getConnectableIterator();
+        while (!it->end()) {
+            xml::XMLFactory::save(it->get(),data);
+            it->next();
+        }
     }
 
     parent->insertEndChild(data);
