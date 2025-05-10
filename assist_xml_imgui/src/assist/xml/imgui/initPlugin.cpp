@@ -1,155 +1,210 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
+#include <fstream>
 
-namespace assist::xml::imgui {
+namespace assist::xml::imgui
+{
 
-static inline bool save_file(const std::string & filename) {
-    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");//first level (i.e. Factory) will be ignored when save document
-    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(),root);
-
-    if (! saved) {
-        std::cerr << "Cannot save Context" << std::endl;
-        return false;
-    }
-
-    bool success = assist::xml::XmlLoader::save_document(root,filename);
-
-    if (!success) {
-        std::cerr << "Cannot save file " << filename << std::endl;
-        return false;
-    }
-
-    std::cout << filename << " saved" << std::endl;
-
-    std::string viewfile;
-    if(core::helper::FileRepository::getParentDirectory(filename) == "") //if empty, no / at start
+    static inline bool save_file(const std::string &filename)
     {
-        viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
+        assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
+        bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root);
+
+        if (!saved)
+        {
+            std::cerr << "Cannot save Context" << std::endl;
+            return false;
+        }
+
+        bool success = assist::xml::XmlLoader::save_document(root, filename);
+
+        if (!success)
+        {
+            std::cerr << "Cannot save file " << filename << std::endl;
+            return false;
+        }
+
+        std::cout << filename << " saved" << std::endl;
+
+        std::string viewfile;
+        if (core::helper::FileRepository::getParentDirectory(filename) == "") // if empty, no / at start
+        {
+            viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
+        }
+        else
+        {
+            viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                       core::helper::FileRepository::fileName(filename) + std::string(".view");
+        }
+
+        assist::core::helper::TreeElement::SPtr view = assist::core::helper::TreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
+        bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view);
+        if (!saved_view)
+        {
+            std::cerr << "Cannot save View Context" << std::endl;
+            return false;
+        }
+
+        bool success_view = assist::xml::XmlLoader::save_document(view, viewfile);
+
+        if (!success_view)
+        {
+            std::cerr << "Cannot save view file " << viewfile << std::endl;
+            return false;
+        }
+
+        std::cout << viewfile << " saved" << std::endl;
+
+        return true;
     }
-    else
+
+    class FileOpenXML : public visual::MenuBarItem
     {
-        viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
-                               core::helper::FileRepository::fileName(filename) + std::string(".view");
-    }
-
-    assist::core::helper::TreeElement::SPtr view = assist::core::helper::TreeElement::create("View");//first level (i.e. Factory) will be ignored when save document
-    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(),view);
-    if (! saved_view) {
-        std::cerr << "Cannot save View Context" << std::endl;
-        return false;
-    }
-
-    bool success_view = assist::xml::XmlLoader::save_document(view,viewfile);
-
-    if (!success_view) {
-        std::cerr << "Cannot save view file " << viewfile << std::endl;
-        return false;
-    }
-
-    std::cout << viewfile << " saved" << std::endl;
-
-    return true;
-}
-
-class FileOpenXML : public visual::MenuBarItem {
-public:
-
-    FileOpenXML()
-    : visual::MenuBarItem("Open Xml") {}
-
-    void update() override {
-        m_openFileDialog.Display();
-
-        if(m_openFileDialog.HasSelected()) {
-            assist::core::helper::TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(m_openFileDialog.GetSelected().string());
-            if (! loaded) {
-                std::cerr << "Cannot read flow file : " << m_openFileDialog.GetSelected().string() << std::endl;
-                return;
-            }
-
-            bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(),loaded);
-
-            if (success)
-                assist::core::helper::FileRepository::setScenePath(m_openFileDialog.GetSelected().string());
-
-            m_openFileDialog.ClearSelected();
-            m_openFileDialog.Close();
+    public:
+        FileOpenXML()
+            : visual::MenuBarItem("Open Xml"), m_rememberPath(true)
+        {
+            loadLastFolder();
         }
-    }
 
-    void select() override {
-        m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-        m_openFileDialog.SetTitle("Open assist file");
-        m_openFileDialog.SetTypeFilters({ ".flow" });
-        if(!m_openFileDialog.IsOpened())
-            m_openFileDialog.Open();
-    }
+        void update() override
+        {
+            m_openFileDialog.Display();
 
 
-private:
-    ImGui::FileBrowser m_openFileDialog;
-};
 
-class FileSaveXML : public visual::MenuBarItem {
-public:
-    FileSaveXML()
-    : visual::MenuBarItem("Save Xml") {}
+            if (m_openFileDialog.HasSelected())
+            {
 
-    void select() override {
-        std::string scene = assist::core::helper::FileRepository::getScenePath();
-        if (!scene.empty()) save_file(scene);
-    }
-};
+                std::string selectedFile = m_openFileDialog.GetSelected().string();
+                assist::core::helper::TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(selectedFile);
+                if (!loaded)
+                {
+                    std::cerr << "Cannot read flow file: " << selectedFile << std::endl;
+                    return;
+                }
 
-class FileSaveAsXML : public visual::MenuBarItem {
-public:
-    FileSaveAsXML()
-    : visual::MenuBarItem("Save As Xml")
-    , m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename|ImGuiFileBrowserFlags_CloseOnEsc|ImGuiFileBrowserFlags_CreateNewDir){}
+                bool success = assist::xml::XMLFactory::load(assist::core::Context::getRootContext(), loaded);
 
-    void update() override {
-        m_saveAsFileDialog.Display();
+                if (success)
+                {
+                    assist::core::helper::FileRepository::setScenePath(selectedFile);
+                    if (m_rememberPath)
+                    {
+                        saveLastFolder(m_openFileDialog.GetPwd());
+                    }
+                }
 
-        if (m_saveAsFileDialog.HasSelected()) {
-            std::string scene = m_saveAsFileDialog.GetSelected().string();
-            if (!scene.empty()) {
-                if (save_file(scene))
-                    assist::core::helper::FileRepository::setScenePath(scene);;
+                m_openFileDialog.ClearSelected();
+                m_openFileDialog.Close();
             }
-
-            m_saveAsFileDialog.ClearSelected();
-            m_saveAsFileDialog.Close();
         }
-    }
 
-    void select() override {
-        m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+        void select() override
+        {
+            m_openFileDialog.SetPwd(m_lastFolder.empty() ? assist::core::helper::FileRepository::getScenePath() : m_lastFolder);
+            m_openFileDialog.SetTitle("Open assist file");
+            m_openFileDialog.SetTypeFilters({".flow"});
+            if (!m_openFileDialog.IsOpened())
+                m_openFileDialog.Open();
+        }
 
-        m_saveAsFileDialog.SetTitle("Save assist file");
-        m_saveAsFileDialog.SetTypeFilters({ ".flow" });
-        if(!m_saveAsFileDialog.IsOpened())
-            m_saveAsFileDialog.Open();
+    private:
+        ImGui::FileBrowser m_openFileDialog;
+        std::string m_lastFolder;
+        bool m_rememberPath;
 
-    }
+        void loadLastFolder()
+        {
+            std::ifstream file("last_folder.txt");
+            if (file.is_open())
+            {
+                std::getline(file, m_lastFolder);
+                file.close();
+            }
+        }
 
-private:
-    ImGui::FileBrowser m_saveAsFileDialog;
-};
-
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-
-    visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileOpenXML()));
-    visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSaveXML()));
-    visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSaveAsXML()));
-
-    auto & shortcut = visual::MenuBar::getShortCut();
-
-    shortcut[ImGuiKey_S] = []() {
-        std::string scene = assist::core::helper::FileRepository::getScenePath();
-        if (!scene.empty()) save_file(scene);
+        void saveLastFolder(const std::string &folder)
+        {
+            std::ofstream file("last_folder.txt");
+            if (file.is_open())
+            {
+                file << folder;
+                file.close();
+            }
+        }
     };
-}
+
+    class FileSaveXML : public visual::MenuBarItem
+    {
+    public:
+        FileSaveXML()
+            : visual::MenuBarItem("Save Xml") {}
+
+        void select() override
+        {
+            std::string scene = assist::core::helper::FileRepository::getScenePath();
+            if (!scene.empty())
+                save_file(scene);
+        }
+    };
+
+    class FileSaveAsXML : public visual::MenuBarItem
+    {
+    public:
+        FileSaveAsXML()
+            : visual::MenuBarItem("Save As Xml"), m_saveAsFileDialog(ImGuiFileBrowserFlags_EnterNewFilename | ImGuiFileBrowserFlags_CloseOnEsc | ImGuiFileBrowserFlags_CreateNewDir) {}
+
+        void update() override
+        {
+            m_saveAsFileDialog.Display();
+
+            if (m_saveAsFileDialog.HasSelected())
+            {
+                std::string scene = m_saveAsFileDialog.GetSelected().string();
+                if (!scene.empty())
+                {
+                    if (save_file(scene))
+                        assist::core::helper::FileRepository::setScenePath(scene);
+                    ;
+                }
+
+                m_saveAsFileDialog.ClearSelected();
+                m_saveAsFileDialog.Close();
+            }
+        }
+
+        void select() override
+        {
+            m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+
+            m_saveAsFileDialog.SetTitle("Save assist file");
+            m_saveAsFileDialog.SetTypeFilters({".flow"});
+            if (!m_saveAsFileDialog.IsOpened())
+                m_saveAsFileDialog.Open();
+        }
+
+    private:
+        ImGui::FileBrowser m_saveAsFileDialog;
+    };
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void)
+    {
+
+        visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileOpenXML()));
+        visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSaveXML()));
+        visual::MenuBar::getMenu().childMenu("File")->addItem(visual::MenuBarItem::SPtr(new FileSaveAsXML()));
+
+        auto &shortcut = visual::MenuBar::getShortCut();
+
+        shortcut[ImGuiKey_S] = []()
+        {
+            std::string scene = assist::core::helper::FileRepository::getScenePath();
+            if (!scene.empty())
+                save_file(scene);
+        };
+    }
 
 }
