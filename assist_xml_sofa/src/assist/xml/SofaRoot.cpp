@@ -40,7 +40,7 @@ public:
 
     typedef std::shared_ptr<SofaConnectionLoading> SPtr;
 
-    SofaConnectionLoading(sofa::core::objectmodel::BaseObject::SPtr node)
+    SofaConnectionLoading(sofa::core::objectmodel::BaseObject * node)
     : m_node(node)
     , m_pin(NULL)
     {}
@@ -83,7 +83,7 @@ public:
         for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
             const std::string & value = it->second;
             if (value[0] == core::BaseConnectable::linkStr()[0]) {
-                SPtr l(new SofaConnectionLoading(node));
+                SPtr l(new SofaConnectionLoading(node.get()));
                 if (l->parse(it->first,it->second)) {
                     ConnectionLoading::add(l);
                     toDelete.push_back(it->first);
@@ -129,7 +129,7 @@ public:
     }
 
 private:
-   sofa::core::objectmodel::BaseObject::SPtr m_node;
+   sofa::core::objectmodel::BaseObject * m_node;
    sofaplugin::SofaParamsWrapper::SPtr m_pin;
    std::string m_link;
 

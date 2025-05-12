@@ -90,10 +90,13 @@ public:
     }
 
     bool parse(const std::string & key,const std::string & val) {
-        m_pin = m_node->getConnectable(key);
+        auto n = m_node.lock();
+        if (n == NULL) return false;
+
+        m_pin = n->getConnectable(key);
 
         if (m_pin == NULL) {
-            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
+            std::cerr << "Node " << n->getName() << " (" << n->getClassName() << ") has no attribute "  << key << std::endl;
             return false;
         }
 
@@ -119,8 +122,8 @@ public:
                  loaded = true;
              }
 
-             if (m_pin->canAddOutput(dst_node.get())) {
-                 m_pin->addOutput(dst_node.get());
+             if (dst_node.get()->canAddOutput(m_pin)) {
+                 dst_node.get()->addOutput(m_pin);
                  loaded = true;
              }
              return loaded;
@@ -140,8 +143,8 @@ public:
                  loaded = true;
              }
 
-             if (m_pin->canAddOutput(c)) {
-                 m_pin->addOutput(c);
+             if (c->canAddOutput(m_pin)) {
+                 c->addOutput(m_pin);
                  loaded = true;
              }
              return loaded;
@@ -149,7 +152,7 @@ public:
     }
 
 private:
-   core::BaseNode::SPtr m_node;
+   core::BaseNode::WPtr m_node;
    core::BaseConnectable * m_pin;
    std::string m_link;
 

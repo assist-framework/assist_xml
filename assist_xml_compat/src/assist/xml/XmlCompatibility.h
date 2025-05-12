@@ -253,22 +253,28 @@ class AssistInternalNode : public InternalNode {
 public :
     typedef std::shared_ptr<AssistInternalNode> SPtr;
 
-    AssistInternalNode(core::BaseNode::SPtr n)
+    AssistInternalNode(core::BaseNode::WPtr n)
     : m_node(n) {}
 
-    core::BaseConnectable * getConnectable(const std::string & s) override { return m_node->getConnectable(s); }
+    core::BaseConnectable * getConnectable(const std::string & s) override {
+        auto n = m_node.lock();
+        return n->getConnectable(s);
+    }
 
-    std::string getClassName() override { return m_node->getClassName(); }
+    std::string getClassName() override {
+        auto n = m_node.lock();
+        return n->getClassName();
+    }
 
 private:
-    core::BaseNode::SPtr m_node;
+    core::BaseNode::WPtr m_node;
 };
 
 class SofaObjectInternalNode : public InternalNode {
 public :
     typedef std::shared_ptr<SofaObjectInternalNode> SPtr;
 
-    SofaObjectInternalNode(sofa::core::objectmodel::BaseObject::SPtr n)
+    SofaObjectInternalNode(sofa::core::objectmodel::BaseObject* n)
     : m_node(n) {}
 
     core::BaseConnectable * getConnectable(const std::string & name) override {
@@ -287,7 +293,7 @@ public :
     std::string getClassName() override { return m_node->getClassName() + "[" + m_node->getPathName() + "]"; }
 
 private:
-    sofa::core::objectmodel::BaseObject::SPtr m_node;
+    sofa::core::objectmodel::BaseObject* m_node;
 };
 
 class SofaNodeInternalNode : public InternalNode {
@@ -523,7 +529,7 @@ public:
         for (auto it=node->object.begin();it!=node->object.end();it++) {
             size_t hash_id = id + std::hash<std::string>{}((*it)->getName());
 
-            m_map_id[hash_id] = SofaObjectInternalNode::SPtr(new SofaObjectInternalNode(*it));
+            m_map_id[hash_id] = SofaObjectInternalNode::SPtr(new SofaObjectInternalNode((*it).get()));
         }
 
 
