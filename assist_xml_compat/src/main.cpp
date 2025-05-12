@@ -108,7 +108,6 @@ int main(int argc, char* argv[]) {
         else save_file(parent_dir + "/" + file_name + "_conv.flow");
         assist::core::helper::Scheduler::removeScheduler(&s_schedul);
 
-
         assist::core::helper::Scheduler::start();
         std::cout << "End main thread..." << std::endl;
         return 0;
