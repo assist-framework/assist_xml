@@ -100,7 +100,6 @@ int main(int argc, char* argv[]) {
             std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
         }
 
-
         std::string parent_dir = assist::core::helper::FileRepository::getParentDirectory(argv[1]);
         std::string file_name = assist::core::helper::FileRepository::fileName_NoExt(argv[1]);
 

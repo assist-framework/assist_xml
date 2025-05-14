@@ -6,50 +6,6 @@
 
 namespace assist::xml::NodeEditor {
 
-class XmlLoadingNodeGuiCallback : public assist::core::CreationCallback {
-public:
-
-    typedef std::shared_ptr<XmlLoadingNodeGuiCallback> SPtr;
-
-    XmlLoadingNodeGuiCallback(assist::core::helper::TreeElement::SPtr xml)
-    : m_loadedXMLElements(xml) {}
-
-    bool empty() override {
-        return m_loadedXMLElements == NULL;
-    }
-
-    bool has(const std::string & type) override {
-        if (m_loadedXMLElements->Value() == type) {
-            return true;
-        }
-
-        return false;
-    }
-
-    void clear(const std::string & type) {
-        if (m_loadedXMLElements->Value() != type) {
-            std::cerr << "Error trying to delete a callback with wrong name" << std::endl;
-            return;
-        }
-        m_loadedXMLElements = NULL;
-    }
-
-    void componentCreated(void * po,const std::type_info & t) override {
-        if (! core::helper::AbiCast::can_dynamic_cast(typeid(visual::BaseNodeGui),t)) return;
-
-        //Find if internal data has already been loaded from view file
-        assist::xml::XMLFactory::load(po, t, m_loadedXMLElements);
-        m_loadedXMLElements = NULL;
-    }
-
-    static SPtr create(assist::core::helper::TreeElement::SPtr e) {
-        return SPtr(new XmlLoadingNodeGuiCallback(e));
-    }
-
-private:
-    assist::core::helper::TreeElement::SPtr m_loadedXMLElements;
-};
-
 void loadTagColor(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     std::string tag;
     Vec4f color;
@@ -72,13 +28,19 @@ void loadNode(visual::NodeEditor * /*ed*/, core::helper::TreeElement::SPtr c) {
         return;
     }
 
-    auto gui = node->internalData().get<visual::BaseNodeGui>();
+    auto gui = visual::NodeEditor::toGui(node);
+    // node->internalData().get<visual::BaseNodeGui>();
 
     //if the node-component is not yet created, we save the XML data
     //Indeed we don't know yet which class to create since we don't have any Factory to create the type
     //As soon as the component is created we load the data from the callback
-    if (gui == NULL) node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
-    else xml::XMLFactory::load(gui,c);
+    if (gui == NULL) {
+        std::cerr << "CANNOT CREATE GUI fopr node " << node->getName() << std::endl;
+        return;
+    }
+        // node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
+    // else
+    xml::XMLFactory::load(gui,c);
 }
 
 void loadGroup(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {

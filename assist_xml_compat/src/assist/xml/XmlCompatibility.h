@@ -409,6 +409,8 @@ public:
 
     core::helper::TreeElement::SPtr convert_node_ed(core::helper::TreeElement::SPtr loaded) {
 
+
+
         auto res = core::helper::TreeElement::create("NodeEditor");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             auto e = *it;

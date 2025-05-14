@@ -51,6 +51,7 @@ static void load(core::BaseDataNode * data, core::helper::TreeElement::SPtr pare
     //     c->setValueString(value.c_str());
     // }
 
+    std::cout << "LOAD DATA NODE " << data->getName() << " " << data->getClassName() << std::endl;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;

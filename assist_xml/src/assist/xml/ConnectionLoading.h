@@ -106,7 +106,7 @@ public:
     }
 
     std::string toString() {
-        return std::string(" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
+        return std::string(" src_pin:") + m_pin->getName() + " dst_pin:" + m_link + " err= " + error;
     }
 
     bool load() {
@@ -114,7 +114,10 @@ public:
          if (n==m_link.npos) {
              std::string name_dst = m_link.substr(1);
              auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
-             if (dst_node == NULL) return false;
+             if (dst_node == NULL) {
+                 error = "Data node  " + name_dst + " not found";
+                 return false;
+             }
 
              bool loaded = false;
              if (m_pin->canAddInput(dst_node.get())) {
@@ -132,10 +135,16 @@ public:
              std::string name_pin_dst = m_link.substr(n+1);
 
              auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
-             if (dst_node == NULL) return false;
+             if (dst_node == NULL) {
+                 error = "Node  " + name_node_dst + " not found";
+                 return false;
+             }
 
              auto c = dst_node->getConnectable(name_pin_dst);
-             if (c==NULL) return false;
+             if (c==NULL) {
+                 error = "No connectable " + name_pin_dst + " in node " + dst_node->getName() + "(" + dst_node->getClassName() + ")";
+                 return false;
+             }
 
              bool loaded = false;
              if (m_pin->canAddInput(c)) {
@@ -147,6 +156,7 @@ public:
                  c->addOutput(m_pin);
                  loaded = true;
              }
+
              return loaded;
          }
     }
@@ -155,6 +165,7 @@ private:
    core::BaseNode::WPtr m_node;
    core::BaseConnectable * m_pin;
    std::string m_link;
+   std::string error;
 
 };
 

@@ -2,6 +2,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
+#include <assist/core/model/BaseLinks.h>
 
 namespace assist::xml::BaseConnectable {
 
@@ -27,11 +28,17 @@ static void save(core::BaseConnectable * c, core::helper::TreeElement::SPtr comp
         }
         component->setAttribute(c->getName(),link);
     }
+    // std::cerr << "CANNOT SAVE BaseConnectable " << c->getName() << "(" << core::helper::NameDecoder::decodeClassName(typeid(*c)) << ")" << std::endl;
 }
 
 static void load(core::BaseConnectable * c, core::helper::TreeElement::SPtr /*parent*/) {
-    std::cerr << "CANNOT LOAD BaseConnectable " << c->getName() << std::endl;
+    std::cerr << "CANNOT LOAD BaseConnectable " << c->getName() << "(" << core::helper::NameDecoder::decodeClassName(typeid(*c)) << ")" << std::endl;
 }
+
+// static void save(core::BaseDataLinkIn* c, core::helper::TreeElement::SPtr component) {
+
+// }
+
 
 }
 
