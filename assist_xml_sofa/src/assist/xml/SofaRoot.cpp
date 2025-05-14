@@ -78,25 +78,25 @@ public:
     }
 
 
-    static void steal_connections(core::helper::TreeElement::SPtr rootElement,sofa::core::objectmodel::BaseObject::SPtr node) {
-        std::vector<std::string> toDelete;
-        for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
-            const std::string & value = it->second;
-            if (value[0] == core::BaseConnectable::linkStr()[0]) {
-                SPtr l(new SofaConnectionLoading(node.get()));
-                if (l->parse(it->first,it->second)) {
-                    ConnectionLoading::add(l);
-                    toDelete.push_back(it->first);
-                } else {
-                    std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
-                }
-            }
-        }
+    // static void steal_connections(core::helper::TreeElement::SPtr rootElement,sofa::core::objectmodel::BaseObject::SPtr node) {
+    //     std::vector<std::string> toDelete;
+    //     for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
+    //         const std::string & value = it->second;
+    //         if (value[0] == core::BaseConnectable::linkStr()[0]) {
+    //             SPtr l(new SofaConnectionLoading(node.get()));
+    //             if (l->parse(it->first,it->second)) {
+    //                 ConnectionLoading::add(l);
+    //                 toDelete.push_back(it->first);
+    //             } else {
+    //                 std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
+    //             }
+    //         }
+    //     }
 
-        for (unsigned i=0;i<toDelete.size();i++) {
-            rootElement->delAttribute(toDelete[i]);
-        }
-    }
+    //     for (unsigned i=0;i<toDelete.size();i++) {
+    //         rootElement->delAttribute(toDelete[i]);
+    //     }
+    // }
 
     bool load() {
          auto n = m_link.find('.');
@@ -157,9 +157,9 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 //        auto new_node = sofa::core::objectmodel::New<sofa::simulation::graph::DAGNode>();
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         new_node->parse(&desc);
-
         new_node->internalData().create<LoadedSofaValue>(parent);
         node->addChild(new_node);
+
 
         for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
             load_sofa_object(new_node.get(),*it);
@@ -167,19 +167,27 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
     } else {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
+        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            if (!it->second.empty() && it->second[0] == core::BaseConnectable::linkStr()[0]) continue;
+
+            desc_create.setAttribute(it->first,it->second);
+        }
+
+        //it's important to provide the desc in the factory since obj->parse in sofa does not work properly
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
         if (object) {
             auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
             assist->internalData().create<LoadedSofaValue>(parent);
 
-            SofaConnectionLoading::steal_connections(parent,object);
-
-            sofa::core::objectmodel::BaseObjectDescription desc;
-            for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-                desc.setAttribute(it->first,it->second);
+            // SofaConnectionLoading::steal_connections(parent,object);
+            for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+                const std::string & value = it->second;
+                if (!it->second.empty() && value[0] == core::BaseConnectable::linkStr()[0]) {
+                    SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object.get()));
+                    if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
+                    else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
+                }
             }
-
-            object->parse(&desc);
         }
     }
 }
