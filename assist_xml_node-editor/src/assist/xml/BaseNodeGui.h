@@ -4,9 +4,9 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/drawing/BaseNodeGui.h>
 
-namespace assist::xml::BaseNodeGui {
+namespace assist::xml {
 
-void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
     // std::cout << "SAVE " << gui->getClassName() << std::endl;
 
 ////        core::InternalDataContainer::InternalDataWithParams::saveToXml(currXmlElem);
@@ -40,11 +40,13 @@ void save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 ////                baseNodeGui->insertEndChild(core::helper::TreeElement::create("HideWidget"));
 ////            }
 ////        }
+///
+    return true;
 }
 
 //virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
 
-void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+bool load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
         if (it->first == "position") continue;
         if (it->first == "size") continue;
@@ -71,6 +73,8 @@ void load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInter
             c->getAttribute("size",param.size);
         }
     }
+
+    return true;
 }
 
 }

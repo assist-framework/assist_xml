@@ -6,13 +6,13 @@
 #include <assist/sofa/SofaRootNodeGui.h>
 #include <assist/xml/BaseNodeGui.h>
 
-namespace assist::xml::SofaRootNodeGui {
+namespace assist::xml {
 
-void save(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
     auto root = gui->getNode().lock();
-    if (!root) return;
+    if (!root) return false;
 
-    BaseNodeGui::save(gui,baseNodeGui);
+    save((visual::BaseNodeGui*)gui,baseNodeGui);
 
     for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
         auto assist = gui->getGuiObject(*it);
@@ -23,10 +23,12 @@ void save(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr baseNod
         auto assist = gui->getGuiNode(*it);
         xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
     }
+
+    return true;
 }
 
-void load(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
-    BaseNodeGui::load(gui,loadedInternalData);
+bool load(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+    load((visual::BaseNodeGui*) gui,loadedInternalData);
 
 //    for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
 //        if (it->first == "position") continue;
@@ -54,6 +56,8 @@ void load(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr loadedI
 //            c->getAttribute("size",param.size);
 //        }
 //    }
+
+    return true;
 }
 
 }

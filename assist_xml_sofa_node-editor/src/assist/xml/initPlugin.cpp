@@ -10,11 +10,10 @@ namespace assist::xml {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    XMLFactory::add<visual::SofaRootNodeGui>(&SofaRootNodeGui::save,&SofaRootNodeGui::load);
 
-    XMLFactory::add<visual::SofaObjectRefGui>(&SofaObjectRefGui::save,&SofaObjectRefGui::load);
-
-    XMLFactory::add<visual::SofaNodeRefGui>(&SofaNodeRefGui::save,&SofaNodeRefGui::load);
+    XMLFactory::add<visual::SofaRootNodeGui>(&save,&load);
+    XMLFactory::add<visual::SofaObjectRefGui>(&save,&load);
+    XMLFactory::add<visual::SofaNodeRefGui>(&save,&load);
 
 }
 

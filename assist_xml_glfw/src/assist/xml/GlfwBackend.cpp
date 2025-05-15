@@ -6,9 +6,9 @@
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/visual/window/ImguiWindow.h>
 
-namespace assist::xml::GlfwBackend {
+namespace assist::xml {
 
-void load(visual::GlfwBackend * glfw,core::helper::TreeElement::SPtr loaded_xml) {
+bool load(visual::GlfwBackend * glfw,core::helper::TreeElement::SPtr loaded_xml) {
 
     auto window_it = glfw->getAllWindows().begin();
     for (auto it=loaded_xml->childs().cbegin();it!=loaded_xml->childs().cend();it++) {
@@ -69,11 +69,13 @@ void load(visual::GlfwBackend * glfw,core::helper::TreeElement::SPtr loaded_xml)
             window_it->first->close_window();
         }
     }
+
+    return true;
 }
 
 
 
-void save(visual::GlfwBackend * c,core::helper::TreeElement::SPtr currXmlElem) {
+bool save(visual::GlfwBackend * c,core::helper::TreeElement::SPtr currXmlElem) {
     core::helper::TreeElement::SPtr glfw = core::helper::TreeElement::create("GlfwBackend");
 
     for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
@@ -92,6 +94,8 @@ void save(visual::GlfwBackend * c,core::helper::TreeElement::SPtr currXmlElem) {
     }
 
     currXmlElem->insertEndChild(glfw);
+
+    return true;
 }
 
 int res = XMLFactory::add<visual::GlfwBackend>(&save,&load);

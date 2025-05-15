@@ -7,11 +7,11 @@
 #include <assist/xml/BaseNodeGui.h>
 #include <assist/xml/core/ParamsContainer.h>
 
-namespace assist::xml::SofaNodeRefGui {
+namespace assist::xml {
 
-void save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
     auto root = gui->getNode();
-    if (!root) return;
+    if (!root) return false;
 
     auto elm = core::helper::TreeElement::create("SofaNode");
     ParamsContainer::save(gui,elm);
@@ -29,10 +29,12 @@ void save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNode
         auto assist = gui->getGuiNode(*it);
         xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
     }
+
+    return true;
 }
 
-void load(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
-
+bool load(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+    return true;
 }
 
 }

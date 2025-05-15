@@ -6,9 +6,9 @@
 #include <assist/xml/BaseNodeGui.h>
 #include <assist/xml/core/ParamsContainer.h>
 
-namespace assist::xml::SofaObjectRefGui {
+namespace assist::xml {
 
-void save(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
 //    auto object = gui->getNode();
 //    if (!object) return;
 
@@ -16,10 +16,11 @@ void save(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr baseNo
 //    elm->setAttribute("path",object->getPathName());
 
 //    baseNodeGui->insertEndChild(elm);
+    return true;
 }
 
-void load(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
-
+bool load(visual::SofaObjectRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+    return true;
 }
 
 }

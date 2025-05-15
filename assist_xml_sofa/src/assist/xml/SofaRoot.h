@@ -6,88 +6,9 @@
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
+#include <assist/xml/SofaParamsWrapper.h>
 
 namespace assist::xml {
-
-
-class SofaConnectionLoading : public BaseConnectionLoading {
-public:
-
-    typedef std::shared_ptr<SofaConnectionLoading> SPtr;
-
-    SofaConnectionLoading(sofa::core::objectmodel::BaseObject * node)
-    : m_node(node)
-    , m_pin(NULL)
-    {}
-
-    sofaplugin::SofaParamsWrapper::SPtr getData(const std::string & name) {
-        auto it = m_node->getDataAliases().find(name);
-        if (it == m_node->getDataAliases().cend()) {
-            std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
-            return NULL;
-        }
-
-        auto assistObject = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
-        if (!assistObject) {
-            std::cerr << "Cannot create assist-sofa object " << std::endl;
-            return NULL;
-        }
-
-        return assistObject->export_wrapper(it->second);
-    }
-
-    bool parse(const std::string & key,const std::string & val) {
-        m_pin = getData(key);
-
-        if (m_pin == NULL) {
-            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
-            return false;
-        }
-
-        m_link = val;
-        return true;
-    }
-
-    std::string toString() {
-        return std::string (" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
-    }
-
-    bool load() {
-         auto n = m_link.find('.');
-         if (n==m_link.npos) {
-             std::string name_dst = m_link.substr(1);
-             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
-             if (dst_node == NULL) return false;
-
-             if (m_pin->canAddInput(dst_node.get())) {
-                 m_pin->addInput(dst_node.get());
-                 return true;
-             }
-         } else {
-             std::string name_node_dst = m_link.substr(1,n-1);
-             std::string name_pin_dst = m_link.substr(n+1);
-
-             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
-             if (dst_node == NULL) return false;
-
-             auto c = dst_node->getConnectable(name_pin_dst);
-             if (c==NULL) return false;
-
-             if (m_pin->canAddInput(c)) {
-                 m_pin->addInput(c);
-                return true;
-             }
-         }
-
-         return false;
-    }
-
-private:
-   sofa::core::objectmodel::BaseObject * m_node;
-   sofaplugin::SofaParamsWrapper::SPtr m_pin;
-   std::string m_link;
-
-};
 
 class LoadedSofaValue : public core::InternalData {
 public:
@@ -146,7 +67,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
     }
 }
 
-void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
+bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
@@ -166,6 +87,8 @@ void load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
         load_sofa_object(root->getSofaObject(),*it);
     }
+
+    return false;
 }
 
 void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::TreeElement::SPtr root) {
@@ -226,7 +149,7 @@ void save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr roo
 }
 
 
-void save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
+bool save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
     root->insertEndChild(core::helper::NewLineTreeElement::create());
     core::helper::TreeElement::SPtr sofa = core::helper::TreeElement::create("SofaRoot");
 
@@ -244,6 +167,8 @@ void save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
 
     root->insertEndChild(sofa);
     root->insertEndChild(core::helper::NewLineTreeElement::create());
+
+    return true;
 }
 
 }

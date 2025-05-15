@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/visual/Utils.h>
 #include <assist/visual/widget/WidgetData.h>
@@ -11,7 +13,7 @@
 #include <assist/xml/XmlLoader.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::xml::CustomGui {
+namespace assist::xml {
 
 void create_custom_gui(visual::CustomGui* cg, core::helper::TreeElement::SPtr parent) {
     auto gui = cg->createCustomGUI(parent->Value());
@@ -26,15 +28,17 @@ void create_custom_gui(visual::CustomGui* cg, core::helper::TreeElement::SPtr pa
     }
 }
 
-void load(visual::CustomGui* cg, core::helper::TreeElement::SPtr e) {
+bool load(visual::CustomGui* cg, core::helper::TreeElement::SPtr e) {
     cg->clear_custom_gui();
 
     for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
         create_custom_gui(cg,*it);
     }
+
+    return true;
 }
 
-void save(visual::CustomGui * gui, core::helper::TreeElement::SPtr currXmlElem) {
+bool save(visual::CustomGui * gui, core::helper::TreeElement::SPtr currXmlElem) {
     for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());
@@ -45,9 +49,11 @@ void save(visual::CustomGui * gui, core::helper::TreeElement::SPtr currXmlElem) 
         xml::XMLFactory::save(*it,gui);
         currXmlElem->insertEndChild(gui);
     }
+
+    return true;
 }
 
-int customgui = xml::XMLFactory::add<visual::CustomGui>(save, load);
+
 
 
 }

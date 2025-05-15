@@ -31,6 +31,74 @@ class ConnectionLoading {
 public:
     static inline std::string linkStr() { return "~"; }
 
+    static bool connect_input(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+        if (component->Value() != "ConnectionLoading") {
+            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
+            return false;
+        }
+
+        std::string pin(component->Attribute("pin"));
+
+        if (component->Attribute("owner")) {
+            std::string owner(component->Attribute("owner"));
+
+            auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
+            if (dst_node == NULL) return false;
+
+            auto c_dest = dst_node->getConnectable(pin);
+            if (c_dest==NULL) return false;
+
+            if (! c->canAddInput(c_dest)) return false;
+
+            c->addInput(c_dest);
+            return true;
+        } else {
+            auto dst_node = core::Context::getRootContext()->getData(pin).lock();
+            if (dst_node == NULL) return false;
+
+            if (! c->canAddInput(dst_node.get())) return false;
+
+            c->addInput(dst_node.get());
+            return true;
+        }
+
+        return false;
+    }
+
+    static bool connect_output(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+        if (component->Value() != "ConnectionLoading") {
+            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
+            return false;
+        }
+
+        std::string pin(component->Attribute("pin"));
+
+        if (component->Attribute("owner")) {
+            std::string owner(component->Attribute("owner"));
+
+            auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
+            if (dst_node == NULL) return false;
+
+            auto c_dest = dst_node->getConnectable(pin);
+            if (c_dest==NULL) return false;
+
+            if (! c->canAddOutput(c_dest)) return false;
+
+            c->addOutput(c_dest);
+            return true;
+        } else {
+            auto dst_node = core::Context::getRootContext()->getData(pin).lock();
+            if (dst_node == NULL) return false;
+
+            if (! c->canAddOutput(dst_node.get())) return false;
+
+            c->addOutput(dst_node.get());
+            return true;
+        }
+
+        return false;
+    }
+
     static std::string getPath(core::BaseConnectable * c) {
         if (auto node = dynamic_cast<core::BaseDataNode*>(c)) {
             return ConnectionLoading::linkStr() + node->getName();

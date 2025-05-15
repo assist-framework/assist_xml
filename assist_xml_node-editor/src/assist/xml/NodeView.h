@@ -4,9 +4,9 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/NodeView.h>
 
-namespace assist::xml::NodeView {
+namespace assist::xml {
 
-void load(visual::NodeView * v, core::helper::TreeElement::SPtr parent) {
+bool load(visual::NodeView * v, core::helper::TreeElement::SPtr parent) {
 //    m_menu.loadFromXml(c);
 
 //    for (auto itd=v->getParams().cbegin();itd!=v->getParams().cend();itd++) {
@@ -23,15 +23,19 @@ void load(visual::NodeView * v, core::helper::TreeElement::SPtr parent) {
             std::cerr << "NodeView has no attribute " << it->first << ". cannot load attribute in node " << v->getName() << std::endl;
         }
     }
+
+    return true;
 }
 
-void save(visual::NodeView * v,core::helper::TreeElement::SPtr c) {
+bool save(visual::NodeView * v,core::helper::TreeElement::SPtr c) {
 //    m_menu.saveToXml(c);
     for (auto itd=v->getParams().cbegin();itd!=v->getParams().cend();itd++) {
         xml::XMLFactory::save(*itd,c);
     }
 
     // xml::XMLFactory::save(v->getMenu(),typeid(*v->getMenu()),c);
+
+    return true;
 }
 
 }

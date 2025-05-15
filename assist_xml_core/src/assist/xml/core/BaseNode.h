@@ -72,58 +72,6 @@ public:
 
     bool load() {
         return xml::XMLFactory::load(m_pin,m_connection_loading);
-//         auto n = m_link.find('.');
-//         if (n==m_link.npos) {
-//             std::string name_dst = m_link.substr(1);
-//             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
-//             if (dst_node == NULL) {
-//                 error = "Data node  " + name_dst + " not found";
-//                 return false;
-//             }
-
-//             auto c
-////             c->addAttribute("");
-
-//             bool loaded = false;
-////             if (m_pin->canAddInput(dst_node.get())) {
-////                 m_pin->addInput(dst_node.get());
-////                 loaded = true;
-////             }
-
-////             if (dst_node.get()->canAddOutput(m_pin)) {
-////                 dst_node.get()->addOutput(m_pin);
-////                 loaded = true;
-////             }
-//             return loaded;
-//         } else {
-//             std::string name_node_dst = m_link.substr(1,n-1);
-//             std::string name_pin_dst = m_link.substr(n+1);
-
-//             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
-//             if (dst_node == NULL) {
-//                 error = "Node  " + name_node_dst + " not found";
-//                 return false;
-//             }
-
-//             auto c = dst_node->getConnectable(name_pin_dst);
-//             if (c==NULL) {
-//                 error = "No connectable " + name_pin_dst + " in node " + dst_node->getName() + "(" + dst_node->getClassName() + ")";
-//                 return false;
-//             }
-
-//             bool loaded = false;
-//             if (m_pin->canAddInput(c)) {
-//                 m_pin->addInput(c);
-//                 loaded = true;
-//             }
-
-//             if (c->canAddOutput(m_pin)) {
-//                 c->addOutput(m_pin);
-//                 loaded = true;
-//             }
-
-//             return loaded;
-//         }
     }
 
 private:

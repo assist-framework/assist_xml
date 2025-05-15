@@ -4,7 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/visual/NodeEditor.h>
 
-namespace assist::xml::NodeEditor {
+namespace assist::xml {
 
 void loadTagColor(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     std::string tag;
@@ -98,7 +98,7 @@ void loadGroup(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
 ////    }
 // }
 
-void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
+bool load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
     ed->clear();
     for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
         if ((*it)->Value() == "Tag") loadTagColor(ed,(*it));
@@ -106,9 +106,11 @@ void load(visual::NodeEditor * ed, core::helper::TreeElement::SPtr c) {
         else if ((*it)->Value() == "Node") loadNode(ed,(*it));
         else std::cerr << (*it)->Value() << " not valid in loading NodeEditor" << std::endl;
     }
+
+    return true;
 }
 
-void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) {
+bool save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) {
     for (auto itd=ed->getParams().cbegin();itd!=ed->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());
@@ -143,6 +145,8 @@ void save(visual::NodeEditor * ed, core::helper::TreeElement::SPtr currXmlElem) 
         xml::XMLFactory::save(group,_elem);
         currXmlElem->insertEndChild(_elem);
     }
+
+    return true;
 }
 
 }

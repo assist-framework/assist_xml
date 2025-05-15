@@ -1,3 +1,5 @@
+#pragma once
+
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/visual/Utils.h>
 #include <assist/visual/widget/WidgetData.h>
@@ -11,15 +13,17 @@
 #include <assist/xml/XmlLoader.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::xml::BaseCustomGUI {
+namespace assist::xml {
 
 
-void load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
+bool load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
 //    clear_custom_gui();
 
 //    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
 //        createCustomGuiFromXml(*it);
 //    }
+
+    return false;
 }
 
 //void CustomGui::saveToXml(CustomGui* cg, core::helper::TreeElement::SPtr node) {
@@ -78,14 +82,16 @@ void load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
 //    } else std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
 //}
 
-void save(visual::BaseCustomGUI * gui, core::helper::TreeElement::SPtr currXmlElem) {
+bool save(visual::BaseCustomGUI * gui, core::helper::TreeElement::SPtr currXmlElem) {
     for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());
     }
+
+    return true;
 }
 
-int customgui = xml::XMLFactory::add<visual::BaseCustomGUI>(save, load);
+
 
 
 }

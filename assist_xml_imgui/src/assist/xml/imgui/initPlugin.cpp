@@ -2,6 +2,10 @@
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <fstream>
+#include <assist/xml/imgui/Backend.h>
+#include <assist/xml/imgui/BaseCustomGUI.h>
+#include <assist/xml/imgui/CustomGUI.h>
+#include <assist/xml/imgui/WidgetInspector.h>
 
 namespace assist::xml::imgui
 {
@@ -205,6 +209,11 @@ namespace assist::xml::imgui
             if (!scene.empty())
                 save_file(scene);
         };
+
+
+        xml::XMLFactory::add<visual::Backend>(&save, &load);
+        xml::XMLFactory::add<visual::BaseCustomGUI>(&save, &load);
+        xml::XMLFactory::add<visual::CustomGui>(&save, &load);
     }
 
 }
