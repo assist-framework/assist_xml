@@ -18,26 +18,6 @@ public:
     , m_pin(NULL)
     {}
 
-//    static void steal_connections(core::helper::TreeElement::SPtr rootElement,core::BaseNode::SPtr node) {
-//        std::vector<std::string> toDelete;
-//        for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
-//            const std::string & value = it->second;
-//            if (value[0] == ConnectionLoading::linkStr()[0]) {
-//                SPtr l(new AssistConnectionLoading(node));
-//                if (l->parse(it->first,it->second)) {
-//                    ConnectionLoading::add(l);
-//                    toDelete.push_back(it->first);
-//                } else {
-//                    std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
-//                }
-//            }
-//        }
-
-//        for (unsigned i=0;i<toDelete.size();i++) {
-//            rootElement->delAttribute(toDelete[i]);
-//        }
-//    }
-
     bool parse(const std::string & key,const std::string & val) {
         if (m_node == NULL) return false;
 
@@ -48,26 +28,12 @@ public:
             return false;
         }
 
-        m_connection_loading = core::helper::TreeElement::create("ConnectionLoading");
-
-        auto n = val.find('.');
-        if (n==val.npos) {
-            m_connection_loading->setAttribute("pin",val.substr(1));
-            return true;
-        } else {
-            std::string name_node_dst = val.substr(1,n-1);
-            std::string name_pin_dst = val.substr(n+1);
-
-            m_connection_loading->setAttribute("owner",name_node_dst);
-            m_connection_loading->setAttribute("pin",name_pin_dst);
-            return true;
-        }
-
-        return false;
+        m_connection_loading = ConnectionLoading::createFromLink(val);
+        return m_connection_loading != NULL;
     }
 
     std::string toString() {
-        return std::string(" src_pin:") + m_pin->getName() + " err= " + error;
+        return std::string(" src_pin:") + m_pin->getName();
     }
 
     bool load() {
@@ -77,8 +43,6 @@ public:
 private:
    core::BaseNode * m_node;
    core::BaseConnectable * m_pin;
-//   std::string m_link;
-   std::string error;
    core::helper::TreeElement::SPtr m_connection_loading;
 
 };
@@ -169,9 +133,14 @@ static bool load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
-        if (it->second[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
-            AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node));
-            if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
+        auto connections=ConnectionLoading::splitLinks(it->second);
+        if (!connections.empty()) {
+            for (unsigned i=0;i<connections.size();i++) {
+//                std::cout << "C["<<connections[i] << "]" << std::endl;
+                AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node));
+                if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
+                else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
+            }
         } else if (auto p = node->getParam(it->first).lock()) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = node->getConnectable(it->first)) {

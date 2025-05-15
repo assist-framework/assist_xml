@@ -18,17 +18,7 @@ static bool load(core::BaseConnectable * c, core::helper::TreeElement::SPtr /*pa
 }
 
 static bool save(core::BaseDataLinkIn* c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> inputs;
-    c->getInputs(inputs);
-    if (inputs.size()) {
-        std::string link;
-        for (unsigned i=0;i<inputs.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(inputs[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_input_links(c,component);
 }
 
 static bool load(core::BaseDataLinkIn* c, core::helper::TreeElement::SPtr component) {
@@ -36,17 +26,7 @@ static bool load(core::BaseDataLinkIn* c, core::helper::TreeElement::SPtr compon
 }
 
 static bool save(core::BaseDataLinkOut* c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> output;
-    c->getOutputs(output);
-    if (output.size()) {
-        std::string link;
-        for (unsigned i=0;i<output.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(output[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_output_links(c,component);
 }
 
 static bool load(core::BaseDataLinkOut* c, core::helper::TreeElement::SPtr component) {
@@ -54,17 +34,7 @@ static bool load(core::BaseDataLinkOut* c, core::helper::TreeElement::SPtr compo
 }
 
 static bool save(core::BaseSignalIn* c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> inputs;
-    c->getInputs(inputs);
-    if (inputs.size()) {
-        std::string link;
-        for (unsigned i=0;i<inputs.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(inputs[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_input_links(c,component);
 }
 
 static bool load(core::BaseSignalIn* c, core::helper::TreeElement::SPtr component) {
@@ -73,17 +43,7 @@ static bool load(core::BaseSignalIn* c, core::helper::TreeElement::SPtr componen
 
 
 static bool save(core::BaseDataLinkInOut* c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> inputs;
-    c->getInputs(inputs);
-    if (inputs.size()) {
-        std::string link;
-        for (unsigned i=0;i<inputs.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(inputs[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_input_links(c,component);
 }
 
 static bool load(core::BaseDataLinkInOut* c, core::helper::TreeElement::SPtr component) {
@@ -91,25 +51,20 @@ static bool load(core::BaseDataLinkInOut* c, core::helper::TreeElement::SPtr com
 }
 
 static bool save(core::BaseSignalOut* c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> inputs;
-    c->getInputs(inputs);
-    if (inputs.size()) {
-        std::string link;
-        for (unsigned i=0;i<inputs.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(inputs[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_output_links(c,component);
 }
 
 static bool load(core::BaseSignalOut* c, core::helper::TreeElement::SPtr component) {
     return ConnectionLoading::connect_output(c,component);
 }
 
+static bool save(core::BaseDataListInput* c, core::helper::TreeElement::SPtr component) {
+    return ConnectionLoading::save_input_links(c,component);
+}
 
-
+static bool load(core::BaseDataListInput* c, core::helper::TreeElement::SPtr component) {
+    return ConnectionLoading::connect_input(c,component);
+}
 
 static bool save(core::BaseDataOut * /*c*/, core::helper::TreeElement::SPtr /*component*/) {
     return true;

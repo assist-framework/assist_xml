@@ -44,63 +44,26 @@ public:
             return false;
         }
 
-        m_link = val;
-        return true;
+        m_connection_loading = ConnectionLoading::createFromLink(val);
+        return m_connection_loading != NULL;
     }
 
     std::string toString() {
-        return std::string (" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
+        return std::string (" src_pin:") + m_pin->getName();
     }
 
     bool load() {
-         auto n = m_link.find('.');
-         if (n==m_link.npos) {
-             std::string name_dst = m_link.substr(1);
-             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
-             if (dst_node == NULL) return false;
-
-             if (m_pin->canAddInput(dst_node.get())) {
-                 m_pin->addInput(dst_node.get());
-                 return true;
-             }
-         } else {
-             std::string name_node_dst = m_link.substr(1,n-1);
-             std::string name_pin_dst = m_link.substr(n+1);
-
-             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
-             if (dst_node == NULL) return false;
-
-             auto c = dst_node->getConnectable(name_pin_dst);
-             if (c==NULL) return false;
-
-             if (m_pin->canAddInput(c)) {
-                 m_pin->addInput(c);
-                return true;
-             }
-         }
-
-         return false;
+        return xml::XMLFactory::load(m_pin.get(),m_connection_loading);
     }
 
 private:
    sofa::core::objectmodel::BaseObject * m_node;
    sofaplugin::SofaParamsWrapper::SPtr m_pin;
-   std::string m_link;
-
+   core::helper::TreeElement::SPtr m_connection_loading;
 };
 
 static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr component) {
-    std::vector<core::BaseConnectable*> inputs;
-    c->getInputs(inputs);
-    if (inputs.size()) {
-        std::string link;
-        for (unsigned i=0;i<inputs.size();i++) {
-            if (i>0) link+=" ";
-            link += ConnectionLoading::getPath(inputs[i]);
-        }
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
+    return ConnectionLoading::save_input_links(c,component);
 }
 
 static bool load(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr parent) {

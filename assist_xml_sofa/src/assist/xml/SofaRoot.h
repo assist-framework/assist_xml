@@ -54,13 +54,15 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
             auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
             assist->internalData().create<LoadedSofaValue>(parent);
 
-            // SofaConnectionLoading::steal_connections(parent,object);
             for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-                const std::string & value = it->second;
-                if (!it->second.empty() && value[0] == ConnectionLoading::linkStr()[0]) {
-                    SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object.get()));
-                    if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
-                    else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
+                auto connections=ConnectionLoading::splitLinks(it->second);
+                if (!connections.empty()) {
+                    for (unsigned i=0;i<connections.size();i++) {
+//                        std::cout << "C["<<connections[i] << "]" << std::endl;
+                        SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object.get()));
+                        if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
+                        else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
+                    }
                 }
             }
         }

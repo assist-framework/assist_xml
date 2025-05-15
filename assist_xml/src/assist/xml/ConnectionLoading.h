@@ -33,26 +33,35 @@ public:
 
     static bool connect_input(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
         if (component->Value() != "ConnectionLoading") {
-            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
+//            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
             return false;
         }
 
-        std::string pin(component->Attribute("pin"));
-
         if (component->Attribute("owner")) {
             std::string owner(component->Attribute("owner"));
+            std::string pin(component->Attribute("pin"));
 
             auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
-            if (dst_node == NULL) return false;
+            if (dst_node == NULL) {
+//                std::cerr << "No dest node " << owner << std::endl;
+                return false;
+            }
 
             auto c_dest = dst_node->getConnectable(pin);
-            if (c_dest==NULL) return false;
+            if (c_dest==NULL) {
+//                std::cerr << "No connectable input " << pin << std::endl;
+                return false;
+            }
 
-            if (! c->canAddInput(c_dest)) return false;
+            if (! c->canAddInput(c_dest)) {
+//                std::cerr << "Cannot add input" << std::endl;
+                return false;
+            }
 
             c->addInput(c_dest);
             return true;
         } else {
+            std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
 
@@ -71,10 +80,9 @@ public:
             return false;
         }
 
-        std::string pin(component->Attribute("pin"));
-
         if (component->Attribute("owner")) {
             std::string owner(component->Attribute("owner"));
+            std::string pin(component->Attribute("pin"));
 
             auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
             if (dst_node == NULL) return false;
@@ -87,6 +95,7 @@ public:
             c->addOutput(c_dest);
             return true;
         } else {
+            std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
 
@@ -99,12 +108,58 @@ public:
         return false;
     }
 
+    static core::helper::TreeElement::SPtr createFromLink(const std::string & val) {
+
+        auto n = val.find('.');
+        if (n==val.npos) {
+            auto res = core::helper::TreeElement::create("ConnectionLoading");
+            res->setAttribute("pin",val.substr(1));
+            return res;
+        } else {
+            auto res = core::helper::TreeElement::create("ConnectionLoading");
+            std::string name_node_dst = val.substr(1,n-1);
+            std::string name_pin_dst = val.substr(n+1);
+
+            res->setAttribute("owner",name_node_dst);
+            res->setAttribute("pin",name_pin_dst);
+            return res;
+        }
+    }
+
     static std::string getPath(core::BaseConnectable * c) {
         if (auto node = dynamic_cast<core::BaseDataNode*>(c)) {
             return ConnectionLoading::linkStr() + node->getName();
         } else {
-            return ConnectionLoading::linkStr() + c->getOwnerName() + "." + c->getName();
+            return ConnectionLoading::linkStr() + c->getOwnerPath() + "." + c->getName();
         }
+    }
+
+    static bool save_input_links(core::BaseConnectable * c,core::helper::TreeElement::SPtr component) {
+        std::vector<core::BaseConnectable*> inputs;
+        c->getInputs(inputs);
+        if (inputs.size()) {
+            std::string link;
+            for (unsigned i=0;i<inputs.size();i++) {
+                if (i>0) link+=" ";
+                link += ConnectionLoading::getPath(inputs[i]);
+            }
+            component->setAttribute(c->getName(),link);
+        }
+        return true;
+    }
+
+    static bool save_output_links(core::BaseConnectable * c,core::helper::TreeElement::SPtr component) {
+        std::vector<core::BaseConnectable*> outputs;
+        c->getOutputs(outputs);
+        if (outputs.size()) {
+            std::string link;
+            for (unsigned i=0;i<outputs.size();i++) {
+                if (i>0) link+=" ";
+                link += ConnectionLoading::getPath(outputs[i]);
+            }
+            component->setAttribute(c->getName(),link);
+        }
+        return true;
     }
 
     static void add(BaseConnectionLoading::SPtr l) {
@@ -123,8 +178,6 @@ public:
            }
        }
 
-
-   //        std::cout << "NB CONNECTIONS : " << connections.size() << std::endl;
        for (unsigned i=0;i<getConnections().size();i++) {
            if (! getConnections()[i]->isLoaded()) {
                std::cerr << "Cannot load connection :" << getConnections()[i]->toString() << std::endl;
@@ -135,6 +188,35 @@ public:
     }
 
     static std::vector<BaseConnectionLoading::SPtr> & getConnections();
+
+    static std::vector<std::string> splitLinks(const std::string& input) {
+        std::vector<std::string> tokens;
+
+        if (input.empty()) return tokens;
+
+        // Ignore les espaces en début de chaîne
+        size_t first_non_space = input.find_first_not_of(" \t\r\n");
+        if (first_non_space == std::string::npos) return tokens; // que des espaces
+
+        // Vérifie que le premier caractère utile est bien le délimiteur
+        if (input[first_non_space] != linkStr()[0]) return tokens;
+
+        size_t pos = first_non_space;
+
+        while (pos < input.size()) {
+            size_t start = input.find(linkStr()[0], pos);
+            if (start == std::string::npos) break;
+
+            size_t next = input.find(linkStr()[0], start + 1);
+            std::string token = input.substr(start, next - start);
+            tokens.push_back(token);
+
+            if (next == std::string::npos) break;
+            pos = next;
+        }
+
+        return tokens;
+    }
 
 };
 
