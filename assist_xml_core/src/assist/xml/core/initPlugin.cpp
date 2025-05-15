@@ -7,21 +7,27 @@
 #include <assist/xml/core/Context.h>
 #include <assist/xml/core/InternalData.h>
 #include <assist/xml/core/InternalDataContainer.h>
-#include <assist/xml/core/BaseDataOut.h>
 #include <assist/xml/core/BaseNode.h>
 
 namespace assist::xml {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    XMLFactory::add<core::BaseConnectable>(&BaseConnectable::save,&BaseConnectable::load);
-    XMLFactory::add<core::BaseDataOut>(&BaseDataOut::save,&BaseDataOut::load);
-    XMLFactory::add<core::BaseDataNode>(&BaseDataNode::save,&BaseDataNode::load);
-    XMLFactory::add<core::BaseParams>(&BaseParams::save,&BaseParams::load);
-    XMLFactory::add<core::Context>(&Context::save,&Context::load);
-    XMLFactory::add<core::InternalData>(&InternalData::save,&InternalData::load);
-    XMLFactory::add<core::InternalDataContainer>(&InternalDataContainer::save,&InternalDataContainer::load);
-    XMLFactory::add<core::BaseNode>(&BaseNode::save,&BaseNode::load);
+    XMLFactory::add<core::BaseParams>(&save,&load);
+    XMLFactory::add<core::Context>(&save,&load);
+    XMLFactory::add<core::InternalData>(&save,&load);
+    XMLFactory::add<core::InternalDataContainer>(&save,&load);
+
+    XMLFactory::add<core::BaseNode>(&save,&load);
+    XMLFactory::add<core::BaseDataNode>(&save,&load);
+
+    XMLFactory::add<core::BaseConnectable>(&save,&load);
+    XMLFactory::add<core::BaseDataLinkIn>(&save,&load);
+    XMLFactory::add<core::BaseDataLinkOut>(&save,&load);
+    XMLFactory::add<core::BaseDataLinkInOut>(&save,&load);
+    XMLFactory::add<core::BaseSignalIn>(&save,&load);
+    XMLFactory::add<core::BaseSignalOut>(&save,&load);
+    XMLFactory::add<core::BaseDataOut>(&save,&load);
 }
 
 }

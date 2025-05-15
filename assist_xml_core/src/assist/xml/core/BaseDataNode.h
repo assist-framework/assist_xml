@@ -3,8 +3,9 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/ConnectionLoading.h>
+#include <assist/xml/core/BaseNode.h>
 
-namespace assist::xml::BaseDataNode {
+namespace assist::xml {
 
 static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
     std::vector<core::BaseConnectable *> input;
@@ -13,11 +14,7 @@ static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr p
     if (input.size()) {
         std::string path;
         for (unsigned i=0;i<input.size();i++) {
-            if (auto node = dynamic_cast<core::BaseDataNode*>(input[i])) {
-                path+=ConnectionLoading::linkStr() + node->getName();
-            } else {
-                path+=ConnectionLoading::linkStr() + input[i]->getOwnerName() + "." + input[i]->getName();
-            }
+            path+=ConnectionLoading::getPath(input[i]);
         }
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
@@ -31,7 +28,7 @@ static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr p
     }
 }
 
-static void save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
+static bool save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
     // component->setAttribute(c->getName(), value);
     core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(c->getClassName());
 
@@ -44,26 +41,22 @@ static void save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent)
     }
 
     parent->insertEndChild(data);
+    return true;
 }
 
-static void load(core::BaseDataNode * data, core::helper::TreeElement::SPtr parent) {
-    // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-    //     xml::XMLFactory::load(*it,parent);
-    // }
-
-    // if (parent->Attribute("value")) {
-    //     std::string value(parent->Attribute("value"));
-    //     c->setValueString(value.c_str());
-    // }
-
-    std::cout << "LOAD DATA NODE " << data->getName() << " " << data->getClassName() << std::endl;
+static bool load(core::BaseDataNode * data, core::helper::TreeElement::SPtr parent) {
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
         if (it->first == "value") {
-            std::string value(parent->Attribute("value"));
-            data->setValueString(value.c_str());
+            if (it->second[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
+                AssistConnectionLoading::SPtr l(new AssistConnectionLoading(data));
+                if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
+            } else {
+                std::string value(parent->Attribute("value"));
+                data->setValueString(value.c_str());
+            }
         } else if (auto p = data->getParam(it->first).lock()) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = data->getConnectable(it->first)) {
@@ -72,6 +65,7 @@ static void load(core::BaseDataNode * data, core::helper::TreeElement::SPtr pare
             std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;
         }
     }
+    return true;
 }
 
 

@@ -31,11 +31,19 @@ class ConnectionLoading {
 public:
     static inline std::string linkStr() { return "~"; }
 
-   static void add(BaseConnectionLoading::SPtr l) {
-       getConnections().push_back(l);
-   }
+    static std::string getPath(core::BaseConnectable * c) {
+        if (auto node = dynamic_cast<core::BaseDataNode*>(c)) {
+            return ConnectionLoading::linkStr() + node->getName();
+        } else {
+            return ConnectionLoading::linkStr() + c->getOwnerName() + "." + c->getName();
+        }
+    }
 
-   static void load_connections() {
+    static void add(BaseConnectionLoading::SPtr l) {
+        getConnections().push_back(l);
+    }
+
+    static void load_connections() {
        // //load connection untile at least a new one is loaded
        bool new_connection = true;
        while (new_connection) {
@@ -56,120 +64,13 @@ public:
        }
 
        getConnections().clear();
-   }
+    }
 
-   static std::vector<BaseConnectionLoading::SPtr> & getConnections();
+    static std::vector<BaseConnectionLoading::SPtr> & getConnections();
 
 };
 
-class AssistConnectionLoading : public BaseConnectionLoading {
-public:
-    typedef std::shared_ptr<AssistConnectionLoading> SPtr;
 
-    AssistConnectionLoading(core::BaseNode::SPtr node)
-    : m_node(node)
-    , m_pin(NULL)
-    {}
-
-    static void steal_connections(core::helper::TreeElement::SPtr rootElement,core::BaseNode::SPtr node) {
-        std::vector<std::string> toDelete;
-        for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
-            const std::string & value = it->second;
-            if (value[0] == ConnectionLoading::linkStr()[0]) {
-                SPtr l(new AssistConnectionLoading(node));
-                if (l->parse(it->first,it->second)) {
-                    ConnectionLoading::add(l);
-                    toDelete.push_back(it->first);
-                } else {
-                    std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
-                }
-            }
-        }
-
-        for (unsigned i=0;i<toDelete.size();i++) {
-            rootElement->delAttribute(toDelete[i]);
-        }
-    }
-
-    bool parse(const std::string & key,const std::string & val) {
-        auto n = m_node.lock();
-        if (n == NULL) return false;
-
-        m_pin = n->getConnectable(key);
-
-        if (m_pin == NULL) {
-            std::cerr << "Node " << n->getName() << " (" << n->getClassName() << ") has no attribute "  << key << std::endl;
-            return false;
-        }
-
-        m_link = val;
-
-        return true;
-    }
-
-    std::string toString() {
-        return std::string(" src_pin:") + m_pin->getName() + " dst_pin:" + m_link + " err= " + error;
-    }
-
-    bool load() {
-         auto n = m_link.find('.');
-         if (n==m_link.npos) {
-             std::string name_dst = m_link.substr(1);
-             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
-             if (dst_node == NULL) {
-                 error = "Data node  " + name_dst + " not found";
-                 return false;
-             }
-
-             bool loaded = false;
-             if (m_pin->canAddInput(dst_node.get())) {
-                 m_pin->addInput(dst_node.get());
-                 loaded = true;
-             }
-
-             if (dst_node.get()->canAddOutput(m_pin)) {
-                 dst_node.get()->addOutput(m_pin);
-                 loaded = true;
-             }
-             return loaded;
-         } else {
-             std::string name_node_dst = m_link.substr(1,n-1);
-             std::string name_pin_dst = m_link.substr(n+1);
-
-             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
-             if (dst_node == NULL) {
-                 error = "Node  " + name_node_dst + " not found";
-                 return false;
-             }
-
-             auto c = dst_node->getConnectable(name_pin_dst);
-             if (c==NULL) {
-                 error = "No connectable " + name_pin_dst + " in node " + dst_node->getName() + "(" + dst_node->getClassName() + ")";
-                 return false;
-             }
-
-             bool loaded = false;
-             if (m_pin->canAddInput(c)) {
-                 m_pin->addInput(c);
-                 loaded = true;
-             }
-
-             if (c->canAddOutput(m_pin)) {
-                 c->addOutput(m_pin);
-                 loaded = true;
-             }
-
-             return loaded;
-         }
-    }
-
-private:
-   core::BaseNode::WPtr m_node;
-   core::BaseConnectable * m_pin;
-   std::string m_link;
-   std::string error;
-
-};
 
 }
 

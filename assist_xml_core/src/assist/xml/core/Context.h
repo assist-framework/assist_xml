@@ -6,9 +6,9 @@
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/xml/ConnectionLoading.h>
 
-namespace assist::xml::Context {
+namespace assist::xml {
 
-static void save(core::Context * c, core::helper::TreeElement::SPtr root) {
+static bool save(core::Context * c, core::helper::TreeElement::SPtr root) {
 //    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");
 
     std::set<std::string> plugins;
@@ -42,6 +42,8 @@ static void save(core::Context * c, core::helper::TreeElement::SPtr root) {
     }
 
 //    parent->insertEndChild(root);
+
+    return true;
 }
 
 static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {
@@ -81,7 +83,7 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e) {
    xml::XMLFactory::load(obj,e);
 }
 
-static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
+static bool load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
     c->clear();
 
     //load plugins
@@ -124,6 +126,8 @@ static void load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
     // initializeDataFromXML(rootElement);
 
     c->initContext();
+
+    return true;
 }
 
 }

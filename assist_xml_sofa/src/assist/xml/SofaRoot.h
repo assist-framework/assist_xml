@@ -1,38 +1,13 @@
+#pragma once
+
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/xml/ConnectionLoading.h>
-
-
-
-
-
-
-
-
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 
-//#include <SceneChecking/SceneCheckerVisitor.h>
-
-//namespace sofa::_scenechecking_
-//{
-
-//SceneCheckerListener* SceneCheckerListener::getInstance()
-//{
-//    static SceneCheckerListener sceneLoaderListener;
-//    return &sceneLoaderListener;
-//}
-
-//void SceneCheckerListener::rightAfterLoadingScene(sofa::simulation::Node::SPtr node, simulation::SceneLoader* sceneLoader)
-//{
-//    if(node.get())
-//    {
-
-
-
-
-namespace assist::xml::SofaRoot {
+namespace assist::xml {
 
 
 class SofaConnectionLoading : public BaseConnectionLoading {
@@ -147,7 +122,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
         for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (!it->second.empty() && it->second[0] == core::BaseConnectable::linkStr()[0]) continue;
+            if (!it->second.empty() && it->second[0] == ConnectionLoading::linkStr()[0]) continue;
 
             desc_create.setAttribute(it->first,it->second);
         }
@@ -161,7 +136,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
             // SofaConnectionLoading::steal_connections(parent,object);
             for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
                 const std::string & value = it->second;
-                if (!it->second.empty() && value[0] == core::BaseConnectable::linkStr()[0]) {
+                if (!it->second.empty() && value[0] == ConnectionLoading::linkStr()[0]) {
                     SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object.get()));
                     if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
                     else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
@@ -211,8 +186,10 @@ void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::Tree
         if (!wrapper) continue;
         if (wrapper->getInLinked() == NULL) continue;
 
-        elm->setAttribute(data->getName(),
-                          wrapper->getInLinked()->getPath());
+
+        xml::XMLFactory::save(wrapper.get(),elm);
+//        elm->setAttribute(data->getName(),
+//                          ConnectionLoading::getPath(wrapper->getInLinked()));
 
 //        data->getFlag()
 
@@ -268,7 +245,5 @@ void save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
     root->insertEndChild(sofa);
     root->insertEndChild(core::helper::NewLineTreeElement::create());
 }
-    
-int res = XMLFactory::add<sofaplugin::SofaRoot>(&save,&load);
 
 }

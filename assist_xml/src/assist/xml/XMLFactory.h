@@ -17,8 +17,8 @@ class XMLFactory {
 public:
 
     typedef std::shared_ptr<XMLFactory> SPtr;
-    typedef void (*Save_func )(void *,core::helper::TreeElement::SPtr);
-    typedef void (*Load_func )(void *,core::helper::TreeElement::SPtr);
+    typedef bool (*Save_func )(void *,core::helper::TreeElement::SPtr);
+    typedef bool (*Load_func )(void *,core::helper::TreeElement::SPtr);
 
     static XMLFactory * getRoot();
 
@@ -26,8 +26,8 @@ public:
     const std::type_info& getType() const { return m_type; }
 
     template<class T>
-    static int add(void (*save_func )(T *,core::helper::TreeElement::SPtr),
-                   void (*load_func )(T *,core::helper::TreeElement::SPtr)) {
+    static int add(bool (*save_func )(T *,core::helper::TreeElement::SPtr),
+                   bool (*load_func )(T *,core::helper::TreeElement::SPtr)) {
         getRoot()->add(typeid(T),(Save_func) save_func,(Load_func) load_func);
         return 0;
     }
@@ -125,8 +125,7 @@ private:
             return false;
         }
 
-        m_save_func(data_cast,src);
-        return true;
+        return m_save_func(data_cast,src);
     }
 
     bool doLoad(void * data,const std::type_info & t,core::helper::TreeElement::SPtr src) {
@@ -142,8 +141,7 @@ private:
             return false;
         }
 
-        m_load_func(data_cast,src);
-        return true;
+        return m_load_func(data_cast,src);
     }
 
     void insert_child(const std::type_info & type, Save_func s,Load_func l) {

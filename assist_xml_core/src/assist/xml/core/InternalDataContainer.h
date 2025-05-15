@@ -4,7 +4,7 @@
 #include <assist/core/Context.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::xml::InternalDataContainer {
+namespace assist::xml {
 
 class XmlInternalDataCallback : public assist::core::CreationCallback {
 public:
@@ -90,16 +90,18 @@ private:
 };
 
 
-static void save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
+static bool save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
     for (auto it=c->cbegin();it!=c->cend();it++) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
         xml::XMLFactory::save(it->second,component);
         parent->insertEndChild(component);
     }
+    return true;
 }
 
-static void load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
+static bool load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
     c->addNotifyer(XmlInternalDataCallback::create(c,parent));
+    return true;
 }
 
 }

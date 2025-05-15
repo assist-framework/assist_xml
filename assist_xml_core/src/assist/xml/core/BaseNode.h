@@ -7,7 +7,133 @@
 #include <assist/core/type/vector.h>
 #include <assist/xml/ConnectionLoading.h>
 
-namespace assist::xml::BaseNode {
+namespace assist::xml {
+
+class AssistConnectionLoading : public BaseConnectionLoading {
+public:
+    typedef std::shared_ptr<AssistConnectionLoading> SPtr;
+
+    AssistConnectionLoading(core::BaseNode * node)
+    : m_node(node)
+    , m_pin(NULL)
+    {}
+
+//    static void steal_connections(core::helper::TreeElement::SPtr rootElement,core::BaseNode::SPtr node) {
+//        std::vector<std::string> toDelete;
+//        for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
+//            const std::string & value = it->second;
+//            if (value[0] == ConnectionLoading::linkStr()[0]) {
+//                SPtr l(new AssistConnectionLoading(node));
+//                if (l->parse(it->first,it->second)) {
+//                    ConnectionLoading::add(l);
+//                    toDelete.push_back(it->first);
+//                } else {
+//                    std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
+//                }
+//            }
+//        }
+
+//        for (unsigned i=0;i<toDelete.size();i++) {
+//            rootElement->delAttribute(toDelete[i]);
+//        }
+//    }
+
+    bool parse(const std::string & key,const std::string & val) {
+        if (m_node == NULL) return false;
+
+        m_pin = m_node->getConnectable(key);
+
+        if (m_pin == NULL) {
+            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
+            return false;
+        }
+
+        m_connection_loading = core::helper::TreeElement::create("ConnectionLoading");
+
+        auto n = val.find('.');
+        if (n==val.npos) {
+            m_connection_loading->setAttribute("pin",val.substr(1));
+            return true;
+        } else {
+            std::string name_node_dst = val.substr(1,n-1);
+            std::string name_pin_dst = val.substr(n+1);
+
+            m_connection_loading->setAttribute("owner",name_node_dst);
+            m_connection_loading->setAttribute("pin",name_pin_dst);
+            return true;
+        }
+
+        return false;
+    }
+
+    std::string toString() {
+        return std::string(" src_pin:") + m_pin->getName() + " err= " + error;
+    }
+
+    bool load() {
+        return xml::XMLFactory::load(m_pin,m_connection_loading);
+//         auto n = m_link.find('.');
+//         if (n==m_link.npos) {
+//             std::string name_dst = m_link.substr(1);
+//             auto dst_node = core::Context::getRootContext()->getData(name_dst).lock();
+//             if (dst_node == NULL) {
+//                 error = "Data node  " + name_dst + " not found";
+//                 return false;
+//             }
+
+//             auto c
+////             c->addAttribute("");
+
+//             bool loaded = false;
+////             if (m_pin->canAddInput(dst_node.get())) {
+////                 m_pin->addInput(dst_node.get());
+////                 loaded = true;
+////             }
+
+////             if (dst_node.get()->canAddOutput(m_pin)) {
+////                 dst_node.get()->addOutput(m_pin);
+////                 loaded = true;
+////             }
+//             return loaded;
+//         } else {
+//             std::string name_node_dst = m_link.substr(1,n-1);
+//             std::string name_pin_dst = m_link.substr(n+1);
+
+//             auto dst_node = core::Context::getRootContext()->getNode(name_node_dst).lock();
+//             if (dst_node == NULL) {
+//                 error = "Node  " + name_node_dst + " not found";
+//                 return false;
+//             }
+
+//             auto c = dst_node->getConnectable(name_pin_dst);
+//             if (c==NULL) {
+//                 error = "No connectable " + name_pin_dst + " in node " + dst_node->getName() + "(" + dst_node->getClassName() + ")";
+//                 return false;
+//             }
+
+//             bool loaded = false;
+//             if (m_pin->canAddInput(c)) {
+//                 m_pin->addInput(c);
+//                 loaded = true;
+//             }
+
+//             if (c->canAddOutput(m_pin)) {
+//                 c->addOutput(m_pin);
+//                 loaded = true;
+//             }
+
+//             return loaded;
+//         }
+    }
+
+private:
+   core::BaseNode * m_node;
+   core::BaseConnectable * m_pin;
+//   std::string m_link;
+   std::string error;
+   core::helper::TreeElement::SPtr m_connection_loading;
+
+};
 
 static std::map<std::string,std::set<std::string> > get_avail_template_namespace(const std::string & classname) {
     std::map<std::string,std::set<std::string> > res;
@@ -67,7 +193,7 @@ static void save_template_namespace(core::BaseNode * node, core::helper::TreeEle
     }
 }
 
-static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
+static bool save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
     core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(node->getClassName());
 
     save_template_namespace(node,data);
@@ -85,17 +211,19 @@ static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
     }
 
     parent->insertEndChild(data);
+    return true;
 }
 
-static void load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
+static bool load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
     // AssistConnectionLoading::steal_connections(e,obj);
 
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
-        if (it->first[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
-
+        if (it->second[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
+            AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node));
+            if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
         } else if (auto p = node->getParam(it->first).lock()) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = node->getConnectable(it->first)) {
@@ -104,6 +232,7 @@ static void load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
             std::cerr << node->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << node->getName() << std::endl;
         }
     }
+    return true;
 }
 
 }
