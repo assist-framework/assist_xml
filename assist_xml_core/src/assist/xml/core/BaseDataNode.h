@@ -2,6 +2,7 @@
 
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
+#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml::BaseDataNode {
 
@@ -12,7 +13,11 @@ static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr p
     if (input.size()) {
         std::string path;
         for (unsigned i=0;i<input.size();i++) {
-            path+=input[i]->getPath();
+            if (auto node = dynamic_cast<core::BaseDataNode*>(input[i])) {
+                path+=ConnectionLoading::linkStr() + node->getName();
+            } else {
+                path+=ConnectionLoading::linkStr() + input[i]->getOwnerName() + "." + input[i]->getName();
+            }
         }
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {

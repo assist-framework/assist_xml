@@ -77,27 +77,6 @@ public:
         return std::string (" src_pin:") + m_pin->getName() + " dst_pin:" + m_link;
     }
 
-
-    // static void steal_connections(core::helper::TreeElement::SPtr rootElement,sofa::core::objectmodel::BaseObject::SPtr node) {
-    //     std::vector<std::string> toDelete;
-    //     for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
-    //         const std::string & value = it->second;
-    //         if (value[0] == core::BaseConnectable::linkStr()[0]) {
-    //             SPtr l(new SofaConnectionLoading(node.get()));
-    //             if (l->parse(it->first,it->second)) {
-    //                 ConnectionLoading::add(l);
-    //                 toDelete.push_back(it->first);
-    //             } else {
-    //                 std::cerr << "Cannot parse connection " << rootElement->Value() << " : " << it->first << "=\"" << it->second << "\"" << std::endl;
-    //             }
-    //         }
-    //     }
-
-    //     for (unsigned i=0;i<toDelete.size();i++) {
-    //         rootElement->delAttribute(toDelete[i]);
-    //     }
-    // }
-
     bool load() {
          auto n = m_link.find('.');
          if (n==m_link.npos) {

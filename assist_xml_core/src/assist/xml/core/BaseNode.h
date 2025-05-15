@@ -5,6 +5,7 @@
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
+#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml::BaseNode {
 
@@ -87,11 +88,15 @@ static void save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
 }
 
 static void load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
+    // AssistConnectionLoading::steal_connections(e,obj);
+
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
-        if (auto p = node->getParam(it->first).lock()) {
+        if (it->first[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
+
+        } else if (auto p = node->getParam(it->first).lock()) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = node->getConnectable(it->first)) {
             xml::XMLFactory::load(n,parent);

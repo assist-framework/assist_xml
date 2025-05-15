@@ -8,6 +8,7 @@
 
 namespace assist::xml {
 
+
 class BaseConnectionLoading {
     friend class ConnectionLoading;
 public:
@@ -28,6 +29,7 @@ protected:
 
 class ConnectionLoading {
 public:
+    static inline std::string linkStr() { return "~"; }
 
    static void add(BaseConnectionLoading::SPtr l) {
        getConnections().push_back(l);
@@ -73,7 +75,7 @@ public:
         std::vector<std::string> toDelete;
         for (auto it=rootElement->attributes().cbegin();it!=rootElement->attributes().cend();it++) {
             const std::string & value = it->second;
-            if (value[0] == core::BaseConnectable::linkStr()[0]) {
+            if (value[0] == ConnectionLoading::linkStr()[0]) {
                 SPtr l(new AssistConnectionLoading(node));
                 if (l->parse(it->first,it->second)) {
                     ConnectionLoading::add(l);
