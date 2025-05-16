@@ -114,13 +114,13 @@ public:
 
         auto it_src = m_map.find(std::stoull(src_id));
         if (it_src == m_map.cend()) {
-            m_error = " no source node with id " + std::stoull(src_id);
+            m_error = " no source node with id " + src_id;
             return false;
         }
 
         auto it_dst = m_map.find(std::stoull(dst_id));
         if (it_dst == m_map.cend()) {
-            m_error = " no dest node with id " + std::stoull(dst_id);
+            m_error = " no dest node with id " + dst_id;
             return false;
         }
 

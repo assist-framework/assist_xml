@@ -209,6 +209,16 @@ public:
 
             size_t next = input.find(linkStr()[0], start + 1);
             std::string token = input.substr(start, next - start);
+
+            // Trim du token (suppression des espaces autour)
+            size_t begin = token.find_first_not_of(" \t\r\n");
+            size_t end = token.find_last_not_of(" \t\r\n");
+
+            if (begin != std::string::npos && end != std::string::npos)
+                token = token.substr(begin, end - begin + 1);
+            else
+                token.clear(); // Le token ne contient que des espaces
+
             tokens.push_back(token);
 
             if (next == std::string::npos) break;
