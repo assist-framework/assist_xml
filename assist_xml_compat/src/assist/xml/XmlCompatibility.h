@@ -332,7 +332,7 @@ public:
        e->getAttribute("filename",filename);
        e->delAttribute("filename");
 
-       std::string id;
+       size_t id;
        e->getAttribute("id",id);
        e->delAttribute("id");
 
@@ -356,10 +356,9 @@ public:
        core::Context::getRootContext()->addNode(obj);
        load_sofa_scene(obj,filename);
 
-       size_t load_id = std::stoull(id);
-       m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
+       m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
 
-       set_sofa_id(load_id,obj->getSofaObject());
+       set_sofa_id(id,obj->getSofaObject());
 
        for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
            load_sofa_connection(*it);
