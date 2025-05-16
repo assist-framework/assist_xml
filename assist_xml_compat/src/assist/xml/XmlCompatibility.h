@@ -106,19 +106,23 @@ public:
     , m_map(m) {}
 
     bool load() {
-        std::string dst_id(m_connection->Attribute("dst_id"));
+        size_t dst_id;
+        size_t src_id;
+
+        m_connection->getAttribute("dst_id",dst_id);
+        m_connection->getAttribute("src_id",src_id);
+
         std::string dst_pin(m_connection->Attribute("dst_pin"));
-        std::string src_id(m_connection->Attribute("src_id"));
         std::string src_pin(m_connection->Attribute("src_pin"));
         std::string src_type(m_connection->Attribute("src_type"));
 
-        auto it_src = m_map.find(std::stoull(src_id));
+        auto it_src = m_map.find(src_id);
         if (it_src == m_map.cend()) {
             m_error = " no source node with id " + src_id;
             return false;
         }
 
-        auto it_dst = m_map.find(std::stoull(dst_id));
+        auto it_dst = m_map.find(dst_id);
         if (it_dst == m_map.cend()) {
             m_error = " no dest node with id " + dst_id;
             return false;
@@ -194,11 +198,11 @@ public:
        e->getAttribute("classname",arg.className);
        e->getAttribute("template",arg.templateName);
        e->getAttribute("namespace",arg.namespaceName);
+       e->delAttribute("classname");
 
-       std::string id;
+       size_t id;
        e->getAttribute("id",id);
        e->delAttribute("id");
-       e->delAttribute("classname");
 
        core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
        if (! dataNode) {
@@ -207,7 +211,7 @@ public:
        }
 
        core::Context::getRootContext()->addNode(dataNode);
-       size_t load_id = std::stoull(id);
+       size_t load_id = id;
        m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(dataNode));
 
        xml::XMLFactory::load(dataNode,e);
@@ -220,7 +224,7 @@ public:
        e->getAttribute("template",arg.templateName );
        e->getAttribute("namespace",arg.namespaceName);
 
-       std::string id;
+       size_t id;
        e->getAttribute("id",id);
        e->delAttribute("id");
 
@@ -229,7 +233,7 @@ public:
            std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
            return;
        }
-       size_t load_id = std::stoull(id);
+       size_t load_id = id;
        m_map_id[load_id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
 
        core::Context::getRootContext()->addNode(obj);
@@ -313,13 +317,15 @@ public:
     }
 
     void load_sofa_connection(core::helper::TreeElement::SPtr e) {
-        for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-            if((*it)->Value() != "Connection") {
-                std::cerr << "Cannot read internal connection with value " << (*it)->Value() << std::endl;
+        std::cout << "POPO:" << e->Value() << std::endl;
+
+        for (unsigned i=0;i<e->childs().size();i++) {
+            if(e->childs()[i]->Value() != "Connection") {
+                std::cerr << "Cannot read internal connection with value " << e->childs()[i]->Value() << std::endl;
                 continue;
             }
 
-            OldConnection::SPtr l(new OldConnection(*it,m_map_id));
+            OldConnection::SPtr l(new OldConnection(e->childs()[i],m_map_id));
             ConnectionLoading::add(l);
         }
     }
@@ -342,14 +348,6 @@ public:
            return;
        }
 
-       if (!filename.empty()) {
-           auto parent = assist::core::helper::FileRepository::getParentDirectory(filename);
-           obj->d_sofa_path.beginEdit().push_back(parent);
-           obj->d_sofa_path.endEdit();
-//           sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getScenePath());
-       }
-
-
        for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
            if (it->first == "filename") continue;
            if (it->first == "id") continue;
@@ -362,16 +360,21 @@ public:
        }
 
        core::Context::getRootContext()->addNode(obj);
-       load_sofa_scene(obj,filename);
+       if (!filename.empty()) {
+           auto parent = assist::core::helper::FileRepository::getParentDirectory(filename);
+           obj->d_sofa_path.beginEdit().push_back(parent);
+           obj->d_sofa_path.endEdit();
+           //           sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getScenePath());
+           load_sofa_scene(obj,filename);
+       }
 
        m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
 
        set_sofa_id(id,obj->getSofaObject());
 
-       for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
-           load_sofa_connection(*it);
+       for (unsigned i=0;i<e->childs().size();i++) {
+           load_sofa_connection(e->childs()[i]);
        }
-
     }
 
 
