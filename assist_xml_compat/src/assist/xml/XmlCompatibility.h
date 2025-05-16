@@ -342,6 +342,14 @@ public:
            return;
        }
 
+       if (!filename.empty()) {
+           auto parent = assist::core::helper::FileRepository::getParentDirectory(filename);
+           obj->d_sofa_path.beginEdit().push_back(parent);
+           obj->d_sofa_path.endEdit();
+//           sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getScenePath());
+       }
+
+
        for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
            if (it->first == "filename") continue;
            if (it->first == "id") continue;
