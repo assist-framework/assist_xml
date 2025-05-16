@@ -317,8 +317,6 @@ public:
     }
 
     void load_sofa_connection(core::helper::TreeElement::SPtr e) {
-        std::cout << "POPO:" << e->Value() << std::endl;
-
         for (unsigned i=0;i<e->childs().size();i++) {
             if(e->childs()[i]->Value() != "Connection") {
                 std::cerr << "Cannot read internal connection with value " << e->childs()[i]->Value() << std::endl;
