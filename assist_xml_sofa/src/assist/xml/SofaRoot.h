@@ -102,7 +102,7 @@ void save_object(sofa::core::objectmodel::BaseObject * object,core::helper::Tree
     if (auto loaded = assist->internalData().get<LoadedSofaValue>()) {
         elm = loaded->getLoaded();
     } else {
-        elm = core::helper::TreeElement::create(object->getClassName());
+        return;
     }
 
     for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
