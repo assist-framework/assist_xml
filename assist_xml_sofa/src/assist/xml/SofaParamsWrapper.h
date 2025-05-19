@@ -15,29 +15,20 @@ public:
 
     typedef std::shared_ptr<SofaConnectionLoading> SPtr;
 
-    SofaConnectionLoading(sofa::core::objectmodel::BaseObject * node)
+    SofaConnectionLoading(sofaplugin::BaseAssistSofaObject * node)
     : m_node(node)
     , m_pin(NULL)
     {}
 
-    sofaplugin::SofaParamsWrapper::SPtr getData(const std::string & name) {
-        auto it = m_node->getDataAliases().find(name);
-        if (it == m_node->getDataAliases().cend()) {
-            std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
-            return NULL;
-        }
+    core::BaseConnectable * getConnectable(const std::string & name) {
+        auto res = m_node->getConnectable(name);
+        if (res == NULL) std::cerr << "Cannot find data " << name << " in " << m_node->getName() << std::endl;
+        return res;
 
-        auto assistObject = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
-        if (!assistObject) {
-            std::cerr << "Cannot create assist-sofa object " << std::endl;
-            return NULL;
-        }
-
-        return assistObject->export_wrapper(it->second);
     }
 
     bool parse(const std::string & key,const std::string & val) {
-        m_pin = getData(key);
+        m_pin = getConnectable(key);
 
         if (m_pin == NULL) {
             std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
@@ -53,12 +44,12 @@ public:
     }
 
     bool load() {
-        return xml::XMLFactory::load(m_pin.get(),m_connection_loading);
+        return xml::XMLFactory::load(m_pin,m_connection_loading);
     }
 
 private:
-   sofa::core::objectmodel::BaseObject * m_node;
-   sofaplugin::SofaParamsWrapper::SPtr m_pin;
+   sofaplugin::BaseAssistSofaObject * m_node;
+   core::BaseConnectable * m_pin;
    core::helper::TreeElement::SPtr m_connection_loading;
 };
 

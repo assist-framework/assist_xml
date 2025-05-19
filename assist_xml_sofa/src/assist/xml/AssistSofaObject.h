@@ -19,7 +19,7 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
         if (!connections.empty()) {
             for (unsigned i=0;i<connections.size();i++) {
 //                        std::cout << "C["<<connections[i] << "]" << std::endl;
-                SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object->getSofa()));
+                SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object));
                 if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
                 else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
             }
