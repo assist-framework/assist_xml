@@ -274,9 +274,18 @@ public:
            return;
         }
 
-        if (filename == scene) return; //already initialized
+//        if (filename == scene) return; //already initialized
 
-        sofa::helper::system::DataRepository.addLastPath(scene);
+        auto parent = assist::core::helper::FileRepository::getParentDirectory(scene);
+        if (!parent.empty()) {
+//            std::cout << "ADD SOFA PATH : " << parent << std::endl;
+            sofa->d_sofa_path.beginEdit().push_back(parent);
+            sofa->d_sofa_path.endEdit();
+//            std::cout << "SOFA_PATH = " << sofa::helper::system::DataRepository.getPathsJoined() << std::endl;
+        }
+
+//        auto path = assist::core::helper::FileRepository::getParentDirectory(scene);
+//        sofa::helper::system::DataRepository.addLastPath(path+"/");
 
 //         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
 //         if (root == NULL)
@@ -359,9 +368,6 @@ public:
 
        core::Context::getRootContext()->addNode(obj);
        if (!filename.empty()) {
-           auto parent = assist::core::helper::FileRepository::getParentDirectory(filename);
-           obj->d_sofa_path.beginEdit().push_back(parent);
-           obj->d_sofa_path.endEdit();
            //           sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getScenePath());
            load_sofa_scene(obj,filename);
        }
