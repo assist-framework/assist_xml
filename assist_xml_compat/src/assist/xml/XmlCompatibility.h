@@ -276,10 +276,10 @@ public:
 
 //        if (filename == scene) return; //already initialized
 
-        auto parent = assist::core::helper::FileRepository::getParentDirectory(scene);
-        if (!parent.empty()) {
+        // auto parent = assist::core::helper::FileRepository::getParentDirectory(scene);
+        if (!scene.empty()) {
 //            std::cout << "ADD SOFA PATH : " << parent << std::endl;
-            sofa->d_sofa_path.beginEdit().push_back(parent);
+            sofa->d_sofa_path.beginEdit() = scene;
             sofa->d_sofa_path.endEdit();
 //            std::cout << "SOFA_PATH = " << sofa::helper::system::DataRepository.getPathsJoined() << std::endl;
         }
