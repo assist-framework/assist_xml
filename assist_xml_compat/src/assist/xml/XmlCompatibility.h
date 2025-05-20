@@ -284,28 +284,29 @@ public:
 //            std::cout << "SOFA_PATH = " << sofa::helper::system::DataRepository.getPathsJoined() << std::endl;
         }
 
-//        auto path = assist::core::helper::FileRepository::getParentDirectory(scene);
-//        sofa::helper::system::DataRepository.addLastPath(path+"/");
+//load with sofa
+#if 0
+        sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
+        if (root == NULL)
+        {
+           std::cout << "Error loadling sofa file : " << scene << std::endl;
+           return;
+        }
+        while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
+        while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
+#else
+        sofa::helper::system::SetDirectory chdir ( scene );
+        // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
 
-//         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
-//         if (root == NULL)
-//         {
-//            std::cout << "Error loadling sofa file : " << scene << std::endl;
-//            return;
-//         }
-
-//         //    //        m_node = root;
-//         while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
-//         while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
-
-       auto sofa_scn = xml::XmlLoader::load_document(scene);
-       if (sofa_scn) {
-           std::map<std::string,unsigned> tmp_name;
-           for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++)    {
+        auto sofa_scn = xml::XmlLoader::load_document(scene);
+        if (sofa_scn) {
+            std::map<std::string,unsigned> tmp_name;
+            for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++) {
                parse_sofa_name(tmp_name,*it);
-           }
-           xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
-       }
+            }
+            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+        }
+#endif
     }
 
     void set_sofa_id(size_t id,sofa::simulation::Node * node) {

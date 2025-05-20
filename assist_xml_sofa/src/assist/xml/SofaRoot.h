@@ -47,6 +47,8 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 }
 
 bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
+    sofa::helper::system::SetDirectory chdir ( );
+
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
