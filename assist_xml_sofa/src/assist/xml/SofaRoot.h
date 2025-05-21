@@ -2,11 +2,16 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/sofaplugin/SofaRoot.h>
 #include <assist/sofaplugin/AssistSofaObject.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
+#include <assist/sofaplugin/AssistSofaNode.h>
+#include <sofa/core/ObjectFactory.h>
+#include <sofa/helper/system/SetDirectory.h>
+#include <sofa/helper/system/Locale.h>
+#include <assist/sofaplugin/SofaRoot.h>
 
 namespace assist::xml {
 
@@ -46,9 +51,32 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
     }
 }
 
-bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
-    sofa::helper::system::SetDirectory chdir ( );
+sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot * root) {
+    if (root->d_sofa_path.getValue().empty())
+        return sofa::helper::system::SetDirectory(core::helper::FileRepository::getScenePath());
 
+    std::cout << "sdfsdfsdsf = " << root->d_sofa_path.getValue() << std::endl;
+
+    std::string path = assist::core::helper::FileRepository::getFullPath(root->d_sofa_path.getValue());
+
+    std::cout << "LKDFJSLFJ = " << path << std::endl;
+
+    if (! assist::core::helper::FileRepository::exists(path)) {
+        std::cerr << "Cannot set sofa path to " << root->d_sofa_path.getValue() << std::endl;
+        return sofa::helper::system::SetDirectory(core::helper::FileRepository::getScenePath());
+    }
+
+    if (assist::core::helper::FileRepository::isDirectory(path)) {
+        sofa::helper::system::DataRepository.addLastPath(path+"/");
+        return sofa::helper::system::SetDirectory(path+"/");
+    } else {
+        auto parent = assist::core::helper::FileRepository::getParentDirectory(path);
+        sofa::helper::system::DataRepository.addLastPath(parent+"/");
+        return sofa::helper::system::SetDirectory(parent+"/");
+    }
+}
+
+bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
@@ -65,6 +93,10 @@ bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
     }
     root->getSofaObject()->parse(&desc);
 
+
+    //This set directory set the current dir while loading sofa.
+    //At delete it restor the current dir to the previous value
+    auto dir = setSofaCurrentDirectory(root);
     for (auto it=parent->childs().cbegin();it!=parent->childs().cend();it++) {
         load_sofa_object(root->getSofaObject(),*it);
     }

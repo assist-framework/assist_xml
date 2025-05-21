@@ -249,6 +249,9 @@ public:
        xml::XMLFactory::load(obj,e);
     }
 
+    //Affect a default name to component if it's not in the XML
+    //Warning : not shur it's exactly the SOFA algo
+    //For instance if you have several components in the same node, some with names other not, it's not guarentee it will work
     void parse_sofa_name(std::map<std::string,unsigned> & map, core::helper::TreeElement::SPtr e) {
         if (e->Value() == "Node") {
             std::map<std::string,unsigned> tmp_name;
@@ -276,14 +279,6 @@ public:
 
 //        if (filename == scene) return; //already initialized
 
-        // auto parent = assist::core::helper::FileRepository::getParentDirectory(scene);
-        if (!scene.empty()) {
-//            std::cout << "ADD SOFA PATH : " << parent << std::endl;
-            sofa->d_sofa_path.beginEdit() = scene;
-            sofa->d_sofa_path.endEdit();
-//            std::cout << "SOFA_PATH = " << sofa::helper::system::DataRepository.getPathsJoined() << std::endl;
-        }
-
 //load with sofa
 #if 0
         sofa::simulation::Node::SPtr root = sofa::simulation::node::load(scene);
@@ -295,15 +290,27 @@ public:
         while (root->object.size()) sofa->getSofaObject()->moveObject(root->object[0]);
         while (root->child.size()) { sofa->getSofaObject()->moveChild(root->child[0]); }
 #else
-        sofa::helper::system::SetDirectory chdir ( scene );
         // sofa::helper::system::TemporaryLocale locale(LC_NUMERIC, "C");
 
         auto sofa_scn = xml::XmlLoader::load_document(scene);
         if (sofa_scn) {
+            //force name of component!
+            //This is necessary since the sofa factory allocate automatically names to components but in our loader it's not the case
+            //The bname are used to compute ids, so it'sz very important to make shure components have names in the XML to load them properly
             std::map<std::string,unsigned> tmp_name;
             for (auto it = sofa_scn->childs().cbegin();it!=sofa_scn->childs().cend();it++) {
                parse_sofa_name(tmp_name,*it);
             }
+
+            // auto parent = assist::core::helper::FileRepository::getParentDirectory(scene);
+            if (!scene.empty()) {
+                auto parent = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getRelativePathFromScene(scene));
+                sofa->d_sofa_path.beginEdit() = parent;
+                sofa->d_sofa_path.endEdit();
+            }
+
+//            sofa::helper::system::SetDirectory chdir ( scene );
+//            sofa->d_sofa_path.setValue(scene);
             xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
         }
 #endif
@@ -373,8 +380,8 @@ public:
            load_sofa_scene(obj,filename);
        }
 
+       //Compatibility to set ids of previous format
        m_map_id[id] = AssistInternalNode::SPtr(new AssistInternalNode(obj));
-
        set_sofa_id(id,obj->getSofaObject());
 
        for (unsigned i=0;i<e->childs().size();i++) {
