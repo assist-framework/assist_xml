@@ -36,9 +36,10 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
     } else {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
+//        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
         for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (!it->second.empty() && it->second[0] == ConnectionLoading::linkStr()[0]) continue;
-
+            if (it->first == "type") continue;
+//            if (it->second.empty() || it->second[0] != '@') continue;
             desc_create.setAttribute(it->first,it->second);
         }
 
@@ -52,14 +53,13 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
 }
 
 sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot * root) {
+    //        std::cout << "ADD SOFA PATH = " << assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath()) << std::endl;
+    sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath()));
+
     if (root->d_sofa_path.getValue().empty())
         return sofa::helper::system::SetDirectory(core::helper::FileRepository::getScenePath());
 
-    std::cout << "sdfsdfsdsf = " << root->d_sofa_path.getValue() << std::endl;
-
     std::string path = assist::core::helper::FileRepository::getFullPath(root->d_sofa_path.getValue());
-
-    std::cout << "LKDFJSLFJ = " << path << std::endl;
 
     if (! assist::core::helper::FileRepository::exists(path)) {
         std::cerr << "Cannot set sofa path to " << root->d_sofa_path.getValue() << std::endl;
@@ -92,7 +92,6 @@ bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
         }
     }
     root->getSofaObject()->parse(&desc);
-
 
     //This set directory set the current dir while loading sofa.
     //At delete it restor the current dir to the previous value

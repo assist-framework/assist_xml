@@ -10,14 +10,65 @@
 
 namespace assist::xml {
 
-bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
-    object->internalData().create<LoadedSofaValue>(parent);
+template<class SOFA_VEC>
+typename SOFA_VEC::value_type find(const std::string & name,const SOFA_VEC & sofa) {
+    for (auto it = sofa.cbegin();it!=sofa.cend();it++) {
+        if ((*it)->getName() == name)
+            return *it;
+    }
 
+    return NULL;
+}
+
+bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
+    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->first == "type") continue;
+        if (it->first == "template") continue;
+//        if (it->first == "src") continue;
+
+        if (!it->second.empty()) {
+            if (it->second[0] == ConnectionLoading::linkStr()[0]) continue;
+            if (it->second[0] == '@') continue;
+        }
+
+////        desc.setAttribute(it->first,it->second);
+        sofa::core::objectmodel::BaseData * data = find(it->first,object->getDataFields());
+        if (data==NULL) {
+//            std::cerr << "Cannot find data " << it->first << std::endl;
+            continue;
+        }
+
+//        if (! data->read(it->second)) {
+//            std::cerr << "Cannot read data " << it->first << std::endl;
+//            continue;
+//        }
+    }
+
+//    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+//        if (it->first == "src") continue;
+//        if (it->second.empty() || it->second[0] != '@') continue;
+
+//        sofa::core::objectmodel::BaseLink * link = find(it->first,object->getLinks());
+//        if (link==NULL) {
+//            std::cerr << "Cannot find link " << it->first << std::endl;
+//            continue;
+//        }
+
+//        if (! link->read(it->second)) {
+//            std::cerr << "Cannot read link " << it->first << std::endl;
+//            continue;
+//        }
+//    }
+
+
+    object->internalData().create<LoadedSofaValue>(parent);
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->second.empty()) continue;
+        if (it->second[0] != ConnectionLoading::linkStr()[0]) continue;
+
         auto connections=ConnectionLoading::splitLinks(it->second);
         if (!connections.empty()) {
             for (unsigned i=0;i<connections.size();i++) {
-//                        std::cout << "C["<<connections[i] << "]" << std::endl;
                 SofaConnectionLoading::SPtr l(new SofaConnectionLoading(object));
                 if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
                 else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
@@ -48,14 +99,6 @@ bool save(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
 
 
         xml::XMLFactory::save(wrapper.get(),elm);
-//        elm->setAttribute(data->getName(),
-//                          ConnectionLoading::getPath(wrapper->getInLinked()));
-
-//        data->getFlag()
-
-//        if (data->getDefaultValueString() == data->getValueString()) continue;
-//        if (data->getCounter() == 0) continue;
-
     }
 
     for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {
