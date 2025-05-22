@@ -5,6 +5,7 @@
 #include <assist/sofaplugin/SofaDataWrapper.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
+#include <assist/core/model/internaldata/InternalDataSaveStatus.h>
 
 namespace assist::xml {
 
@@ -53,7 +54,14 @@ private:
 };
 
 static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr component) {
-    return ConnectionLoading::save_input_links(c,component);
+    if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
+
+    auto save = c->internalData().get<core::SaveStatus>();
+    if (save == NULL) return true;
+
+    if (save->mode() == 0) return true;
+    else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
+    return true;
 }
 
 static bool load(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr parent) {

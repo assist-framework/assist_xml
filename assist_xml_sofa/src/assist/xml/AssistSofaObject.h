@@ -23,19 +23,17 @@ typename SOFA_VEC::value_type find(const std::string & name,const SOFA_VEC & sof
 
 class SofaXMLSaveStatus : public core::SaveStatus {
 public:
-    SofaXMLSaveStatus() {
-        m_mode = 1;
-    }
 
-    virtual unsigned getMode() { return m_mode; }
+    SofaXMLSaveStatus() { m_mode = 2; }
 
-    virtual void changeMode() {
+    unsigned mode() override { return m_mode; }
+
+    void change_mode() override {
         m_mode++;
-        if (m_mode>3) m_mode=0;
+        if (m_mode>=3) m_mode = 0;
     }
 
-private:
-    unsigned m_mode;
+
 };
 
 bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
@@ -57,7 +55,7 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
         }
 
         auto sofa = sofaplugin::toAssist(data);
-        sofa->internalData().get_or_create<core::SaveStatus,SofaXMLSaveStatus>();
+        sofa->internalData().create<core::SaveStatus,SofaXMLSaveStatus>();
 
 //        if (! data->read(it->second)) {
 //            std::cerr << "Cannot read data " << it->first << std::endl;
@@ -116,7 +114,6 @@ bool save(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
         sofa::core::objectmodel::BaseData* data = *it;
         auto wrapper = sofaplugin::toAssist(data);
         if (!wrapper) continue;
-        if (wrapper->getInLinked() == NULL) continue;
 
         xml::XMLFactory::save(wrapper,elm);
     }
