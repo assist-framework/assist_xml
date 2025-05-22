@@ -7,6 +7,7 @@
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
+#include <assist/core/model/internaldata/InternalDataSaveStatus.h>
 
 namespace assist::xml {
 
@@ -19,6 +20,23 @@ typename SOFA_VEC::value_type find(const std::string & name,const SOFA_VEC & sof
 
     return NULL;
 }
+
+class SofaXMLSaveStatus : public core::SaveStatus {
+public:
+    SofaXMLSaveStatus() {
+        m_mode = 1;
+    }
+
+    virtual unsigned getMode() { return m_mode; }
+
+    virtual void changeMode() {
+        m_mode++;
+        if (m_mode>3) m_mode=0;
+    }
+
+private:
+    unsigned m_mode;
+};
 
 bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
     for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
@@ -37,6 +55,9 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
 //            std::cerr << "Cannot find data " << it->first << std::endl;
             continue;
         }
+
+        auto sofa = sofaplugin::toAssist(data);
+        sofa->internalData().get_or_create<core::SaveStatus,SofaXMLSaveStatus>();
 
 //        if (! data->read(it->second)) {
 //            std::cerr << "Cannot read data " << it->first << std::endl;
@@ -93,12 +114,11 @@ bool save(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
 
     for (auto it=object->getDataFields().cbegin();it!=object->getDataFields().cend();it++) {
         sofa::core::objectmodel::BaseData* data = *it;
-        auto wrapper = object->getWrapper(data).lock();
+        auto wrapper = sofaplugin::toAssist(data);
         if (!wrapper) continue;
         if (wrapper->getInLinked() == NULL) continue;
 
-
-        xml::XMLFactory::save(wrapper.get(),elm);
+        xml::XMLFactory::save(wrapper,elm);
     }
 
     for (auto it=object->getParams().cbegin();it!=object->getParams().cend();it++) {

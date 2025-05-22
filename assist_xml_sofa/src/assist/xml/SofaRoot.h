@@ -46,7 +46,7 @@ void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::S
         //it's important to provide the desc in the factory since obj->parse in sofa does not work properly
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
         if (object) {
-            auto assist = sofaplugin::BaseAssistSofaObject::toAssist(object);
+            auto assist = sofaplugin::toAssist(object);
             xml::XMLFactory::load(assist.get(),parent);
         }
     }
@@ -106,7 +106,7 @@ bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
 
 bool save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr root) {
     for (unsigned i=0;i<node->object.size();i++) {
-        auto assist = sofaplugin::BaseAssistSofaObject::toAssist(node->object[i]);
+        auto assist = sofaplugin::toAssist(node->object[i]);
         XMLFactory::save(assist.get(),root);
     }
 

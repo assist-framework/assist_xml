@@ -49,7 +49,7 @@ public :
     : m_node(n) {}
 
     core::BaseConnectable * getConnectable(const std::string & name) override {
-        auto assist = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
+        auto assist = sofaplugin::toAssist(m_node);
         for (auto it = assist->getConnectableIterator();!it->end();it->next()) {
             core::BaseConnectable * pin = it->get();
             if (pin->getName() == name) return pin;
@@ -58,7 +58,7 @@ public :
         auto it_data = m_node->getDataAliases().find(name);
         if (it_data == m_node->getDataAliases().cend()) return NULL;
 
-        return assist->export_wrapper(it_data->second).get();
+        return sofaplugin::toAssist(it_data->second).get();
     }
 
     std::string getClassName() override { return m_node->getClassName() + "[" + m_node->getPathName() + "]"; }
