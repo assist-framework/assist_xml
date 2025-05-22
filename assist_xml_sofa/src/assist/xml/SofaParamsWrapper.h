@@ -59,7 +59,7 @@ static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::S
     auto save = c->internalData().get<core::SaveStatus>();
     if (save == NULL) return true;
 
-    if (save->mode() == 0) return true;
+    if (save->mode() == 0) component->delAttribute(c->getName());
     else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
     return true;
 }
