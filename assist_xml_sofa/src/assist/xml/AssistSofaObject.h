@@ -7,7 +7,7 @@
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/xml/SofaParamsWrapper.h>
 #include <assist/xml/SofaRoot.h>
-#include <assist/core/model/internaldata/InternalDataSaveStatus.h>
+#include <assist/visual/internaldata/InternalDataSaveStatus.h>
 
 namespace assist::xml {
 
@@ -21,7 +21,7 @@ typename SOFA_VEC::value_type find(const std::string & name,const SOFA_VEC & sof
     return NULL;
 }
 
-class SofaXMLSaveStatus : public core::SaveStatus {
+class SofaXMLSaveStatus : public visual::SaveStatus {
 public:
 
     SofaXMLSaveStatus() { m_mode = 2; }
@@ -55,7 +55,7 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
         }
 
         auto sofa = sofaplugin::toAssist(data);
-        sofa->internalData().create<core::SaveStatus,SofaXMLSaveStatus>();
+        sofa->internalData().create<visual::SaveStatus,SofaXMLSaveStatus>();
 
 //        if (! data->read(it->second)) {
 //            std::cerr << "Cannot read data " << it->first << std::endl;
