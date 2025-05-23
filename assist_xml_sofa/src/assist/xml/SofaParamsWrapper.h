@@ -56,11 +56,11 @@ private:
 static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr component) {
     if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
 
-    auto save = c->internalData().get<visual::SaveStatus>();
+    auto save = c->internalData().get<core::SaveStatus>();
     if (save == NULL) return true;
 
-    if (save->mode() == 0) component->delAttribute(c->getName());
-    else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
+//    if (save->mode() == 0) component->delAttribute(c->getName());
+//    else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
     return true;
 }
 

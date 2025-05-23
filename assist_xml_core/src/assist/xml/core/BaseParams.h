@@ -2,15 +2,25 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
+#include <assist/core/internaldata/SaveStatus.h>
 
 namespace assist::xml {
 
 static bool save(core::BaseParams * c, core::helper::TreeElement::SPtr component) {
+    auto s = c->internalData().get<core::SaveStatus>();
+    if (s) {
+        std::istringstream is;
+        bool res = s->save(c,is);
+        if (res) component->setAttribute(c->getName(), is.str());
+        return res;
+    }
+
     if (c->getNbModification() == 0) return true;
     std::string value = c->getValueString();
     if (value == c->getDefaultValueString()) return true;
 
     component->setAttribute(c->getName(), value);
+
     return true;
 }
 

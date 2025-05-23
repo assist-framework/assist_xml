@@ -21,19 +21,34 @@ typename SOFA_VEC::value_type find(const std::string & name,const SOFA_VEC & sof
     return NULL;
 }
 
-class SofaXMLSaveStatus : public visual::SaveStatus {
+class SofaXMLSaveStatus : public visual::VisualSaveStatus {
 public:
 
-    SofaXMLSaveStatus() { m_mode = 2; }
+    typedef std::shared_ptr<SofaXMLSaveStatus> SPtr;
 
-    unsigned mode() override { return m_mode; }
+    SofaXMLSaveStatus()
+    : m_mode(2) {}
 
-    void change_mode() override {
-        m_mode++;
-        if (m_mode>=3) m_mode = 0;
+    void draw(const char * name) {
+        if (m_mode == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+        else if (m_mode == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+
+        if (ImGui::Button(name)) {
+            m_mode++;
+            if (m_mode>=3) m_mode = 0;
+        }
+
+
+        ImGui::PopStyleColor() ;
     }
 
+    bool save(core::BaseParams *, std::istringstream & is) override {
+        return false;
+    }
 
+private:
+    unsigned m_mode;
 };
 
 bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
@@ -55,7 +70,7 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
         }
 
         auto sofa = sofaplugin::toAssist(data);
-        sofa->internalData().create<visual::SaveStatus,SofaXMLSaveStatus>();
+        sofa->internalData().create<core::SaveStatus,SofaXMLSaveStatus>();
 
 //        if (! data->read(it->second)) {
 //            std::cerr << "Cannot read data " << it->first << std::endl;
