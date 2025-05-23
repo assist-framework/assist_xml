@@ -43,7 +43,7 @@ public:
         ImGui::PopStyleColor() ;
     }
 
-    bool save(core::BaseParams *, std::istringstream & is) override {
+    bool save(core::BaseParams *, std::ostringstream & is) override {
         return false;
     }
 

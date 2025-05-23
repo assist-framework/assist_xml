@@ -7,12 +7,11 @@
 namespace assist::xml {
 
 static bool save(core::BaseParams * c, core::helper::TreeElement::SPtr component) {
-    auto s = c->internalData().get<core::SaveStatus>();
-    if (s) {
-        std::istringstream is;
+    if (auto s = c->internalData().get<core::SaveStatus>()) {
+        std::ostringstream is;
         bool res = s->save(c,is);
         if (res) component->setAttribute(c->getName(), is.str());
-        return res;
+        return true;
     }
 
     if (c->getNbModification() == 0) return true;
