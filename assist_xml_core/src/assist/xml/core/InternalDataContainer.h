@@ -11,7 +11,7 @@ public:
 
     typedef std::shared_ptr<XmlInternalDataCallback> SPtr;
 
-    XmlInternalDataCallback(core::InternalDataContainer * c,assist::core::helper::TreeElement::SPtr xml)
+    XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement::SPtr xml)
     : m_loadedXMLElements(xml) {
         for (auto it=c->cbegin();it!=c->cend();it++) {
             auto ptr = it->second.get();
@@ -34,7 +34,7 @@ public:
     }
 
     void clear(const std::string & type) {
-        std::vector<assist::core::helper::TreeElement::SPtr> to_remove;
+        std::vector<TreeElement::SPtr> to_remove;
         for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
             if (m_loadedXMLElements->childs()[i]->Value() == type) {
                 to_remove.push_back(m_loadedXMLElements->childs()[i]);
@@ -81,25 +81,25 @@ public:
     //     } else return std::dynamic_pointer_cast<CLASS>(it->second);
     // }
 
-    static SPtr create(core::InternalDataContainer * c,assist::core::helper::TreeElement::SPtr e) {
+    static SPtr create(core::InternalDataContainer * c,TreeElement::SPtr e) {
         return SPtr(new XmlInternalDataCallback(c, e));
     }
 
 private:
-    assist::core::helper::TreeElement::SPtr m_loadedXMLElements;
+    TreeElement::SPtr m_loadedXMLElements;
 };
 
 
-static bool save(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
+static bool save(core::InternalDataContainer * c, TreeElement::SPtr parent) {
     for (auto it=c->cbegin();it!=c->cend();it++) {
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
+        TreeElement::SPtr component = TreeElement::create(it->second->getClassName());
         xml::XMLFactory::save(it->second,component);
         parent->insertEndChild(component);
     }
     return true;
 }
 
-static bool load(core::InternalDataContainer * c, core::helper::TreeElement::SPtr parent) {
+static bool load(core::InternalDataContainer * c, TreeElement::SPtr parent) {
     c->addNotifyer(XmlInternalDataCallback::create(c,parent));
     return true;
 }

@@ -10,58 +10,7 @@
 namespace assist::xml::imgui
 {
 
-    static inline bool save_file(const std::string &filename)
-    {
-        assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
-        bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root);
 
-        if (!saved)
-        {
-            std::cerr << "Cannot save Context" << std::endl;
-            return false;
-        }
-
-        bool success = assist::xml::XmlLoader::save_document(root, filename);
-
-        if (!success)
-        {
-            std::cerr << "Cannot save file " << filename << std::endl;
-            return false;
-        }
-
-        std::cout << filename << " saved" << std::endl;
-
-        std::string viewfile;
-        if (core::helper::FileRepository::getParentDirectory(filename) == "") // if empty, no / at start
-        {
-            viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
-        }
-        else
-        {
-            viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
-                       core::helper::FileRepository::fileName(filename) + std::string(".view");
-        }
-
-        assist::core::helper::TreeElement::SPtr view = assist::core::helper::TreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
-        bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view);
-        if (!saved_view)
-        {
-            std::cerr << "Cannot save View Context" << std::endl;
-            return false;
-        }
-
-        bool success_view = assist::xml::XmlLoader::save_document(view, viewfile);
-
-        if (!success_view)
-        {
-            std::cerr << "Cannot save view file " << viewfile << std::endl;
-            return false;
-        }
-
-        std::cout << viewfile << " saved" << std::endl;
-
-        return true;
-    }
 
     class FileOpenXML : public visual::MenuBarItem
     {
@@ -82,7 +31,7 @@ namespace assist::xml::imgui
             {
 
                 std::string selectedFile = m_openFileDialog.GetSelected().string();
-                assist::core::helper::TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(selectedFile);
+                TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(selectedFile);
                 if (!loaded)
                 {
                     std::cerr << "Cannot read flow file: " << selectedFile << std::endl;
@@ -149,8 +98,10 @@ namespace assist::xml::imgui
         void select() override
         {
             std::string scene = assist::core::helper::FileRepository::getScenePath();
-            if (!scene.empty())
-                save_file(scene);
+            if (!scene.empty()) {
+                if (save_context_model(scene))
+                    save_context_view();
+            }
         }
     };
 
@@ -169,9 +120,10 @@ namespace assist::xml::imgui
                 std::string scene = m_saveAsFileDialog.GetSelected().string();
                 if (!scene.empty())
                 {
-                    if (save_file(scene))
-                        assist::core::helper::FileRepository::setScenePath(scene);
-                    ;
+                    if (save_context_model(scene)) {
+                        save_context_view();
+
+                    }
                 }
 
                 m_saveAsFileDialog.ClearSelected();
@@ -206,8 +158,11 @@ namespace assist::xml::imgui
         shortcut[ImGuiKey_S] = []()
         {
             std::string scene = assist::core::helper::FileRepository::getScenePath();
-            if (!scene.empty())
-                save_file(scene);
+            if (scene.empty()) return;
+
+            if (save_context_model(scene)) {
+                save_context_view();
+            }
         };
 
 

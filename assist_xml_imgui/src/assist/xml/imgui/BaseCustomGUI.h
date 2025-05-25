@@ -16,7 +16,7 @@
 namespace assist::xml {
 
 
-bool load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
+bool load(visual::BaseCustomGUI* cg, TreeElement::SPtr e) {
 //    clear_custom_gui();
 
 //    for (auto it=e->childs().cbegin();it!=e->childs().cend();it++) {
@@ -26,10 +26,10 @@ bool load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
     return false;
 }
 
-//void CustomGui::saveToXml(CustomGui* cg, core::helper::TreeElement::SPtr node) {
-//    core::helper::TreeElement::SPtr menu_gui = core::helper::TreeElement::create("CustomGui");
+//void CustomGui::saveToXml(CustomGui* cg, TreeElement::SPtr node) {
+//    TreeElement::SPtr menu_gui = TreeElement::create("CustomGui");
 //    for (auto it = m_custom_gui.cbegin();it != m_custom_gui.cend();it++) {
-//        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create((*it)->getClassName());
+//        TreeElement::SPtr component = TreeElement::create((*it)->getClassName());
 
 //        component->setAttribute("name", (*it)->getName().c_str());
 //        component->setAttribute("id", (*it)->getId());
@@ -48,7 +48,7 @@ bool load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
 //    node->insertEndChild(menu_gui);
 //}
 
-//void CustomGui::createCustomGuiFromXml(core::helper::TreeElement::SPtr e) {
+//void CustomGui::createCustomGuiFromXml(TreeElement::SPtr e) {
 //    std::map<std::string,std::string> params;
 //    for (auto it=e->attributes().cbegin();it!=e->attributes().cend();it++) {
 //        if (it->first == "name") continue;
@@ -82,7 +82,7 @@ bool load(visual::BaseCustomGUI* cg, core::helper::TreeElement::SPtr e) {
 //    } else std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
 //}
 
-bool save(visual::BaseCustomGUI * gui, core::helper::TreeElement::SPtr currXmlElem) {
+bool save(visual::BaseCustomGUI * gui, TreeElement::SPtr currXmlElem) {
     for (auto itd=gui->getParams().cbegin();itd!=gui->getParams().cend();itd++) {
         auto d = (*itd);
         currXmlElem->setAttribute(d->getName(), d->getValueString());

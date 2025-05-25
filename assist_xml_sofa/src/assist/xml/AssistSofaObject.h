@@ -51,7 +51,7 @@ private:
     unsigned m_mode;
 };
 
-bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr parent) {
+bool load(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr parent) {
     for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "type") continue;
         if (it->first == "template") continue;
@@ -113,10 +113,10 @@ bool load(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::S
     return true;
 }
 
-bool save(sofaplugin::BaseAssistSofaObject * object,core::helper::TreeElement::SPtr root) {
+bool save(sofaplugin::BaseAssistSofaObject * object,TreeElement::SPtr root) {
     if (object->getSofa()->getClassName() == "RequiredPlugin") return true;
 
-    core::helper::TreeElement::SPtr elm;
+    TreeElement::SPtr elm;
 
     if (auto loaded = object->internalData().get<LoadedSofaValue>()) {
         elm = loaded->getLoaded();

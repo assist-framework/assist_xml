@@ -8,7 +8,7 @@
 
 namespace assist::xml {
 
-bool save(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaRootNodeGui * gui, TreeElement::SPtr baseNodeGui) {
     auto root = gui->getNode().lock();
     if (!root) return false;
 
@@ -27,7 +27,7 @@ bool save(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr baseNod
     return true;
 }
 
-bool load(visual::SofaRootNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+bool load(visual::SofaRootNodeGui * gui, TreeElement::SPtr loadedInternalData) {
     load((visual::BaseNodeGui*) gui,loadedInternalData);
 
 //    for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {

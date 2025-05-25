@@ -5,34 +5,35 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/xml/ConnectionLoading.h>
+#include <assist/xml/core/ContextXMLLoad.h>
 
 namespace assist::xml {
 
-static bool save(core::Context * c, core::helper::TreeElement::SPtr root) {
-//    assist::core::helper::TreeElement::SPtr root = assist::core::helper::TreeElement::create("Node");
+static bool save(core::Context * c, TreeElement::SPtr root) {
+//    TreeElement::SPtr root = TreeElement::create("Node");
 
     std::set<std::string> plugins;
     assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
 
     //plugins
     for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
-        core::helper::TreeElement::SPtr plugin=core::helper::TreeElement::create("RequiredPlugin");
+        TreeElement::SPtr plugin=TreeElement::create("RequiredPlugin");
         plugin->setAttribute("plugin",it->c_str());
         root->insertEndChild(plugin);
     }
 
-    root->insertEndChild(core::helper::NewLineTreeElement::create());
+    root->insertEndChild(NewLineTreeElement::create());
 
     //data
     if (c->getDatas().size()) {
-        assist::core::helper::TreeElement::SPtr datanode = assist::core::helper::TreeElement::create("DataNode");
+        TreeElement::SPtr datanode = TreeElement::create("DataNode");
         for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
             xml::XMLFactory::save(*it,datanode);
         }
         root->insertEndChild(datanode);
     }
 
-    root->insertEndChild(core::helper::NewLineTreeElement::create());
+    root->insertEndChild(NewLineTreeElement::create());
 
     //other
     for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
@@ -46,7 +47,7 @@ static bool save(core::Context * c, core::helper::TreeElement::SPtr root) {
     return true;
 }
 
-static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {
+static void load_data(core::Context * c, TreeElement::SPtr e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -64,7 +65,7 @@ static void load_data(core::Context * c, core::helper::TreeElement::SPtr e) {
    xml::XMLFactory::load(dataNode,e);
 }
 
-static void load_node(core::Context * c, core::helper::TreeElement::SPtr e) {
+static void load_node(core::Context * c, TreeElement::SPtr e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -83,12 +84,10 @@ static void load_node(core::Context * c, core::helper::TreeElement::SPtr e) {
    xml::XMLFactory::load(obj,e);
 }
 
-static bool load(core::Context * c, core::helper::TreeElement::SPtr rootElement) {
-    c->clear();
-
+static bool load(core::Context * c, TreeElement::SPtr rootElement) {
     //load plugins
     for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
-        core::helper::TreeElement::SPtr e = *it;
+        TreeElement::SPtr e = *it;
 
        // get the name attribute of student
        if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -99,7 +98,7 @@ static bool load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
 
     //Second pass (creation of data)
     for (unsigned i=0;i<rootElement->childs().size();i++) {
-        core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+        TreeElement::SPtr e = rootElement->childs()[i];
 
         if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
 
@@ -112,20 +111,13 @@ static bool load(core::Context * c, core::helper::TreeElement::SPtr rootElement)
 
     //Last pass (creation of every node)
     for (unsigned i=0;i<rootElement->childs().size();i++) {
-        core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+        TreeElement::SPtr e = rootElement->childs()[i];
 
         if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
         if(std::string(e->Value()) == std::string("DataNode")) continue;
 
         load_node(c,e);
     }
-
-    ConnectionLoading::load_connections();
-
-    //Last pass to initialize the datas
-    // initializeDataFromXML(rootElement);
-
-    c->initContext();
 
     return true;
 }

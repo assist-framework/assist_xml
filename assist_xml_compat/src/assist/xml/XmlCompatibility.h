@@ -7,6 +7,7 @@
 #include <assist/xml/ConnectionLoading.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/core/helper/NameDecoder.h>
+#include <assist/visual/NodeEditor.h>
 
 namespace assist::xml {
 
@@ -101,7 +102,7 @@ public:
 
     typedef std::shared_ptr<OldConnection> SPtr;
 
-    OldConnection(core::helper::TreeElement::SPtr c, std::map<size_t,InternalNode::SPtr> & m)
+    OldConnection(TreeElement::SPtr c, std::map<size_t,InternalNode::SPtr> & m)
     : m_connection(c)
     , m_map(m) {}
 
@@ -180,7 +181,7 @@ public:
 
 
 private:
-    core::helper::TreeElement::SPtr m_connection;
+    TreeElement::SPtr m_connection;
     std::map<size_t,InternalNode::SPtr> & m_map;
     std::string m_error;
 };
@@ -192,7 +193,7 @@ public:
     typedef std::shared_ptr<XMLCompatibility> SPtr;
 
 
-    void load_data(core::helper::TreeElement::SPtr e) {
+    void load_data(TreeElement::SPtr e) {
        assist::core::BaseObjectDescription arg;
 
        e->getAttribute("classname",arg.className);
@@ -217,7 +218,7 @@ public:
        xml::XMLFactory::load(dataNode,e);
     }
 
-    void load_node(core::helper::TreeElement::SPtr e) {
+    void load_node(TreeElement::SPtr e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -252,7 +253,7 @@ public:
     //Affect a default name to component if it's not in the XML
     //Warning : not shur it's exactly the SOFA algo
     //For instance if you have several components in the same node, some with names other not, it's not guarentee it will work
-    void parse_sofa_name(std::map<std::string,unsigned> & map, core::helper::TreeElement::SPtr e) {
+    void parse_sofa_name(std::map<std::string,unsigned> & map, TreeElement::SPtr e) {
         if (e->Value() == "Node") {
             std::map<std::string,unsigned> tmp_name;
             for (auto it = e->childs().cbegin();it!=e->childs().cend();it++)    {
@@ -333,7 +334,7 @@ public:
         }
     }
 
-    void load_sofa_connection(core::helper::TreeElement::SPtr e) {
+    void load_sofa_connection(TreeElement::SPtr e) {
         for (unsigned i=0;i<e->childs().size();i++) {
             if(e->childs()[i]->Value() != "Connection") {
                 std::cerr << "Cannot read internal connection with value " << e->childs()[i]->Value() << std::endl;
@@ -345,7 +346,7 @@ public:
         }
     }
 
-    void load_sofa(core::helper::TreeElement::SPtr e) {
+    void load_sofa(TreeElement::SPtr e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -390,10 +391,10 @@ public:
     }
 
 
-    void load_model(core::helper::TreeElement::SPtr rootElement) {
+    void load_model(TreeElement::SPtr rootElement) {
         //load plugins
         for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
-            core::helper::TreeElement::SPtr e = *it;
+            TreeElement::SPtr e = *it;
 
            // get the name attribute of student
            if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -404,7 +405,7 @@ public:
 
         //Second pass (creation of data)
         for (unsigned i=0;i<rootElement->childs().size();i++) {
-            core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+            TreeElement::SPtr e = rootElement->childs()[i];
 
             if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
 
@@ -415,7 +416,7 @@ public:
 
         //Last pass (creation of every node)
         for (unsigned i=0;i<rootElement->childs().size();i++) {
-            core::helper::TreeElement::SPtr e = rootElement->childs()[i];
+            TreeElement::SPtr e = rootElement->childs()[i];
 
             if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
             if(std::string(e->Value()) == std::string("DataNode")) continue;
@@ -429,11 +430,36 @@ public:
         core::Context::getRootContext()->initContext();
     }
 
-    core::helper::TreeElement::SPtr convert_node_ed(core::helper::TreeElement::SPtr loaded) {
 
+    void loadNode(TreeElement::SPtr c) {
+        if (! c->Attribute("name")) {
+            std::cerr << "Cannot load " << c->Value() << " without name" << std::endl;
+            return;
+        }
 
+        auto node = assist::core::Context::getRootContext()->getNode(c->Attribute("name")).lock();
+        if (node == NULL) {
+            std::cerr << "Cannot find node with name " << c->Attribute("name") << std::endl;
+            return;
+        }
 
-        auto res = core::helper::TreeElement::create("NodeEditor");
+        auto gui = visual::NodeEditor::toGui(node);
+        // node->internalData().get<visual::BaseNodeGui>();
+
+        //if the node-component is not yet created, we save the XML data
+        //Indeed we don't know yet which class to create since we don't have any Factory to create the type
+        //As soon as the component is created we load the data from the callback
+        if (gui == NULL) {
+            std::cerr << "CANNOT CREATE GUI fopr node " << node->getName() << std::endl;
+            return;
+        }
+        // node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
+        // else
+        xml::XMLFactory::load(gui,c);
+    }
+
+    TreeElement::SPtr convert_node_ed(TreeElement::SPtr loaded) {
+        auto res = TreeElement::create("NodeEditor");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             auto e = *it;
 
@@ -449,20 +475,21 @@ public:
             if (dynamic_pointer_cast<SofaObjectInternalNode>(obj_it->second) ||
                 dynamic_pointer_cast<SofaNodeInternalNode>(obj_it->second)) continue;
 
-            auto intenral = core::helper::TreeElement::create("Node");
+            auto intenral = TreeElement::create("Node");
             for (auto a=e->attributes().cbegin();a!=e->attributes().cend();a++) {
                 if (a->first == "id") continue;
                 if (a->first == "template") continue;
                 if (a->first == "className") continue;
                 intenral->setAttribute(a->first,a->second);
             }
-            res->insertEndChild(intenral);
+            // res->insertEndChild(intenral);
+            loadNode(intenral);
         }
         return res;
     }
 
-    core::helper::TreeElement::SPtr convert_customgui(core::helper::TreeElement::SPtr loaded) {
-        auto res = core::helper::TreeElement::create("CustomGui");
+    TreeElement::SPtr convert_customgui(TreeElement::SPtr loaded) {
+        auto res = TreeElement::create("CustomGui");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             if ((*it)->Value() == "GLRenderingFrame") {
                 (*it)->setValue("OpenGlViewer");
@@ -474,8 +501,8 @@ public:
         return res;
     }
 
-    core::helper::TreeElement::SPtr convert_view(core::helper::TreeElement::SPtr loaded) {
-        auto res = core::helper::TreeElement::create("Node");
+    TreeElement::SPtr convert_view(TreeElement::SPtr loaded) {
+        auto res = TreeElement::create("Node");
 
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             auto e = *it;

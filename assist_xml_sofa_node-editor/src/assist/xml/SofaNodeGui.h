@@ -9,11 +9,11 @@
 
 namespace assist::xml {
 
-bool save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
     auto root = gui->getNode();
     if (!root) return false;
 
-    auto elm = core::helper::TreeElement::create("SofaNode");
+    auto elm = TreeElement::create("SofaNode");
     ParamsContainer::save(gui,elm);
     if (elm->attributes().size()) {
         elm->setAttribute("path",root->getPathName());
@@ -33,7 +33,7 @@ bool save(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr baseNode
     return true;
 }
 
-bool load(visual::SofaNodeRefGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+bool load(visual::SofaNodeRefGui * gui, TreeElement::SPtr loadedInternalData) {
     return true;
 }
 

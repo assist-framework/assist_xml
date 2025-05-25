@@ -50,10 +50,10 @@ public:
 private:
    sofaplugin::BaseAssistSofaObject * m_node;
    core::BaseConnectable * m_pin;
-   core::helper::TreeElement::SPtr m_connection_loading;
+   TreeElement::SPtr m_connection_loading;
 };
 
-static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr component) {
+static bool save(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr component) {
     if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
 
     auto save = c->internalData().get<core::SaveStatus>();
@@ -64,7 +64,7 @@ static bool save(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::S
     return true;
 }
 
-static bool load(sofaplugin::SofaParamsWrapper * c, core::helper::TreeElement::SPtr parent) {
+static bool load(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr parent) {
     return ConnectionLoading::connect_input(c,parent);
 }
 

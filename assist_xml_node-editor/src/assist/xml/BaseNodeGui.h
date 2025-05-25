@@ -6,12 +6,12 @@
 
 namespace assist::xml {
 
-bool save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui) {
+bool save(visual::BaseNodeGui * gui, TreeElement::SPtr baseNodeGui) {
     // std::cout << "SAVE " << gui->getClassName() << std::endl;
 
 ////        core::InternalDataContainer::InternalDataWithParams::saveToXml(currXmlElem);
 
-////        auto baseNodeGui = core::helper::TreeElement::create(getInternalDataName());
+////        auto baseNodeGui = TreeElement::create(getInternalDataName());
 
     for (auto itdp = gui->getParams().cbegin(); itdp != gui->getParams().cend(); itdp++) {
        xml::XMLFactory::save(*itdp, baseNodeGui);
@@ -25,7 +25,7 @@ bool save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
     for (auto it=params.cbegin();it!=params.cend();it++) {
        if (it->first.empty()) continue;
 
-       auto view_node = core::helper::TreeElement::create("Param");
+       auto view_node = TreeElement::create("Param");
        view_node->setAttribute("context",it->first);
        view_node->setAttribute("position",it->second.position);
        view_node->setAttribute("size",it->second.size);
@@ -37,16 +37,16 @@ bool save(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr baseNodeGui
 ////        auto node = getNode().lock();
 ////        if (node != NULL) {
 ////            if (node->internalData().has<HideWidget>()) {
-////                baseNodeGui->insertEndChild(core::helper::TreeElement::create("HideWidget"));
+////                baseNodeGui->insertEndChild(TreeElement::create("HideWidget"));
 ////            }
 ////        }
 ///
     return true;
 }
 
-//virtual void save_pin_export(core::helper::TreeElement::SPtr ) {}
+//virtual void save_pin_export(TreeElement::SPtr ) {}
 
-bool load(visual::BaseNodeGui * gui, core::helper::TreeElement::SPtr loadedInternalData) {
+bool load(visual::BaseNodeGui * gui, TreeElement::SPtr loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin();it!=loadedInternalData->attributes().cend();it++) {
         if (it->first == "position") continue;
         if (it->first == "size") continue;

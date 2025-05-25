@@ -43,7 +43,7 @@ public:
 private:
    core::BaseNode * m_node;
    core::BaseConnectable * m_pin;
-   core::helper::TreeElement::SPtr m_connection_loading;
+   TreeElement::SPtr m_connection_loading;
 
 };
 
@@ -59,7 +59,7 @@ static std::map<std::string,std::set<std::string> > get_avail_template_namespace
     return res;
 }
 
-static void save_namespace(core::BaseNode * node, core::helper::TreeElement::SPtr data,const std::set<std::string> & avail_namespace) {
+static void save_namespace(core::BaseNode * node, TreeElement::SPtr data,const std::set<std::string> & avail_namespace) {
     if (avail_namespace.size() == 1) {
         auto namespace_fac = *avail_namespace.cbegin();
 
@@ -78,7 +78,7 @@ static void save_namespace(core::BaseNode * node, core::helper::TreeElement::SPt
     }
 }
 
-static void save_template_namespace(core::BaseNode * node, core::helper::TreeElement::SPtr data) {
+static void save_template_namespace(core::BaseNode * node, TreeElement::SPtr data) {
     auto avail_templates_namespace = get_avail_template_namespace(node->getClassName());
 
     if (avail_templates_namespace.size() == 1) {
@@ -105,8 +105,8 @@ static void save_template_namespace(core::BaseNode * node, core::helper::TreeEle
     }
 }
 
-static bool save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
-    core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(node->getClassName());
+static bool save(core::BaseNode * node, TreeElement::SPtr parent) {
+    TreeElement::SPtr data = TreeElement::create(node->getClassName());
 
     save_template_namespace(node,data);
 
@@ -126,7 +126,7 @@ static bool save(core::BaseNode * node, core::helper::TreeElement::SPtr parent) 
     return true;
 }
 
-static bool load(core::BaseNode * node, core::helper::TreeElement::SPtr parent) {
+static bool load(core::BaseNode * node, TreeElement::SPtr parent) {
     // AssistConnectionLoading::steal_connections(e,obj);
 
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
