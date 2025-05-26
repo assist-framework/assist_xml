@@ -9,13 +9,43 @@
 
 namespace assist::xml {
 
-
-class SofaConnectionLoading : public BaseConnectionLoading {
+class SofaXMLSaveStatus : public visual::VisualSaveStatus {
 public:
 
-    typedef std::shared_ptr<SofaConnectionLoading> SPtr;
+    typedef std::shared_ptr<SofaXMLSaveStatus> SPtr;
 
-    SofaConnectionLoading(sofaplugin::BaseAssistSofaObject * node)
+    SofaXMLSaveStatus()
+    : m_mode(2) {}
+
+    void draw(const char * name) {
+        if (m_mode == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
+        else if (m_mode == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
+        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
+
+        if (ImGui::Button(name)) {
+            m_mode++;
+            if (m_mode>=3) m_mode = 0;
+        }
+
+
+        ImGui::PopStyleColor() ;
+    }
+
+    bool save(core::BaseParams *, std::ostringstream & is) override {
+        return false;
+    }
+
+private:
+    unsigned m_mode;
+};
+
+
+class AssistSofaConnectionLoading : public BaseConnectionLoading {
+public:
+
+    typedef std::shared_ptr<AssistSofaConnectionLoading> SPtr;
+
+    AssistSofaConnectionLoading(sofaplugin::BaseAssistSofaObject * node)
     : m_node(node)
     , m_pin(NULL)
     {}
@@ -28,44 +58,117 @@ public:
     }
 
     bool parse(const std::string & key,const std::string & val) {
-        m_pin = getConnectable(key);
+        val_link = val;
 
-        if (m_pin == NULL) {
-            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
-            return false;
+        if (auto data = m_node->findSofaData(key)) {
+            m_pin = sofaplugin::toAssist(data).get();
+            m_connection_loading = ConnectionLoading::createFromLink(val);
+            return m_connection_loading != NULL;
         }
 
-        m_connection_loading = ConnectionLoading::createFromLink(val);
-        return m_connection_loading != NULL;
+        if (auto c = m_node->getConnectable(key)) {
+            m_pin = c;
+            m_connection_loading = ConnectionLoading::createFromLink(val);
+            return m_connection_loading != NULL;
+        }
+
+        std::cerr << "Sofa object " + m_node->getName() + " (" + m_node->getClassName() + ") has no connectable pin named " + key << std::endl;
+        return false;
     }
 
     std::string toString() {
-        return std::string (" src_pin:") + m_pin->getName();
+        return "Cannot connect Sofa object " + m_node->getName() + " (" + m_node->getClassName() + ") " + m_pin->getName() + "=" + val_link;
     }
 
     bool load() {
-        return xml::XMLFactory::load(m_pin,m_connection_loading);
+        return ConnectionLoading::connect_input(m_pin,m_connection_loading);
     }
 
 private:
    sofaplugin::BaseAssistSofaObject * m_node;
    core::BaseConnectable * m_pin;
    TreeElement::SPtr m_connection_loading;
+   std::string val_link;
 };
 
-static bool save(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr component) {
-    if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
 
-    auto save = c->internalData().get<core::SaveStatus>();
-    if (save == NULL) return true;
+class SofaLinkLoading : public BaseConnectionLoading {
+public:
 
-//    if (save->mode() == 0) component->delAttribute(c->getName());
-//    else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
-    return true;
-}
+    typedef std::shared_ptr<SofaLinkLoading> SPtr;
 
-static bool load(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr parent) {
-    return ConnectionLoading::connect_input(c,parent);
-}
+    SofaLinkLoading(sofa::core::objectmodel::BaseLink * l, const std::string & path)
+    : m_link(l)
+    , m_link_path(path)
+    {}
+
+    std::string toString() {
+        return m_link->getOwner()->getName() + "." + m_link->getName() + " : " + m_link_path;
+    }
+
+    bool load() {
+        m_link->read(m_link_path.c_str());
+        return m_link->updateLinks();
+    }
+
+private:
+   sofa::core::objectmodel::BaseLink * m_link;
+   std::string m_link_path;
+};
+
+class SofaSRCLoading : public BaseConnectionLoading {
+public:
+
+    typedef std::shared_ptr<SofaSRCLoading> SPtr;
+
+    SofaSRCLoading(sofaplugin::BaseAssistSofaObject * node, const std::string & path)
+    : m_node(node)
+    , m_link_path(path)
+    {}
+
+    std::string toString() {
+        return m_node->getName() + "." + std::string (" SRC:") + m_link_path;
+    }
+
+    void add_src_link(sofa::core::objectmodel::BaseData * d) {
+        m_to_link.push_back(d);
+    }
+
+    bool load() {
+        sofa::core::objectmodel::BaseObject * obj = m_node->getSofa();
+        sofa::core::objectmodel::BaseObject * dst = NULL;
+        if (! obj->findLinkDest(dst,m_link_path,NULL)) {
+            std::cerr << "No destination node " << m_link_path << std::endl;
+            return false;
+        }
+
+        for (unsigned i=0;i<m_to_link.size();i++) {
+            std::cout << "SRCLINK : " << m_to_link[i]->getName() << " to " << m_link_path << std::endl;
+        }
+
+        return true;
+    }
+
+private:
+   sofaplugin::BaseAssistSofaObject * m_node;
+   std::string m_link_path;
+   std::vector<sofa::core::objectmodel::BaseData *> m_to_link;
+};
+
+
+//static bool save(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr component) {
+//    if (c->getInLinked() != NULL) return ConnectionLoading::save_input_links(c,component);
+
+//    auto save = c->internalData().get<core::SaveStatus>();
+//    if (save == NULL) return true;
+
+////    if (save->mode() == 0) component->delAttribute(c->getName());
+////    else if (save->mode() == 1) component->setAttribute(c->getName(),c->getValueString());
+//    return true;
+//}
+
+//static bool load(sofaplugin::SofaParamsWrapper * c, TreeElement::SPtr parent) {
+//    return ConnectionLoading::connect_input(c,parent);
+//}
 
 }

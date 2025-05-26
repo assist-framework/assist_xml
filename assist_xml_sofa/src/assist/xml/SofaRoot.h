@@ -36,12 +36,10 @@ void load_sofa_object(sofa::simulation::Node * node,TreeElement::SPtr parent) {
     } else {
         sofa::core::objectmodel::BaseObjectDescription desc_create;
         desc_create.setAttribute("type",parent->Value());
-//        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
-        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->first == "type") continue;
-//            if (it->second.empty() || it->second[0] != '@') continue;
-            desc_create.setAttribute(it->first,it->second);
-        }
+        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
+//        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+//            if (it->first == "src") desc_create.setAttribute("src",it->second);
+//        }
 
         //it's important to provide the desc in the factory since obj->parse in sofa does not work properly
         auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);

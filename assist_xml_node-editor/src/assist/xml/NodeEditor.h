@@ -16,6 +16,33 @@ void loadTagColor(visual::NodeEditor * ed, TreeElement::SPtr c) {
     ed->setTagColors(tag,color);
 }
 
+void loadNode(visual::NodeEditor * /*ed*/, TreeElement::SPtr c) {
+    if (! c->Attribute("name")) {
+        std::cerr << "Cannot load " << c->Value() << " without name" << std::endl;
+        return;
+    }
+
+    auto node = assist::core::Context::getRootContext()->getNode(c->Attribute("name")).lock();
+    if (node == NULL) {
+        std::cerr << "Cannot find node with name " << c->Attribute("name") << std::endl;
+        return;
+    }
+
+    auto gui = visual::NodeEditor::toGui(node);
+    // node->internalData().get<visual::BaseNodeGui>();
+
+    //if the node-component is not yet created, we save the XML data
+    //Indeed we don't know yet which class to create since we don't have any Factory to create the type
+    //As soon as the component is created we load the data from the callback
+    if (gui == NULL) {
+        std::cerr << "CANNOT CREATE GUI fopr node " << node->getName() << std::endl;
+        return;
+    }
+        // node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
+    // else
+    xml::XMLFactory::load(gui,c);
+}
+
 void loadGroup(visual::NodeEditor * ed, TreeElement::SPtr c) {
     visual::GroupNodeGui::SPtr group = ed->createGroup();
     xml::XMLFactory::load(group,c);
@@ -76,6 +103,7 @@ bool load(visual::NodeEditor * ed, TreeElement::SPtr c) {
     for (auto it=c->childs().cbegin();it!=c->childs().cend();it++) {
         if ((*it)->Value() == "Tag") loadTagColor(ed,(*it));
         else if ((*it)->Value() == "Group") loadGroup(ed,(*it));
+        else if ((*it)->Value() == "Node") loadNode(ed,(*it));
         else std::cerr << (*it)->Value() << " not valid in loading NodeEditor" << std::endl;
     }
 
@@ -94,6 +122,20 @@ bool save(visual::NodeEditor * ed, TreeElement::SPtr currXmlElem) {
         t->setAttribute("color",it->second);
         currXmlElem->insertEndChild(t);
     }
+
+    auto ctx = core::Context::getRootContext();
+    for (auto it=ctx->getNodes().cbegin();it!=ctx->getNodes().cend();it++) {
+        auto gui = (*it)->internalData().get<visual::BaseNodeGui>();
+        if (gui == NULL) continue;
+
+        TreeElement::SPtr _elem = TreeElement::create("Node");
+        // TreeElement::SPtr _elem = TreeElement::create(gui->getClassName());
+
+        _elem->setAttribute("name",(*it)->getName());
+        xml::XMLFactory::save(gui,_elem);
+        currXmlElem->insertEndChild(_elem);
+    }
+
 
     for (auto it=visual::NodeEditor::getContext()->getGroups().cbegin();it!=visual::NodeEditor::getContext()->getGroups().cend();it++) {
         auto group = (*it);

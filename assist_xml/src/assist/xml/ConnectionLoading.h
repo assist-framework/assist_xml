@@ -184,7 +184,7 @@ public:
 
        for (unsigned i=0;i<getConnections().size();i++) {
            if (! getConnections()[i]->isLoaded()) {
-               std::cerr << "Cannot load connection :" << getConnections()[i]->toString() << std::endl;
+               std::cerr << "Cannot load connection " << core::helper::NameDecoder::decodeClassName(typeid(*getConnections()[i].get())) << " : " << getConnections()[i]->toString() << std::endl;
            }
        }
     }

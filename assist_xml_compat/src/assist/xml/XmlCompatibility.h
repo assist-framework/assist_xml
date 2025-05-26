@@ -430,34 +430,6 @@ public:
         core::Context::getRootContext()->initContext();
     }
 
-
-    void loadNode(TreeElement::SPtr c) {
-        if (! c->Attribute("name")) {
-            std::cerr << "Cannot load " << c->Value() << " without name" << std::endl;
-            return;
-        }
-
-        auto node = assist::core::Context::getRootContext()->getNode(c->Attribute("name")).lock();
-        if (node == NULL) {
-            std::cerr << "Cannot find node with name " << c->Attribute("name") << std::endl;
-            return;
-        }
-
-        auto gui = visual::NodeEditor::toGui(node);
-        // node->internalData().get<visual::BaseNodeGui>();
-
-        //if the node-component is not yet created, we save the XML data
-        //Indeed we don't know yet which class to create since we don't have any Factory to create the type
-        //As soon as the component is created we load the data from the callback
-        if (gui == NULL) {
-            std::cerr << "CANNOT CREATE GUI fopr node " << node->getName() << std::endl;
-            return;
-        }
-        // node->internalData().addNotifyer(XmlLoadingNodeGuiCallback::create(c));
-        // else
-        xml::XMLFactory::load(gui,c);
-    }
-
     TreeElement::SPtr convert_node_ed(TreeElement::SPtr loaded) {
         auto res = TreeElement::create("NodeEditor");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
@@ -482,8 +454,7 @@ public:
                 if (a->first == "className") continue;
                 intenral->setAttribute(a->first,a->second);
             }
-            // res->insertEndChild(intenral);
-            loadNode(intenral);
+            res->insertEndChild(intenral);
         }
         return res;
     }

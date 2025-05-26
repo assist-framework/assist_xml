@@ -60,19 +60,6 @@ static inline bool load_context_model(const std::string & filename) {
     return true;
 }
 
-static inline void load_context_nodes(TreeElement::SPtr nodes_view) {
-    for (auto it=nodes_view->childs().cbegin();it!=nodes_view->childs().cend();it++) {
-        std::string name;
-        (*it)->getAttribute("name",name);
-
-        if (auto node = assist::core::Context::getRootContext()->getNode(name).lock()) {
-            assist::xml::XMLFactory::load(&node->internalData(),(*it));
-        } else {
-            std::cerr << "Cannot find node with name " << name << std::endl;
-        }
-    }
-}
-
 static inline bool load_context_view() {
     const std::string filename = assist::core::helper::FileRepository::getScenePath();
 
@@ -90,17 +77,7 @@ static inline bool load_context_view() {
         return false;
     }
 
-    for (auto it=loaded_view->childs().cbegin();it!=loaded_view->childs().cend();it++) {
-        if ((*it)->Value() == "InternalData") {
-            assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),(*it));
-        } else if ((*it)->Value() == "Nodes") {
-            load_context_nodes(*it);
-        } else {
-            std::cerr << "Cannot read view " << (*it)->Value() << std::endl;
-        }
-    }
-
-    return true;
+    return assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),loaded_view);
 }
 
 static inline bool save_context_model(const std::string &filename) {
@@ -143,26 +120,11 @@ static inline bool save_context_view() {
 
     TreeElement::SPtr view = TreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
 
-    TreeElement::SPtr internaldata = TreeElement::create("InternalData"); // first level (i.e. Factory) will be ignored when save document
-    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), internaldata);
+    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view);
     if (!saved_view) {
         std::cerr << "Cannot save View Context" << std::endl;
         return false;
     }
-    view->insertEndChild(internaldata);
-
-    TreeElement::SPtr ctx_view = TreeElement::create("Nodes"); // first level (i.e. Factory) will be ignored when save document
-    for (auto it=assist::core::Context::getRootContext()->getNodes().cbegin();it!=assist::core::Context::getRootContext()->getNodes().cend();it++) {
-        TreeElement::SPtr node_view = TreeElement::create((*it)->getClassName());
-        node_view->setAttribute("name", (*it)->getName());
-        if (! assist::xml::XMLFactory::save(&(*it)->internalData(), node_view)) {
-            std::cerr << "Cannot save View Context of node " << (*it)->getName() << std::endl;
-        } else {
-            ctx_view->insertEndChild(node_view);
-        }
-    }
-    view->insertEndChild(ctx_view);
-
 
     bool success_view = assist::xml::XmlLoader::save_document(view, viewfile);
 
