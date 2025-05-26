@@ -8,143 +8,135 @@
 #include <iostream>
 #include <ostream>
 #include <sstream>
+#include <assist/xml/TreeElement.h>
+#include <assist/core/helper/FileRepository.h>
+#include <assist/xml/XMLFactory.h>
+#include <assist/core/Context.h>
+#include <assist/xml/ConnectionLoading.h>
 
-namespace assist::core::helper {
+namespace assist::xml {
 
-class TreeElement {
+class XmlLoader {
 public:
-    typedef std::shared_ptr<TreeElement> SPtr;
-    typedef std::vector<SPtr> ChildElements;
 
-    virtual ~TreeElement() {}
+    // static const char * version(const std::string filename);
 
-    const std::string & Value() const { return m_value; }
+    static std::string version(const std::string &filename);
 
-    const std::map<std::string,std::string> & attributes() const { return m_attributes; }
 
-    const char * Attribute(const std::string & n) const {
-        auto it = m_attributes.find(n);
-        if (it != m_attributes.cend()) {
-            return it->second.c_str();
-        }
-        return NULL;
-    }
+    static TreeElement::SPtr load_document(const std::string filename);
 
-    const ChildElements & childs() const { return m_childs; }
-
-    const SPtr findFirstChild(const std::string & value) const {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            if ((*it)->Value() == value)
-                return *it;
-        }
-        return NULL;
-    }
-
-    void removeChild(SPtr c) {
-        for (auto it=m_childs.begin();it!=m_childs.end();it++) {
-            if ((*it) == c) {
-                m_childs.erase(it);
-                return;
-            }
-        }
-    }
-
-    inline void addAttribute(const std::string & n,const std::string & v) { m_attributes[n] = v; }
-
-    void delAttribute(const std::string & key) {
-        m_attributes.erase(key);
-    }
-
-    template<class T>
-    inline void setAttribute(const std::string & key,const T & v) {
-        std::ostringstream ss;
-        ss << v;
-        m_attributes[key] = ss.str();
-    }
-
-    template<class T>
-    inline void getAttribute(const std::string & key,T & v) {
-        if (!Attribute(key)) return;
-
-        std::string line(Attribute(key));
-        std::stringstream ss(line);
-        ss >> v;
-    }
-
-    inline void insertEndChild(SPtr child) {
-        m_childs.push_back(child);
-        child->m_parent = m_this;
-    }
-
-    static inline TreeElement::SPtr create(const std::string & name) {
-        TreeElement::SPtr res(new TreeElement(name));
-        res->m_this = res;
-        return res;
-    }
-
-    TreeElement::SPtr getRoot() {
-        TreeElement::SPtr root = m_this.lock();
-        while (auto p = root->m_parent.lock()) {
-            root = p;
-        }
-        return root;
-    }
-
-    void setValue(const std::string & v) {
-        m_value = v;
-    }
-
-    void setThis(std::weak_ptr<TreeElement> t) { m_this = t; }
-
-protected:
-    std::string m_value;
-    std::map<std::string,std::string> m_attributes;
-    ChildElements m_childs;
-
-    std::weak_ptr<TreeElement> m_this;
-    std::weak_ptr<TreeElement> m_parent;
-
-    TreeElement(const std::string & v)
-    : m_value(v)
-    , m_this(std::weak_ptr<TreeElement>())
-    , m_parent(std::weak_ptr<TreeElement>())
-    {}
+    static bool save_document(TreeElement::SPtr root, const std::string filename);
 
 };
 
-
-class CommentTreeElement : public core::helper::TreeElement {
-public:
-    static inline TreeElement::SPtr create(const std::string & name) {
-        TreeElement::SPtr res(new CommentTreeElement(name));
-        res->setThis(res);
-        return res;
+static inline bool load_context_model(const std::string & filename) {
+    TreeElement::SPtr loaded = XmlLoader::load_document(filename);
+    if (! loaded) {
+        std::cerr << "Cannot read flow file : " << filename << std::endl;
+        return false;
     }
-private:
-    CommentTreeElement(const std::string & s) : TreeElement(s) {}
-};
 
-class NewLineTreeElement : public core::helper::TreeElement {
-public:
-    static inline TreeElement::SPtr create() {
-        TreeElement::SPtr res(new NewLineTreeElement());
-        res->setThis(res);
-        return res;
+    auto connection_loading = ConnectionLoading::allocate();
+
+    assist::core::helper::FileRepository::setScenePath(filename);
+
+    assist::core::Context::getRootContext()->clear();
+
+    bool success = XMLFactory::load(assist::core::Context::getRootContext(),loaded);
+
+    if (! success) {
+        std::cerr << "Context not loaded" << std::endl;
+        return false;
     }
-private:
-    NewLineTreeElement() : TreeElement("") {}
-};
 
+    ConnectionLoading::load_connections();
+    connection_loading = NULL;
 
-template<>
-inline void TreeElement::getAttribute<std::string>(const std::string & key,std::string & v) {
-    if (!Attribute(key)) return;
-    v = std::string(Attribute(key));
+    //Last pass to initialize the datas
+    // initializeDataFromXML(rootElement);
+    assist::core::Context::getRootContext()->initContext();
+
+    return true;
 }
 
-template<>
-inline void TreeElement::setAttribute<std::string>(const std::string & key,const std::string & v) {
-    m_attributes[key] = v;
+static inline bool load_context_view() {
+    const std::string filename = assist::core::helper::FileRepository::getScenePath();
+
+    std::string viewfile;
+    if(assist::core::helper::FileRepository::getParentDirectory(filename) == "") { //if empty, no / at start
+        viewfile = "." + assist::core::helper::FileRepository::fileName(filename) + std::string(".view");
+    } else {
+        viewfile = assist::core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                   assist::core::helper::FileRepository::fileName(filename) + std::string(".view");
+    }
+
+    TreeElement::SPtr loaded_view = assist::xml::XmlLoader::load_document(viewfile);
+    if (! loaded_view) {
+        std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
+        return false;
+    }
+
+    return assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),loaded_view);
+}
+
+static inline bool save_context_model(const std::string &filename) {
+    TreeElement::SPtr root = TreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
+    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root);
+
+    if (!saved)
+    {
+        std::cerr << "Cannot save Context" << std::endl;
+        return false;
+    }
+
+    bool success = assist::xml::XmlLoader::save_document(root, filename);
+
+    if (!success)
+    {
+        std::cerr << "Cannot save file " << filename << std::endl;
+        return false;
+    }
+
+    assist::core::helper::FileRepository::setScenePath(filename);
+    std::cout << filename << " saved" << std::endl;
+
+    return true;
+}
+
+static inline bool save_context_view() {
+    const std::string filename = assist::core::helper::FileRepository::getScenePath();
+
+    std::string viewfile;
+    if (core::helper::FileRepository::getParentDirectory(filename) == "") // if empty, no / at start
+    {
+        viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
+    }
+    else
+    {
+        viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
+                   core::helper::FileRepository::fileName(filename) + std::string(".view");
+    }
+
+    TreeElement::SPtr view = TreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
+
+    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view);
+    if (!saved_view) {
+        std::cerr << "Cannot save View Context" << std::endl;
+        return false;
+    }
+
+    bool success_view = assist::xml::XmlLoader::save_document(view, viewfile);
+
+    if (!success_view)
+    {
+        std::cerr << "Cannot save view file " << viewfile << std::endl;
+        return false;
+    }
+
+    std::cout << viewfile << " saved" << std::endl;
+
+    return true;
 }
 
 

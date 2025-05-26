@@ -5,9 +5,9 @@
 // #include <assist/core/helper/XmlLoader.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <iostream>
 
 namespace assist::xml {
-
 
 class BaseConnectionLoading {
     friend class ConnectionLoading;
@@ -29,9 +29,13 @@ protected:
 
 class ConnectionLoading {
 public:
+    typedef std::shared_ptr<ConnectionLoading> SPtr;
+
     static inline std::string linkStr() { return "~"; }
 
-    static bool connect_input(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+    virtual ~ConnectionLoading();
+
+    static bool connect_input(core::BaseConnectable * c, TreeElement::SPtr component) {
         if (component->Value() != "ConnectionLoading") {
 //            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
             return false;
@@ -74,7 +78,7 @@ public:
         return false;
     }
 
-    static bool connect_output(core::BaseConnectable * c, core::helper::TreeElement::SPtr component) {
+    static bool connect_output(core::BaseConnectable * c, TreeElement::SPtr component) {
         if (component->Value() != "ConnectionLoading") {
             std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
             return false;
@@ -108,15 +112,15 @@ public:
         return false;
     }
 
-    static core::helper::TreeElement::SPtr createFromLink(const std::string & val) {
+    static TreeElement::SPtr createFromLink(const std::string & val) {
 
         auto n = val.find('.');
         if (n==val.npos) {
-            auto res = core::helper::TreeElement::create("ConnectionLoading");
+            auto res = TreeElement::create("ConnectionLoading");
             res->setAttribute("pin",val.substr(1));
             return res;
         } else {
-            auto res = core::helper::TreeElement::create("ConnectionLoading");
+            auto res = TreeElement::create("ConnectionLoading");
             std::string name_node_dst = val.substr(1,n-1);
             std::string name_pin_dst = val.substr(n+1);
 
@@ -134,7 +138,7 @@ public:
         }
     }
 
-    static bool save_input_links(core::BaseConnectable * c,core::helper::TreeElement::SPtr component) {
+    static bool save_input_links(core::BaseConnectable * c,TreeElement::SPtr component) {
         std::vector<core::BaseConnectable*> inputs;
         c->getInputs(inputs);
         if (inputs.size()) {
@@ -148,7 +152,7 @@ public:
         return true;
     }
 
-    static bool save_output_links(core::BaseConnectable * c,core::helper::TreeElement::SPtr component) {
+    static bool save_output_links(core::BaseConnectable * c,TreeElement::SPtr component) {
         std::vector<core::BaseConnectable*> outputs;
         c->getOutputs(outputs);
         if (outputs.size()) {
@@ -180,14 +184,12 @@ public:
 
        for (unsigned i=0;i<getConnections().size();i++) {
            if (! getConnections()[i]->isLoaded()) {
-               std::cerr << "Cannot load connection :" << getConnections()[i]->toString() << std::endl;
+               std::cerr << "Cannot load connection " << core::helper::NameDecoder::decodeClassName(typeid(*getConnections()[i].get())) << " : " << getConnections()[i]->toString() << std::endl;
            }
        }
-
-       getConnections().clear();
     }
 
-    static std::vector<BaseConnectionLoading::SPtr> & getConnections();
+    // static std::vector<BaseConnectionLoading::SPtr> & getConnections();
 
     static std::vector<std::string> splitLinks(const std::string& input) {
         std::vector<std::string> tokens;
@@ -227,6 +229,14 @@ public:
 
         return tokens;
     }
+
+    static SPtr allocate();
+
+    static std::vector<BaseConnectionLoading::SPtr> & getConnections();
+
+private:
+    std::vector<BaseConnectionLoading::SPtr> m_connections;
+
 
 };
 

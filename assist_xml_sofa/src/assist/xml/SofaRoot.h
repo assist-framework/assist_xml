@@ -18,37 +18,41 @@ namespace assist::xml {
 class LoadedSofaValue : public core::InternalData {
 public:
 
-    LoadedSofaValue(core::helper::TreeElement::SPtr p)
+    LoadedSofaValue(TreeElement::SPtr p)
     : m_saved(p) {}
 
-    core::helper::TreeElement::SPtr getLoaded() { return m_saved; }
+    TreeElement::SPtr getLoaded() { return m_saved; }
 
 private:
-    core::helper::TreeElement::SPtr m_saved;
+    TreeElement::SPtr m_saved;
 };
 
-void load_sofa_object(sofa::simulation::Node * node,core::helper::TreeElement::SPtr parent) {
+void load_sofa_object(sofa::simulation::Node * node,TreeElement::SPtr parent) {
+    if (parent->Value() == "RequiredPlugin") return;
+
     if (parent->Value() == "Node") {
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         node->addChild(new_node);
 
         xml::XMLFactory::load(new_node.get(),parent);
-    } else {
-        sofa::core::objectmodel::BaseObjectDescription desc_create;
-        desc_create.setAttribute("type",parent->Value());
-//        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
-        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->first == "type") continue;
-//            if (it->second.empty() || it->second[0] != '@') continue;
-            desc_create.setAttribute(it->first,it->second);
-        }
+        return;
+    }
 
-        //it's important to provide the desc in the factory since obj->parse in sofa does not work properly
-        auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
-        if (object) {
-            auto assist = sofaplugin::toAssist(object);
-            xml::XMLFactory::load(assist.get(),parent);
-        }
+    sofa::core::objectmodel::BaseObjectDescription desc_create;
+    desc_create.setAttribute("type",parent->Value());
+//    if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
+    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->second.size() && it->second[0] == ConnectionLoading::linkStr()[0]) continue;
+        desc_create.setAttribute(it->first,it->second);
+    }
+
+    //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
+    auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
+    if (object) {
+        auto assist = sofaplugin::toAssist(object);
+        xml::XMLFactory::load(assist.get(),parent);
+    } else {
+        std::cerr << "Cannot create object type " << parent->Value() << std::endl;
     }
 }
 
@@ -76,7 +80,7 @@ sofa::helper::system::SetDirectory setSofaCurrentDirectory(sofaplugin::SofaRoot 
     }
 }
 
-bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
+bool load(sofaplugin::SofaRoot * root,TreeElement::SPtr parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
@@ -104,14 +108,14 @@ bool load(sofaplugin::SofaRoot * root,core::helper::TreeElement::SPtr parent) {
 }
 
 
-bool save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr root) {
+bool save_node(sofa::simulation::Node * node,TreeElement::SPtr root) {
     for (unsigned i=0;i<node->object.size();i++) {
         auto assist = sofaplugin::toAssist(node->object[i]);
         XMLFactory::save(assist.get(),root);
     }
 
     for (unsigned i=0;i<node->child.size();i++) {
-        core::helper::TreeElement::SPtr sub_node = core::helper::TreeElement::create("Node");
+        TreeElement::SPtr sub_node = TreeElement::create("Node");
 
         //restore xml attributes
         if (auto assist = sofa::core::objectmodel::SPtr_dynamic_cast<sofaplugin::AssistNode>(node->child[i])) {
@@ -129,9 +133,9 @@ bool save_node(sofa::simulation::Node * node,core::helper::TreeElement::SPtr roo
 }
 
 
-bool save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
-    root->insertEndChild(core::helper::NewLineTreeElement::create());
-    core::helper::TreeElement::SPtr sofa = core::helper::TreeElement::create("SofaRoot");
+bool save(sofaplugin::SofaRoot * node,TreeElement::SPtr root) {
+    root->insertEndChild(NewLineTreeElement::create());
+    TreeElement::SPtr sofa = TreeElement::create("SofaRoot");
 
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         xml::XMLFactory::save(*it,sofa);
@@ -146,7 +150,7 @@ bool save(sofaplugin::SofaRoot * node,core::helper::TreeElement::SPtr root) {
     save_node(node->getSofaObject(),sofa);
 
     root->insertEndChild(sofa);
-    root->insertEndChild(core::helper::NewLineTreeElement::create());
+    root->insertEndChild(NewLineTreeElement::create());
 
     return true;
 }

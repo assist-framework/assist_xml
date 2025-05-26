@@ -7,7 +7,7 @@
 
 namespace assist::xml {
 
-static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
+static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
     std::vector<core::BaseConnectable *> input;
     c->getInputs(input);
 
@@ -28,9 +28,9 @@ static void save_value(core::BaseDataNode * c, core::helper::TreeElement::SPtr p
     }
 }
 
-static bool save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent) {
+static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {
     // component->setAttribute(c->getName(), value);
-    core::helper::TreeElement::SPtr data = core::helper::TreeElement::create(c->getClassName());
+    TreeElement::SPtr data = TreeElement::create(c->getClassName());
 
     if (! c->getTemplateName().empty()) data->setAttribute("template",c->getTemplateName());
     if (! c->getNamespaceName().empty()) data->setAttribute("namespace",c->getNamespaceName());
@@ -44,7 +44,12 @@ static bool save(core::BaseDataNode * c, core::helper::TreeElement::SPtr parent)
     return true;
 }
 
-static bool load(core::BaseDataNode * data, core::helper::TreeElement::SPtr parent) {
+static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
+    if (parent->Value() == "ConnectionLoading") {
+//        std::cout << "CONNECTION INPUT" << std::endl;
+        return ConnectionLoading::connect_input(data,parent);
+    }
+
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;

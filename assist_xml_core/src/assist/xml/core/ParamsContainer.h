@@ -5,13 +5,13 @@
 
 namespace assist::xml::ParamsContainer {
 
-static void save(core::ParamsContainer * c, core::helper::TreeElement::SPtr component) {
+static void save(core::ParamsContainer * c, TreeElement::SPtr component) {
     for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
         xml::XMLFactory::save(*it,component);
     }
 }
 
-static void load(core::ParamsContainer * c, core::helper::TreeElement::SPtr parent) {
+static void load(core::ParamsContainer * c, TreeElement::SPtr parent) {
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (auto p = c->getParam(it->first).lock()) {
             xml::XMLFactory::load(p,parent);

@@ -8,11 +8,11 @@
 
 namespace assist::xml {
 
-bool load(visual::GlfwBackend * glfw,core::helper::TreeElement::SPtr loaded_xml) {
+bool load(visual::GlfwBackend * glfw,TreeElement::SPtr loaded_xml) {
 
     auto window_it = glfw->getAllWindows().begin();
     for (auto it=loaded_xml->childs().cbegin();it!=loaded_xml->childs().cend();it++) {
-        core::helper::TreeElement::SPtr e = *it;
+        TreeElement::SPtr e = *it;
         if (e->Value() != std::string("Window")) continue; // e have already processed that
 
         double freq = 25;
@@ -75,13 +75,13 @@ bool load(visual::GlfwBackend * glfw,core::helper::TreeElement::SPtr loaded_xml)
 
 
 
-bool save(visual::GlfwBackend * c,core::helper::TreeElement::SPtr currXmlElem) {
-    core::helper::TreeElement::SPtr glfw = core::helper::TreeElement::create("GlfwBackend");
+bool save(visual::GlfwBackend * c,TreeElement::SPtr currXmlElem) {
+    TreeElement::SPtr glfw = TreeElement::create("GlfwBackend");
 
     for (auto it = c->getAllWindows().cbegin();it!=c->getAllWindows().cend();it++) {
         visual::MainWindow* w = it->first;
 
-        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("Window");
+        TreeElement::SPtr component = TreeElement::create("Window");
         component->setAttribute("name", w->getName());
         component->setAttribute("frequency", w->getFrequency());
         component->setAttribute("x", w->getPos().first);

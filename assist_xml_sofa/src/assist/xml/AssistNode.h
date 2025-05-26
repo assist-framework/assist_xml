@@ -10,7 +10,7 @@
 
 namespace assist::xml {
 
-bool load(sofaplugin::AssistNode * node,core::helper::TreeElement::SPtr parent) {
+bool load(sofaplugin::AssistNode * node,TreeElement::SPtr parent) {
     sofa::core::objectmodel::BaseObjectDescription desc;
     for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         desc.setAttribute(it->first,it->second);
@@ -26,7 +26,7 @@ bool load(sofaplugin::AssistNode * node,core::helper::TreeElement::SPtr parent) 
     return true;
 }
 
-bool save(sofaplugin::AssistNode * node,core::helper::TreeElement::SPtr root) {
+bool save(sofaplugin::AssistNode * node,TreeElement::SPtr root) {
     return save_node(node,root);
 }
 

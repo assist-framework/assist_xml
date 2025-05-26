@@ -6,16 +6,16 @@
 //namespace assist::xml::GroupNodeGui {
 
     
-//  //    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+//  //    void saveToXml(TreeElement::SPtr currXmlElem) override {
 //////        for (auto it=m_params.cbegin();it!=m_params.cend();it++) {
-//////            auto view_node = core::helper::TreeElement::create(getInternalDataName());
+//////            auto view_node = TreeElement::create(getInternalDataName());
 //////            view_node->setAttribute("context",it->first);
 //////            view_node->setAttribute("position",it->second.position);
 //////            view_node->setAttribute("size",it->second.size);
 //////            currXmlElem->insertEndChild(view_node);
 //////        }
 
-////        auto baseNodeGui = core::helper::TreeElement::create(getInternalDataName());
+////        auto baseNodeGui = TreeElement::create(getInternalDataName());
 
 
 ////        const auto & p = m_params[""];
@@ -25,7 +25,7 @@
 ////        for (auto it=m_params.cbegin();it!=m_params.cend();it++) {
 ////            if (it->first.empty()) continue;
 
-////            auto view_node = core::helper::TreeElement::create("Param");
+////            auto view_node = TreeElement::create("Param");
 ////            view_node->setAttribute("context",it->first);
 ////            view_node->setAttribute("position",it->second.position);
 ////            view_node->setAttribute("size",it->second.size);
@@ -35,7 +35,7 @@
 ////        currXmlElem->insertEndChild(baseNodeGui);
 ////    }
 
-////    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+////    void loadFromXml(TreeElement::SPtr loadedInternalData) override {
 ////        auto & p = m_params[""];
 ////        loadedInternalData->getAttribute("position",p.position);
 ////        loadedInternalData->getAttribute("size",p.size);
@@ -53,32 +53,32 @@
 
 ////    }
 
-//    void save_pin_export(core::helper::TreeElement::SPtr e) {
+//    void save_pin_export(TreeElement::SPtr e) {
 //#ifdef DISABLE_NOGROUP
 //        auto node = getGroup().lock();
 //        if (! node) return;
 
 //        for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
 //            if ((*it)->internalData().has<ParamExportIn>()) {
-//                auto child = core::helper::TreeElement::create("ParamExportIn");
+//                auto child = TreeElement::create("ParamExportIn");
 //                child->setAttribute("name",(*it)->getName());
 //                e->insertEndChild(child);
 //            }
 
 //            if ((*it)->internalData().has<ParamExportOut>()) {
-//                auto child = core::helper::TreeElement::create("ParamExportOut");
+//                auto child = TreeElement::create("ParamExportOut");
 //                child->setAttribute("name",(*it)->getName());
 //                e->insertEndChild(child);
 //            }
 
 //            if ((*it)->internalData().has<LinkHideIn>()) {
-//                auto child = core::helper::TreeElement::create("LinkHideIn");
+//                auto child = TreeElement::create("LinkHideIn");
 //                child->setAttribute("name",(*it)->getName());
 //                e->insertEndChild(child);
 //            }
 
 //            if ((*it)->internalData().has<LinkHideOut>()) {
-//                auto child = core::helper::TreeElement::create("LinkHideOut");
+//                auto child = TreeElement::create("LinkHideOut");
 //                child->setAttribute("name",(*it)->getName());
 //                e->insertEndChild(child);
 //            }
