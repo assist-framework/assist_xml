@@ -1,14 +1,18 @@
+#pragma once
+
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/xml/XMLFactory.h>
 
-namespace assist::gl {
+namespace assist::xml {
 
-void saveToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
+bool save(assist::gl::BaseVisualModel * bvm, TreeElement::SPtr currXmlElem) {
     for (auto itdp = bvm->getParams().cbegin(); itdp != bvm->getParams().cend(); itdp++)
         currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+
+    return true;
 }
 
-void loadToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPtr currXmlElem) {
+bool load(assist::gl::BaseVisualModel * bvm, TreeElement::SPtr currXmlElem) {
     // // for each attribute in xmlElem, find corresponding parameter and set its value
     //     // for (auto& attr : xmlElem->attributes()) {
     //     //     // find parameter with matching name and update it
@@ -19,12 +23,8 @@ void loadToXml(assist::gl::BaseVisualModel * bvm, core::helper::TreeElement::SPt
     //     //         }
     //     //     }
     //     // }
+
+    return true;
 }
-
-
-
-
-int visualModelRegistration = xml::XMLFactory::add<BaseVisualModel>(saveToXml, loadToXml);
-
 
 } 

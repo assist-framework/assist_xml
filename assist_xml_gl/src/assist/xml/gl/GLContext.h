@@ -1,3 +1,5 @@
+#pragma once
+
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
@@ -13,15 +15,15 @@
 #include <assist/gl/GLContext.h>
 
 
-namespace assist::gl {
+namespace assist::xml {
 
 // Forward declaration of the XML functions for BaseVisualModel
-void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
-void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+// void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+// void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
-void loadFromXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr loadedInternalData) {
+bool load(assist::gl::GLContext * glc, TreeElement::SPtr loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-        glc->setAttribute(it->first, it->second);
+        glc->setParam(it->first, it->second);
     }
 
     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
@@ -37,49 +39,50 @@ void loadFromXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr lo
             continue;
         }
 
-        BaseVisualModel::SPtr vm = VisualFactory::create(node);
+        gl::BaseVisualModel::SPtr vm = gl::VisualFactory::create(node);
         if (vm == NULL) {
             std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
             continue;
         }
 
-        loadFromXml(vm.get(), *it);  // Call the non-member function
+        xml::XMLFactory::load(vm.get(), *it);  // Call the non-member function
 
-        node->internalData().set<BaseVisualModel>(vm);
+        node->internalData().set<gl::BaseVisualModel>(vm);
     }
+
+    return true;
 }
 
-void saveToXml(assist::gl::GLContext * glc, core::helper::TreeElement::SPtr currXmlElem) {
-    core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(glc->getClassName());
+bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
+    TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
 
     for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
         internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
     for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-        auto vm = (*it)->internalData().get<BaseVisualModel>();
+        auto vm = (*it)->internalData().get<gl::BaseVisualModel>();
         if (vm == NULL) continue;
 
-        core::helper::TreeElement::SPtr _elem;
+        TreeElement::SPtr _elem;
 
         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-            _elem = core::helper::TreeElement::create("DataNode");
+            _elem = TreeElement::create("DataNode");
             _elem->setAttribute("className", (*it)->getClassName());
         } else {
-            _elem = core::helper::TreeElement::create((*it)->getClassName());
+            _elem = TreeElement::create((*it)->getClassName());
         }
 
         _elem->setAttribute("name", (*it)->getName());
         if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
-        saveToXml(vm, _elem);  // Call the non-member function
+        xml::XMLFactory::save(vm, _elem);  // Call the non-member function
 
         internalDataXml->insertEndChild(_elem);
     }
 
     currXmlElem->insertEndChild(internalDataXml);
+
+    return true;
 }
-
-
-int glContextRegistration = xml::XMLFactory::add<assist::gl::GLContext>(saveToXml, loadFromXml);
 
 }
