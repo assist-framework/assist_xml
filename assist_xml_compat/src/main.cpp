@@ -40,6 +40,8 @@ static inline int assist_main(int argc, char* argv[]) {
         ConnectionLoading::load_connections();
         connection_loading = NULL;
 
+
+
         //Last pass to initialize the datas
         // initializeDataFromXML(rootElement);
 
@@ -67,12 +69,14 @@ static inline int assist_main(int argc, char* argv[]) {
 
         save_context_view();
 
-        // assist::core::Context::getRootContext()->initContext();
+        assist::core::Context::getRootContext()->initContext();
 
         assist::core::helper::Scheduler::start();
         std::cout << "End main thread..." << std::endl;
         return 0;
     }
+
+    return 1;
 }
 
 }

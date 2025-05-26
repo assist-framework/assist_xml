@@ -14,8 +14,9 @@ public:
 
     typedef std::shared_ptr<SofaXMLSaveStatus> SPtr;
 
-    SofaXMLSaveStatus()
-    : m_mode(2) {}
+    SofaXMLSaveStatus(const std::string & xml)
+    : m_mode(2)
+    , m_xml(xml) {}
 
     void draw(const char * name) {
         if (m_mode == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
@@ -31,12 +32,20 @@ public:
         ImGui::PopStyleColor() ;
     }
 
-    bool save(core::BaseParams *, std::ostringstream & is) override {
-        return false;
+    bool save(core::BaseParams * p, std::ostream & os) override {
+        if (m_mode == 0) return false;
+        if (m_mode == 1) {
+            os << p->getValueString();
+            return true;
+        }
+
+        os << m_xml;
+        return true;
     }
 
 private:
     unsigned m_mode;
+    std::string m_xml;
 };
 
 
@@ -143,7 +152,14 @@ public:
         }
 
         for (unsigned i=0;i<m_to_link.size();i++) {
-            std::cout << "SRCLINK : " << m_to_link[i]->getName() << " to " << m_link_path << std::endl;
+            auto it = dst->getDataAliases().find(m_to_link[i]->getName());
+            if (it == dst->getDataAliases().cend()) continue;
+
+            m_to_link[i]->setParent(it->second);
+            m_to_link[i]->update();
+//            std::cout << "SRCLINK : " << m_to_link[i]->getName() << " to " << m_link_path << std::endl;
+//            std::string path = m_link_path + "." + m_to_link[i]->getName();
+//            m_to_link[i]->read(path);
         }
 
         return true;

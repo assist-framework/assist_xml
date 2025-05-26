@@ -28,25 +28,31 @@ private:
 };
 
 void load_sofa_object(sofa::simulation::Node * node,TreeElement::SPtr parent) {
+    if (parent->Value() == "RequiredPlugin") return;
+
     if (parent->Value() == "Node") {
         auto new_node = sofaplugin::AssistNode::SPtr(new sofaplugin::AssistNode());
         node->addChild(new_node);
 
         xml::XMLFactory::load(new_node.get(),parent);
-    } else {
-        sofa::core::objectmodel::BaseObjectDescription desc_create;
-        desc_create.setAttribute("type",parent->Value());
-        if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
-//        for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-//            if (it->first == "src") desc_create.setAttribute("src",it->second);
-//        }
+        return;
+    }
 
-        //it's important to provide the desc in the factory since obj->parse in sofa does not work properly
-        auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
-        if (object) {
-            auto assist = sofaplugin::toAssist(object);
-            xml::XMLFactory::load(assist.get(),parent);
-        }
+    sofa::core::objectmodel::BaseObjectDescription desc_create;
+    desc_create.setAttribute("type",parent->Value());
+//    if (parent->Attribute("template")) desc_create.setAttribute("template",parent->Attribute("template"));
+    for (auto it = parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+        if (it->second.size() && it->second[0] == ConnectionLoading::linkStr()[0]) continue;
+        desc_create.setAttribute(it->first,it->second);
+    }
+
+    //it's important to provide the @links in the desc in the factory since obj->parse in sofa does not work properly
+    auto object = sofa::core::ObjectFactory::getInstance()->createObject(node,&desc_create);
+    if (object) {
+        auto assist = sofaplugin::toAssist(object);
+        xml::XMLFactory::load(assist.get(),parent);
+    } else {
+        std::cerr << "Cannot create object type " << parent->Value() << std::endl;
     }
 }
 

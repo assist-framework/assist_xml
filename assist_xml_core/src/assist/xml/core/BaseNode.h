@@ -19,6 +19,7 @@ public:
     {}
 
     bool parse(const std::string & key,const std::string & val) {
+        m_val_error = val;
         if (m_node == NULL) return false;
 
         m_pin = m_node->getConnectable(key);
@@ -33,7 +34,7 @@ public:
     }
 
     std::string toString() {
-        return std::string(" src_pin:") + m_pin->getName();
+        return m_node->getName() + "." + m_pin->getName() + "=" + m_val_error;
     }
 
     bool load() {
@@ -44,6 +45,7 @@ private:
    core::BaseNode * m_node;
    core::BaseConnectable * m_pin;
    TreeElement::SPtr m_connection_loading;
+   std::string m_val_error;
 
 };
 

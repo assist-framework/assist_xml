@@ -425,9 +425,9 @@ public:
             else load_node(e);
         }
 
-        ConnectionLoading::load_connections();
+//        ConnectionLoading::load_connections();
 
-        core::Context::getRootContext()->initContext();
+//        core::Context::getRootContext()->initContext();
     }
 
     TreeElement::SPtr convert_node_ed(TreeElement::SPtr loaded) {

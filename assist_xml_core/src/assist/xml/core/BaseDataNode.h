@@ -46,7 +46,7 @@ static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {
 
 static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
     if (parent->Value() == "ConnectionLoading") {
-        std::cout << "CONNECTION INPUT" << std::endl;
+//        std::cout << "CONNECTION INPUT" << std::endl;
         return ConnectionLoading::connect_input(data,parent);
     }
 
