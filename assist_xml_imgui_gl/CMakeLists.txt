@@ -15,14 +15,13 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(assist_core REQUIRED)
 find_package(assist_xml REQUIRED)
-find_package(assist_imgui REQUIRED)
-find_package(assist_gl REQUIRED)
+find_package(assist_imgui_gl REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
-target_link_libraries(${PROJECT_NAME} assist_core assist_xml assist_imgui assist_gl)
+target_link_libraries(${PROJECT_NAME} assist_xml
+                                      assist_imgui_gl)
 
-assist_create_autoload(${PROJECT_NAME} assist_core assist_xml assist_imgui assist_gl)
+assist_create_autoload(${PROJECT_NAME} assist_xml assist_imgui_gl)
 
