@@ -47,32 +47,39 @@ public:
 
             auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
             if (dst_node == NULL) {
-//                std::cerr << "No dest node " << owner << std::endl;
+                std::cerr << "No dest node " << owner << std::endl;
                 return false;
             }
 
             auto c_dest = dst_node->getConnectable(pin);
             if (c_dest==NULL) {
-//                std::cerr << "No connectable input " << pin << std::endl;
+                std::cerr << "No connectable input " << pin << std::endl;
                 return false;
             }
 
-            if (! c->canAddInput(c_dest)) {
-//                std::cerr << "Cannot add input" << std::endl;
-                return false;
+            if (c->canAddInput(c_dest)) {
+                c->addInput(c_dest);
+                return true;
             }
 
-            c->addInput(c_dest);
-            return true;
+            if (c_dest->canAddOutput(c)) {
+                c_dest->addOutput(c);
+                return true;
+            }
         } else {
             std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
 
-            if (! c->canAddInput(dst_node.get())) return false;
+            if (c->canAddInput(dst_node.get())) {
+                c->addInput(dst_node.get());
+                return true;
+            }
 
-            c->addInput(dst_node.get());
-            return true;
+            if (dst_node->canAddOutput(c)) {
+                dst_node->addOutput(c);
+                return true;
+            }
         }
 
         return false;
@@ -89,24 +96,40 @@ public:
             std::string pin(component->Attribute("pin"));
 
             auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
-            if (dst_node == NULL) return false;
+            if (dst_node == NULL) {
+                std::cerr << "No dest node " << owner << std::endl;
+                return false;
+            }
 
             auto c_dest = dst_node->getConnectable(pin);
-            if (c_dest==NULL) return false;
+            if (c_dest==NULL) {
+                std::cerr << "No connectable input " << pin << std::endl;
+                return false;
+            }
 
-            if (! c->canAddOutput(c_dest)) return false;
+            if (c->canAddOutput(c_dest)) {
+                c->addOutput(c_dest);
+                return true;
+            }
 
-            c->addOutput(c_dest);
-            return true;
+            if (c_dest->canAddInput(c)) {
+                c_dest->addInput(c);
+                return true;
+            }
         } else {
             std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
 
-            if (! c->canAddOutput(dst_node.get())) return false;
+            if (c->canAddOutput(dst_node.get())) {
+                c->addOutput(dst_node.get());
+                return true;
+            }
 
-            c->addOutput(dst_node.get());
-            return true;
+            if (dst_node->canAddInput(c)) {
+                dst_node->addInput(c);
+                return true;
+            }
         }
 
         return false;
