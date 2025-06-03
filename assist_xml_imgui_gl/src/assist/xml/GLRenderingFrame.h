@@ -9,7 +9,7 @@ namespace assist::xml {
 bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
     save((core::ParamsContainer*) frame,e);
 
-    e->setAttribute("camera_id",frame->getCamera()->getCameraId());
+    // e->setAttribute("camera_id",frame->getCamera()->getCameraId());
 
     if (frame->getCamera()) {
         auto c = TreeElement::create(frame->getCamera()->getClassName());
