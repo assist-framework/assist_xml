@@ -14,7 +14,7 @@ bool save(visual::SofaNodeRefGui * gui, TreeElement::SPtr baseNodeGui) {
     if (!root) return false;
 
     auto elm = TreeElement::create("SofaNode");
-    ParamsContainer::save(gui,elm);
+    save(gui,elm);
     if (elm->attributes().size()) {
         elm->setAttribute("path",root->getPathName());
         baseNodeGui->insertEndChild(elm);

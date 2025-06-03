@@ -16,12 +16,14 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_xml REQUIRED)
+find_package(assist_xml_core REQUIRED)
 find_package(assist_imgui_gl REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME} assist_xml
+                                      assist_xml_core
                                       assist_imgui_gl)
 
-assist_create_autoload(${PROJECT_NAME} assist_xml assist_imgui_gl)
+assist_create_autoload(${PROJECT_NAME} assist_xml assist_xml_core assist_imgui_gl)
 

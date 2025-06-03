@@ -147,5 +147,4 @@ inline void TreeElement::setAttribute<std::string>(const std::string & key,const
     m_attributes[key] = v;
 }
 
-
 }

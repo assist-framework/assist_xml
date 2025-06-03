@@ -15,13 +15,13 @@ bool save(visual::SofaRootNodeGui * gui, TreeElement::SPtr baseNodeGui) {
     save((visual::BaseNodeGui*)gui,baseNodeGui);
 
     for (auto it=root->getSofaObject()->object.begin();it!=root->getSofaObject()->object.end();it++) {
-        auto assist = gui->getGuiObject(*it);
-        xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
+        auto * assist = gui->getGuiObject(*it).get();
+        xml::XMLFactory::save(assist,typeid(*assist),baseNodeGui);
     }
 
     for (auto it=root->getSofaObject()->child.begin();it!=root->getSofaObject()->child.end();it++) {
-        auto assist = gui->getGuiNode(*it);
-        xml::XMLFactory::save(assist.get(),typeid(*assist.get()),baseNodeGui);
+        auto assist = gui->getGuiNode(*it).get();
+        xml::XMLFactory::save(assist,typeid(*assist),baseNodeGui);
     }
 
     return true;

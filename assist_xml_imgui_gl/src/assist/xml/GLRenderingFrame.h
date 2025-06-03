@@ -2,10 +2,24 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLRenderingFrame.h>
+#include <assist/xml/core/ParamsContainer.h>
 
 namespace assist::xml {
 
-static bool save(gl::GLRenderingFrame * gl, TreeElement::SPtr e) {
+bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
+    save((core::ParamsContainer*) frame,e);
+
+    e->setAttribute("camera_id",frame->getCamera()->getCameraId());
+
+    if (frame->getCamera()) {
+        auto c = TreeElement::create(frame->getCamera()->getClassName());
+        xml::XMLFactory::save(frame->getCamera(),c);
+        e->insertEndChild(c);
+    }
+
+
+    return true;
+
 //#if 0
 //        m_menu.saveToXml(e)    ;
 
@@ -43,11 +57,11 @@ static bool save(gl::GLRenderingFrame * gl, TreeElement::SPtr e) {
 //        if (menu->attributes().size() || menu->childs().size())
 //            e->insertEndChild(menu);
 //#endif
-    return true;
+    // return true;
 }
 
 
-static bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr menu) {
+bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr menu) {
 //    m_menu.loadFromXml(menu)    ;
 
 //    for (unsigned i=0;i<menu->childs().size();i++) {
