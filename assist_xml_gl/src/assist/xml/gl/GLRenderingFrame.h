@@ -17,6 +17,9 @@ bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
         e->insertEndChild(c);
     }
 
+    auto d = TreeElement::create("DisplayFlag");
+    xml::XMLFactory::save(&frame->getDisplayFlag(),d);
+    e->insertEndChild(d);
 
     return true;
 
