@@ -10,69 +10,38 @@ bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
     save((core::ParamsContainer*) frame,e);
 
     if (frame->getCamera()) {
-        auto c = TreeElement::create(frame->getCamera()->getClassName());
+        auto c = TreeElement::create("Camera");
         xml::XMLFactory::save(frame->getCamera(),c);
         e->insertEndChild(c);
     }
 
     if (frame->getInteraction()) {
-        auto c = TreeElement::create(frame->getInteraction()->getClassName());
+        auto c = TreeElement::create("Interaction");
         xml::XMLFactory::save(frame->getInteraction(),c);
         e->insertEndChild(c);
     }
 
     return true;
-
-//#if 0
-//        m_menu.saveToXml(e)    ;
-
-//        auto menu = core::helper::TreeElement::create("Camera");
-//        auto camera = getCamera();
-//        auto interaction = getInteraction();
-
-//        if (camera) {
-//            auto c = core::helper::TreeElement::create("Camera");
-//            c->setAttribute("className",camera->getClassName());
-//            c->setAttribute("id",camera->getCameraId());
-//            c->setAttribute("dynamic",m_local_camera!=NULL);
-
-//            auto params=m_camera->getCameraParams();
-//            for (unsigned i=0;i<params->size();i++) {
-//                auto param = params->get(i);
-//                param->save(c);
-//            }
-
-//            menu->insertEndChild(c);
-//        }
-//        if (interaction) {
-//            auto c = core::helper::TreeElement::create("Interaction");
-//            c->setAttribute("className", interaction->getClassName());
-//            c->setAttribute("id",interaction->getInteractionId());
-//            c->setAttribute("dynamic",m_local_interaction!=NULL);
-
-//            for (auto it=interaction->getInteractionParams().cbegin();it!=interaction->getInteractionParams().cend();it++) {
-//                (*it)->save(c);
-//            }
-
-//            menu->insertEndChild(c);
-//        }
-
-//        if (menu->attributes().size() || menu->childs().size())
-//            e->insertEndChild(menu);
-//#endif
-    // return true;
 }
 
 
 bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr e) {
     load((core::ParamsContainer*) gl,e);
 
-    //    m_menu.loadFromXml(menu)    ;
-
    for (unsigned i=0;i<e->childs().size();i++) {
-       auto xml = e->childs()[i];
+        auto xml = e->childs()[i];
 
-//        if (xml->Value() == "Camera") {
+        if (xml->Value() == "Camera") {
+            if (gl->getCamera()) xml::XMLFactory::load(gl->getCamera(),xml);
+            else std::cerr << "GLRenderingFrame try to load a camera but no camera is set" << std::endl;
+        } else if (xml->Value() == "Interaction") {
+            if (gl->getInteraction()) xml::XMLFactory::load(gl->getInteraction(),xml);
+            else std::cerr << "GLRenderingFrame try to load an interaction but no camera is set" << std::endl;
+        } else {
+            std::cerr << "GLRenderingFrame cannot load " << xml->Value() << std::endl;
+        }
+   }
+
 //            bool dynamic;
 //            xml->getAttribute("dynamic",dynamic);
 
@@ -139,10 +108,10 @@ bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr e) {
 //                (*it)->setValueString(p.c_str());
 //            }
 //        }
-    }
+    // }
 
-   if (gl->getCamera())
-       gl->getCamera()->resetCamera();
+   // if (gl->getCamera())
+   //     gl->getCamera()->resetCamera();
 
     return true;
 }
