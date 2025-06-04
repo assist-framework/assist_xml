@@ -18,14 +18,7 @@ namespace assist::xml {
 void create_custom_gui(visual::CustomGui* cg, TreeElement::SPtr parent) {
     auto gui = cg->createCustomGUI(parent->Value());
     if (!gui) return;
-
-    for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-        if (auto p = gui->getParam(it->first).lock()) {
-            xml::XMLFactory::load(p,parent);
-        } else {
-            std::cerr << parent->Value() << " has no attribute " << it->first << ". cannot load attribute in class " << gui->getClassName() << std::endl;
-        }
-    }
+    xml::XMLFactory::load(gui,parent);
 }
 
 bool load(visual::CustomGui* cg, TreeElement::SPtr e) {

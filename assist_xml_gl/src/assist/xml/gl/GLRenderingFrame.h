@@ -9,17 +9,17 @@ namespace assist::xml {
 bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
     save((core::ParamsContainer*) frame,e);
 
-    // e->setAttribute("camera_id",frame->getCamera()->getCameraId());
-
     if (frame->getCamera()) {
         auto c = TreeElement::create(frame->getCamera()->getClassName());
         xml::XMLFactory::save(frame->getCamera(),c);
         e->insertEndChild(c);
     }
 
-    auto d = TreeElement::create("DisplayFlag");
-    xml::XMLFactory::save(&frame->getDisplayFlag(),d);
-    e->insertEndChild(d);
+    if (frame->getInteraction()) {
+        auto c = TreeElement::create(frame->getInteraction()->getClassName());
+        xml::XMLFactory::save(frame->getInteraction(),c);
+        e->insertEndChild(c);
+    }
 
     return true;
 
@@ -64,11 +64,13 @@ bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
 }
 
 
-bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr menu) {
-//    m_menu.loadFromXml(menu)    ;
+bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr e) {
+    load((core::ParamsContainer*) gl,e);
 
-//    for (unsigned i=0;i<menu->childs().size();i++) {
-//        auto xml = menu->childs()[i];
+    //    m_menu.loadFromXml(menu)    ;
+
+   for (unsigned i=0;i<e->childs().size();i++) {
+       auto xml = e->childs()[i];
 
 //        if (xml->Value() == "Camera") {
 //            bool dynamic;
@@ -137,12 +139,10 @@ bool load(gl::GLRenderingFrame * gl, TreeElement::SPtr menu) {
 //                (*it)->setValueString(p.c_str());
 //            }
 //        }
-//    }
+    }
 
-////        }
-
-//    if (m_camera)
-//        m_camera->resetCamera();
+   if (gl->getCamera())
+       gl->getCamera()->resetCamera();
 
     return true;
 }
