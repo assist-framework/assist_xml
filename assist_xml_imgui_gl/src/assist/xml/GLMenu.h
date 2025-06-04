@@ -26,54 +26,20 @@ namespace assist::xml {
 //        }
 //    }
 
-static bool load(gl::BaseMenuGL * menu, TreeElement::SPtr parent) {
-//    m_shareLoad = menu;
-////        for (auto itm=m_menu.cbegin();itm!=m_menu.cend();itm++) {
-////            initFromXml(itm->second.get());
-////        }
-//    for (unsigned i=0;i<menu->childs().size();i++) {
-//        if (menu->childs()[i]->Value() == "GLMenu") {
-//            menu->childs()[i]->getAttribute("width",m_menuWidth);
-//            menu->removeChild(menu->childs()[i]);
-//            break;
-//        }
-//    }
+bool load(gl::GLMenu * m, TreeElement::SPtr parent) {
 
     return true;
 }
 
-static bool save(gl::BaseMenuGL * menu, TreeElement::SPtr parent) {
-////        for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
-////            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(it->second->getClassName());
-
-////            for (auto itd=it->second->getParams().cbegin();itd!=it->second->getParams().cend();itd++) {
-////                auto d = (*itd);
-////                component->setAttribute(d->getName(), d->getValueString());
-////            }
-
-////            it->second->saveToXml(component);
-
-////            if (component->childs().size() || component->attributes().size())
-////                currXmlElem->insertEndChild(component);
-////        }
-
-//    core::helper::TreeElement::SPtr submenu = core::helper::TreeElement::create("GLMenu");
-//    submenu->setAttribute("width",m_menuWidth);
-//    menu->insertEndChild(submenu);
-
-//    for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
-//        core::helper::TreeElement::SPtr submenu = core::helper::TreeElement::create(it->second->className());
-
-//        it->second->saveToXml(menu);
-
-//        if (submenu->childs().size() || submenu->attributes().size())
-//            menu->insertEndChild(submenu);
-//    }
+bool save(gl::GLMenu * m, TreeElement::SPtr parent) {
+    auto menu = TreeElement::create("Menu");
+    // for (auto it=m->getMenu().cbegin();it!=m->getMenu().cend();it++) {
+    //     xml::XMLFactory::save(it->second.get(),menu);
+    // }
+    if (menu->childs().size())
+        parent->insertEndChild(menu);
 
     return true;
 }
-
-
-//int res = XMLFactory::add<core::BaseMenuGL>(&save,&load);
 
 }

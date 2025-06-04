@@ -6,8 +6,8 @@ namespace assist::xml {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-//    XMLFactory::add<gl::GLMainMenu>(&save,&load);
-//    XMLFactory::add<gl::BaseMenuGL>(&save,&load);
+    XMLFactory::add<gl::GLMenu>(&save,&load);
+    XMLFactory::add<gl::BaseMenuGL>(&save,&load);
     XMLFactory::add<gl::OpenGlViewer>(&save,&load);
 }
 

@@ -54,10 +54,10 @@ bool load(assist::gl::GLContext * glc, TreeElement::SPtr loadedInternalData) {
 }
 
 bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
-    TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
+    // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
 
     for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
-        internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+        currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
     for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
         auto vm = (*it)->internalData().get<gl::BaseVisualModel>();
@@ -77,10 +77,10 @@ bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
 
         xml::XMLFactory::save(vm, _elem);  // Call the non-member function
 
-        internalDataXml->insertEndChild(_elem);
+        currXmlElem->insertEndChild(_elem);
     }
 
-    currXmlElem->insertEndChild(internalDataXml);
+    // currXmlElem->insertEndChild(internalDataXml);
 
     return true;
 }

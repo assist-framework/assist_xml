@@ -63,6 +63,8 @@ bool load(gl::OpenGlViewer * gl, TreeElement::SPtr parent) {
 
        if (xml->Value() == "GLRenderingFrame") {
            xml::XMLFactory::load(gl->getFrame(),xml);
+       } else if (xml->Value() == "GLMenu") {
+           xml::XMLFactory::load(gl->getMenu(),xml);
        } else {
            std::cerr << "OpenGlViewer cannot load child " << xml->Value() << std::endl;
        }
