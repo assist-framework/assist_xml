@@ -5,49 +5,9 @@
 #include <assist/sofaplugin/SofaDataWrapper.h>
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
-#include <assist/visual/internaldata/InternalDataSaveStatus.h>
+#include <assist/core/internaldata/SaveStatus.h>
 
 namespace assist::xml {
-
-class SofaXMLSaveStatus : public visual::VisualSaveStatus {
-public:
-
-    typedef std::shared_ptr<SofaXMLSaveStatus> SPtr;
-
-    SofaXMLSaveStatus(const std::string & xml)
-    : m_mode(2)
-    , m_xml(xml) {}
-
-    void draw(const char * name) {
-        if (m_mode == 0) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,0,0,255)) ;
-        else if (m_mode == 1) ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(0,255,0,255)) ;
-        else ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(255,255,0,255)) ;
-
-        if (ImGui::Button(name)) {
-            m_mode++;
-            if (m_mode>=3) m_mode = 0;
-        }
-
-
-        ImGui::PopStyleColor() ;
-    }
-
-    bool save(core::BaseParams * p, std::ostream & os) override {
-        if (m_mode == 0) return false;
-        if (m_mode == 1) {
-            os << p->getValueString();
-            return true;
-        }
-
-        os << m_xml;
-        return true;
-    }
-
-private:
-    unsigned m_mode;
-    std::string m_xml;
-};
-
 
 class AssistSofaConnectionLoading : public BaseConnectionLoading {
 public:
