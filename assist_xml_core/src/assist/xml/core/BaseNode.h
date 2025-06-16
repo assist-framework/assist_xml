@@ -34,7 +34,7 @@ public:
     }
 
     std::string toString() {
-        return m_node->getName() + "." + m_pin->getName() + "=" + m_val_error;
+        return std::string(m_node->getName()) + "." + m_pin->getName() + "=" + m_val_error;
     }
 
     bool load() {

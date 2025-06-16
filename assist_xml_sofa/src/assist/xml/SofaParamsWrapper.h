@@ -6,6 +6,7 @@
 #include <assist/xml/ConnectionLoading.h>
 #include <sofa/simulation/SceneCheckMainRegistry.h>
 #include <assist/core/internaldata/SaveStatus.h>
+#include <assist/sofaplugin/AssistSofaObject.h>
 
 namespace assist::xml {
 
@@ -41,12 +42,12 @@ public:
             return m_connection_loading != NULL;
         }
 
-        std::cerr << "Sofa object " + m_node->getName() + " (" + m_node->getClassName() + ") has no connectable pin named " + key << std::endl;
+        std::cerr << "Sofa object " << m_node->getName() << " (" << m_node->getClassName() << ") has no connectable pin named " + key << std::endl;
         return false;
     }
 
     std::string toString() {
-        return "Cannot connect Sofa object " + m_node->getName() + " (" + m_node->getClassName() + ") " + m_pin->getName() + "=" + val_link;
+        return std::string("Cannot connect Sofa object ") + m_node->getName() + " (" + m_node->getClassName() + ") " + m_pin->getName() + "=" + val_link;
     }
 
     bool load() {
@@ -96,7 +97,7 @@ public:
     {}
 
     std::string toString() {
-        return m_node->getName() + "." + std::string (" SRC:") + m_link_path;
+        return std::string(m_node->getName()) + "." + std::string (" SRC:") + m_link_path;
     }
 
     void add_src_link(sofa::core::objectmodel::BaseData * d) {
