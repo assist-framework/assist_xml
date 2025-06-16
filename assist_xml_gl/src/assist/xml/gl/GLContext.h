@@ -73,7 +73,7 @@ bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
         }
 
         _elem->setAttribute("name", (*it)->getName());
-        if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+        if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
         xml::XMLFactory::save(vm, _elem);  // Call the non-member function
 

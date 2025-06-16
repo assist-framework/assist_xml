@@ -32,8 +32,8 @@ static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {
     // component->setAttribute(c->getName(), value);
     TreeElement::SPtr data = TreeElement::create(c->getClassName());
 
-    if (! c->getTemplateName().empty()) data->setAttribute("template",c->getTemplateName());
-    if (! c->getNamespaceName().empty()) data->setAttribute("namespace",c->getNamespaceName());
+    if (! std::string(c->getTemplateName()).empty()) data->setAttribute("template",c->getTemplateName());
+    if (! std::string(c->getNamespaceName()).empty()) data->setAttribute("namespace",c->getNamespaceName());
 
     save_value(c,data);
     for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
