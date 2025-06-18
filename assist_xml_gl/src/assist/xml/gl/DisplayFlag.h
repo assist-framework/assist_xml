@@ -1,7 +1,6 @@
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/gl/GLContext.h>
-#include <assist/gl/GLRenderingFrame.h>
 
 namespace assist::xml {
 
