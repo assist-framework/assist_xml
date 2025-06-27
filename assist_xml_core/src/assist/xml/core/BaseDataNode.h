@@ -8,13 +8,12 @@
 namespace assist::xml {
 
 static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
-    std::vector<core::BaseConnectable *> input;
-    c->getInputs(input);
+    auto & input = c->getInputs();
 
     if (input.size()) {
         std::string path;
-        for (unsigned i=0;i<input.size();i++) {
-            path+=ConnectionLoading::getPath(input[i]);
+        for (auto it = input.cbegin();it!=input.cend();it++) {
+            path+=ConnectionLoading::getPath(*it);
         }
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {

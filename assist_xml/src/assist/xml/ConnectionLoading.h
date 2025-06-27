@@ -162,13 +162,12 @@ public:
     }
 
     static bool save_input_links(core::BaseConnectable * c,TreeElement::SPtr component) {
-        std::vector<core::BaseConnectable*> inputs;
-        c->getInputs(inputs);
+        auto & inputs = c->getInputs();
         if (inputs.size()) {
             std::string link;
-            for (unsigned i=0;i<inputs.size();i++) {
-                if (i>0) link+=" ";
-                link += ConnectionLoading::getPath(inputs[i]);
+            for (auto it = inputs.cbegin();it!=inputs.cend();it++) {
+                if (it != inputs.cbegin()) link+=" ";
+                link += ConnectionLoading::getPath(*it);
             }
             component->setAttribute(c->getName(),link);
         }
@@ -176,13 +175,13 @@ public:
     }
 
     static bool save_output_links(core::BaseConnectable * c,TreeElement::SPtr component) {
-        std::vector<core::BaseConnectable*> outputs;
-        c->getOutputs(outputs);
+        auto & outputs = c->getOutputs();
+
         if (outputs.size()) {
             std::string link;
-            for (unsigned i=0;i<outputs.size();i++) {
-                if (i>0) link+=" ";
-                link += ConnectionLoading::getPath(outputs[i]);
+            for (auto it = outputs.cbegin();it!=outputs.cend();it++) {
+                if (it != outputs.cbegin()) link+=" ";
+                link += ConnectionLoading::getPath(*it);
             }
             component->setAttribute(c->getName(),link);
         }
