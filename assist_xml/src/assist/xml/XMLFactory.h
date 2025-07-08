@@ -64,6 +64,12 @@ public:
     template<class T>
     static inline bool load(std::shared_ptr<T> data,TreeElement::SPtr src) { return load(data.get(),src); }
 
+    // template<class T1,class T2>
+    // static inline bool save_super(T2 * data,TreeElement::SPtr src) { return save<T1>((T1*) data,src); }
+
+    // template<class T1,class T2>
+    // static inline bool load_super(T2 * data,TreeElement::SPtr src) { return load<T1>((T1*) data,src); }
+
 // private:
     static inline bool save(void * data,const std::type_info & t,TreeElement::SPtr root) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
