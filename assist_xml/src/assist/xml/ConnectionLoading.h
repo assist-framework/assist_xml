@@ -45,7 +45,7 @@ public:
             std::string owner(component->Attribute("owner"));
             std::string pin(component->Attribute("pin"));
 
-            auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
+            auto dst_node = core::Context::getRootContext()->getNode(owner);
             if (dst_node == NULL) {
                 std::cerr << "No dest node " << owner << std::endl;
                 return false;
@@ -95,7 +95,7 @@ public:
             std::string owner(component->Attribute("owner"));
             std::string pin(component->Attribute("pin"));
 
-            auto dst_node = core::Context::getRootContext()->getNode(owner).lock();
+            auto dst_node = core::Context::getRootContext()->getNode(owner);
             if (dst_node == NULL) {
                 std::cerr << "No dest node " << owner << std::endl;
                 return false;
