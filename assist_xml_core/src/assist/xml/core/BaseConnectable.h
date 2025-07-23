@@ -4,6 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/xml/ConnectionLoading.h>
+#include <assist/xml/core/BaseParams.h>
 
 namespace assist::xml {
 
@@ -43,11 +44,14 @@ static bool load(core::BaseSignalIn* c, TreeElement::SPtr component) {
 
 
 static bool save(core::BaseDataLinkInOut* c, TreeElement::SPtr component) {
-    return ConnectionLoading::save_input_links(c,component);
+    if (c->hasInput()) return ConnectionLoading::save_input_links(c,component);
+    else return save((core::BaseParams*)c,component);
 }
 
 static bool load(core::BaseDataLinkInOut* c, TreeElement::SPtr component) {
-    return ConnectionLoading::connect_input(c,component);
+    if (ConnectionLoading::connect_input(c,component)) return true;
+
+    return load((core::BaseParams*)c,component);
 }
 
 static bool save(core::BaseSignalOut* c, TreeElement::SPtr component) {
@@ -66,18 +70,13 @@ static bool load(core::BaseDataListInput* c, TreeElement::SPtr component) {
     return ConnectionLoading::connect_input(c,component);
 }
 
-static bool save(core::BaseDataOut * /*c*/, TreeElement::SPtr /*component*/) {
+static bool save(core::BaseDataOut * c, TreeElement::SPtr /*component*/) {
+//    return load((core::BaseParams*)c,component);
     return true;
 }
 
-static bool load(core::BaseDataOut * c, TreeElement::SPtr parent) {
-    if (! parent->Attribute(c->getName())) {
-        std::cerr << "XML has no BaseDataOut attribute " << c->getName() << std::endl;
-        return false;
-    }
-
-    c->setValueString(parent->Attribute(c->getName()));
-    return true;
+static bool load(core::BaseDataOut * c, TreeElement::SPtr component) {
+    return load((core::BaseParams*)c,component);
 }
 
 
