@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/core/model/BaseParams.h>
+#include <assist/core/model/links/Params.h>
 #include <assist/xml/XMLFactory.h>
 
 namespace assist::xml {

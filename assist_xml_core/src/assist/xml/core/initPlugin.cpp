@@ -14,7 +14,7 @@ namespace assist::xml {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    XMLFactory::add<core::BaseParams>(&save,&load);
+    XMLFactory::add<core::BaseData>(&save,&load);
     XMLFactory::add<core::Context>(&save,&load);
     XMLFactory::add<core::InternalData>(&save,&load);
     XMLFactory::add<core::InternalDataContainer>(&save,&load);
