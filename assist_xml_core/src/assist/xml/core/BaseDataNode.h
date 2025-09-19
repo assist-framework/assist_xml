@@ -61,7 +61,7 @@ static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
                 std::string value(parent->Attribute("value"));
                 data->setValueString(value.c_str());
             }
-        } else if (auto p = data->getParam(it->first).lock()) {
+        } else if (auto p = data->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = data->getConnectable(it->first)) {
             xml::XMLFactory::load(n,parent);

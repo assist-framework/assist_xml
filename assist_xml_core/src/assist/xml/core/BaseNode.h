@@ -143,7 +143,7 @@ static bool load(core::BaseNode * node, TreeElement::SPtr parent) {
                 if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
                 else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
             }
-        } else if (auto p = node->getParam(it->first).lock()) {
+        } else if (auto p = node->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else if (auto n = node->getConnectable(it->first)) {
             xml::XMLFactory::load(n,parent);

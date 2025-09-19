@@ -14,7 +14,7 @@ bool save(core::ParamsContainer * c, TreeElement::SPtr component) {
 
 bool load(core::ParamsContainer * c, TreeElement::SPtr parent) {
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-        if (auto p = c->getParam(it->first).lock()) {
+        if (auto p = c->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
         } else {
             std::cerr << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " has no attribute " << it->first << std::endl;

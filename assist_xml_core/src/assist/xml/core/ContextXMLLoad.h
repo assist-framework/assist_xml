@@ -14,7 +14,7 @@ public:
     ContextXMLLoad(TreeElement::SPtr l)
         : m_loaded(l) {}
 
-    void node_created(core::BaseNode::SPtr obj) {
+    void node_created(core::BaseNode::SPtr ) {
 
     }
 
@@ -24,17 +24,17 @@ private:
     TreeElement::SPtr m_loaded;
 };
 
-static bool save(ContextXMLLoad * c, TreeElement::SPtr root) {
+// static bool save(ContextXMLLoad * , TreeElement::SPtr ) {
 
 
 
-    return true;
-}
+//     return true;
+// }
 
-static bool load(ContextXMLLoad * c, TreeElement::SPtr rootElement) {
+// static bool load(ContextXMLLoad * , TreeElement::SPtr ) {
 
-    return true;
-}
+//     return true;
+// }
 
 }
 

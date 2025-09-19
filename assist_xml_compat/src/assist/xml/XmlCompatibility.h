@@ -59,7 +59,7 @@ public :
         auto it_data = m_node->getDataAliases().find(name);
         if (it_data == m_node->getDataAliases().cend()) return NULL;
 
-        return sofaplugin::toAssist(it_data->second).get();
+        return sofaplugin::toAssist(it_data->second);
     }
 
     std::string getClassName() override { return m_node->getClassName() + "[" + m_node->getPathName() + "]"; }
@@ -75,7 +75,7 @@ public :
     SofaNodeInternalNode(sofa::simulation::Node * n)
     : m_node(n) {}
 
-    core::BaseConnectable * getConnectable(const std::string & s) override {
+    core::BaseConnectable * getConnectable(const std::string & ) override {
 //        auto assist = sofaplugin::BaseAssistSofaObject::toAssist(m_node);
 //        for (auto it = assist->getConnectableIterator();!it->end();it->next()) {
 //            core::BaseConnectable * pin = it->get();
@@ -269,7 +269,7 @@ public:
         }
     }
 
-    void load_sofa_scene(sofaplugin::SofaRoot::SPtr sofa, const std::string & filename) {
+    void load_sofa_scene(sofaplugin::SofaRoot * sofa, const std::string & filename) {
 //        if (d_filename.getValue().empty()) return;
 
         std::string scene = assist::core::helper::FileRepository::getFullPath(filename);
@@ -312,7 +312,7 @@ public:
 
 //            sofa::helper::system::SetDirectory chdir ( scene );
 //            sofa->d_sofa_path.setValue(scene);
-            xml::XMLFactory::load(sofa.get(),typeid(sofaplugin::SofaRoot),sofa_scn);
+            xml::XMLFactory::load(sofa,typeid(sofaplugin::SofaRoot),sofa_scn);
         }
 #endif
     }
@@ -368,7 +368,7 @@ public:
            if (it->first == "filename") continue;
            if (it->first == "id") continue;
 
-           if (auto p = obj->getParam(it->first).lock()) {
+           if (auto p = obj->getParam(it->first)) {
                xml::XMLFactory::load(p,e);
            } else {
                std::cerr << "SofaRoot has no attribute " << it->first << ". cannot load attribute in node " << obj->getName() << std::endl;
@@ -378,7 +378,7 @@ public:
        core::Context::getRootContext()->addNode(obj);
        if (!filename.empty()) {
            //           sofa::helper::system::DataRepository.addLastPath(assist::core::helper::FileRepository::getScenePath());
-           load_sofa_scene(obj,filename);
+           load_sofa_scene(obj.get(),filename);
        }
 
        //Compatibility to set ids of previous format
