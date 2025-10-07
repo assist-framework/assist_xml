@@ -95,7 +95,7 @@ static void recursive_save_to_xml(const TreeElement::SPtr &root, TiXmlElement *r
                     fprintf(cfile, "\n");
                 }
 
-                TiXmlNode *Clone() const
+                TiXmlNode *Clone() const override
                 {
                     TiXmlNewLine *clone = new TiXmlNewLine();
                     return clone;
