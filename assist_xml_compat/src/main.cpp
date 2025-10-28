@@ -18,8 +18,6 @@ static inline int assist_main(int argc, char* argv[]) {
     auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("assist_xml_compat", 25);
     if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
 
-    assist::core::helper::PluginRepository::auto_load();
-
     if (argc==1) ;
     else if (argc>=2)
     {
