@@ -117,11 +117,13 @@ static bool save(core::BaseNode * node, TreeElement::SPtr parent) {
     }
 
     if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
+#ifdef NOINPUT
         auto it=l->getConnectableIterator();
         while (!it->end()) {
             xml::XMLFactory::save(it->get(),data);
             it->next();
         }
+#endif
     }
 
     parent->insertEndChild(data);

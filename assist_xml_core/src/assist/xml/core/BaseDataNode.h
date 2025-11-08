@@ -8,6 +8,7 @@
 namespace assist::xml {
 
 static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
+#ifdef NOINPUT
     auto & input = c->getInputs();
 
     if (input.size()) {
@@ -25,6 +26,7 @@ static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
         if (value == c->getDefaultValueString()) return;
         parent->setAttribute("value",value);
     }
+#endif
 }
 
 static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {

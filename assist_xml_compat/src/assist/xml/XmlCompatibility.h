@@ -51,11 +51,12 @@ public :
 
     core::BaseConnectable * getConnectable(const std::string & name) override {
         auto assist = sofaplugin::toAssist(m_node);
+#ifdef NOINPUT
         for (auto it = assist->getConnectableIterator();!it->end();it->next()) {
             core::BaseConnectable * pin = it->get();
             if (pin->getName() == name) return pin;
         }
-
+#endif
         auto it_data = m_node->getDataAliases().find(name);
         if (it_data == m_node->getDataAliases().cend()) return NULL;
 
@@ -144,7 +145,7 @@ public:
         bool loaded = false;
         m_error = " cannot connect " + it_src->second->getClassName() + "." + c_src->getName() + "(" + core::helper::NameDecoder::decodeClassName(typeid(*c_src)) + ") to " +
                                        it_dst->second->getClassName() + "." + c_dst->getName() + "(" + core::helper::NameDecoder::decodeClassName(typeid(*c_dst)) + ")";
-
+#ifdef NOINPUT
         if (src_type=="INPUT") {
             if (c_src->canAddInput(c_dst)) {
                 c_src->addInput(c_dst);
@@ -164,7 +165,7 @@ public:
                 loaded = true;
             }
         }
-
+#endif
         return loaded;
     }
 

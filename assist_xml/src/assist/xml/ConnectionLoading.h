@@ -56,7 +56,7 @@ public:
                 std::cerr << "No connectable input " << pin << std::endl;
                 return false;
             }
-
+#ifdef NOINPUT
             if (c->canAddInput(c_dest)) {
                 c->addInput(c_dest);
                 return true;
@@ -66,11 +66,12 @@ public:
                 c_dest->addOutput(c);
                 return true;
             }
+#endif
         } else {
             std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
-
+#ifdef NOINPUT
             if (c->canAddInput(dst_node.get())) {
                 c->addInput(dst_node.get());
                 return true;
@@ -80,6 +81,7 @@ public:
                 dst_node->addOutput(c);
                 return true;
             }
+#endif
         }
 
         return false;
@@ -106,7 +108,7 @@ public:
                 std::cerr << "No connectable input " << pin << std::endl;
                 return false;
             }
-
+#ifdef NOINPUT
             if (c->canAddOutput(c_dest)) {
                 c->addOutput(c_dest);
                 return true;
@@ -116,11 +118,12 @@ public:
                 c_dest->addInput(c);
                 return true;
             }
+#endif
         } else {
             std::string pin(component->Attribute("pin"));
             auto dst_node = core::Context::getRootContext()->getData(pin).lock();
             if (dst_node == NULL) return false;
-
+#ifdef NOINPUT
             if (c->canAddOutput(dst_node.get())) {
                 c->addOutput(dst_node.get());
                 return true;
@@ -130,6 +133,7 @@ public:
                 dst_node->addInput(c);
                 return true;
             }
+#endif
         }
 
         return false;
@@ -162,6 +166,7 @@ public:
     }
 
     static bool save_input_links(core::BaseConnectable * c,TreeElement::SPtr component) {
+#ifdef NOINPUT
         auto & inputs = c->getInputs();
         if (inputs.size()) {
             std::string link;
@@ -171,10 +176,12 @@ public:
             }
             component->setAttribute(c->getName(),link);
         }
+#endif
         return true;
     }
 
     static bool save_output_links(core::BaseConnectable * c,TreeElement::SPtr component) {
+#ifdef NOINPUT
         auto & outputs = c->getOutputs();
 
         if (outputs.size()) {
@@ -185,6 +192,7 @@ public:
             }
             component->setAttribute(c->getName(),link);
         }
+#endif
         return true;
     }
 

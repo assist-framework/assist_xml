@@ -26,7 +26,6 @@ static void initPlugin(void) {
     XMLFactory::add<core::BaseDataLinkIn>(&save,&load);
     XMLFactory::add<core::BaseDataLinkOut>(&save,&load);
     XMLFactory::add<core::BaseDataLinkInOut>(&save,&load);
-    XMLFactory::add<core::BaseSignalIn>(&save,&load);
     XMLFactory::add<core::BaseSignalOut>(&save,&load);
     XMLFactory::add<core::BaseDataListInput>(&save,&load);
     XMLFactory::add<core::BaseDataOut>(&save,&load);

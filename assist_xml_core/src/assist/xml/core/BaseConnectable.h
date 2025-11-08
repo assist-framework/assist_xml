@@ -34,18 +34,11 @@ static bool load(core::BaseDataLinkOut* c, TreeElement::SPtr component) {
     return ConnectionLoading::connect_output(c,component);
 }
 
-static bool save(core::BaseSignalIn* c, TreeElement::SPtr component) {
-    return ConnectionLoading::save_input_links(c,component);
-}
-
-static bool load(core::BaseSignalIn* c, TreeElement::SPtr component) {
-    return ConnectionLoading::connect_input(c,component);
-}
-
-
 static bool save(core::BaseDataLinkInOut* c, TreeElement::SPtr component) {
+#ifdef NOINPUT
     if (c->hasInput()) return ConnectionLoading::save_input_links(c,component);
     else return save((core::BaseData*)c,component);
+#endif
 }
 
 static bool load(core::BaseDataLinkInOut* c, TreeElement::SPtr component) {
