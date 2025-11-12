@@ -65,7 +65,7 @@ static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
             }
         } else if (auto p = data->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = data->getConnectable(it->first)) {
+        } else if (auto n = data->getNamedObject(it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;

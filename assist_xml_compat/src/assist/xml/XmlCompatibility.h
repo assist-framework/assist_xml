@@ -30,7 +30,7 @@ public :
 
     core::BaseConnectable * getConnectable(const std::string & s) override {
         auto n = m_node.lock();
-        return n->getConnectable(s);
+        return dynamic_cast<core::BaseConnectable *>(n->getNamedObject(s));
     }
 
     std::string getClassName() override {

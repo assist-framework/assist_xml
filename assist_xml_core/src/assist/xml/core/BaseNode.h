@@ -22,7 +22,7 @@ public:
         m_val_error = val;
         if (m_node == NULL) return false;
 
-        m_pin = m_node->getConnectable(key);
+        m_pin = dynamic_cast<core::BaseConnectable *>(m_node->getNamedObject(key));
 
         if (m_pin == NULL) {
             std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
@@ -147,7 +147,7 @@ static bool load(core::BaseNode * node, TreeElement::SPtr parent) {
             }
         } else if (auto p = node->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = node->getConnectable(it->first)) {
+        } else if (auto n = node->getNamedObject(it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << node->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << node->getName() << std::endl;

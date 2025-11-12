@@ -51,12 +51,12 @@ public:
                 return false;
             }
 
+#ifdef NOINPUT
             auto c_dest = dst_node->getConnectable(pin);
             if (c_dest==NULL) {
                 std::cerr << "No connectable input " << pin << std::endl;
                 return false;
             }
-#ifdef NOINPUT
             if (c->canAddInput(c_dest)) {
                 c->addInput(c_dest);
                 return true;
@@ -103,12 +103,12 @@ public:
                 return false;
             }
 
+#ifdef NOINPUT
             auto c_dest = dst_node->getConnectable(pin);
             if (c_dest==NULL) {
                 std::cerr << "No connectable input " << pin << std::endl;
                 return false;
             }
-#ifdef NOINPUT
             if (c->canAddOutput(c_dest)) {
                 c->addOutput(c_dest);
                 return true;
