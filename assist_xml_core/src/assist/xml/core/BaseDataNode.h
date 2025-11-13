@@ -47,12 +47,6 @@ core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::s
 
 
 static bool load(core::BaseDataNode * data, TreeElement * parent) {
-#ifdef NOINPUT
-    if (parent->Value() == "ConnectionLoading") {
-//        std::cout << "CONNECTION INPUT" << std::endl;
-        return connect_input(data,parent);
-    }
-#endif
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;

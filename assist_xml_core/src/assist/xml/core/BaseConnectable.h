@@ -8,7 +8,6 @@
 namespace assist::xml {
 
 static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
-    std::cout << "POIDFSPOIFPSOI" <<  c->getLinked() << std::endl;
     if (c->getLinked()) {
         std::string link = BaseConnectionLoading::getPath(c->getLinked());
         component->setAttribute(c->getName(),link);
@@ -45,7 +44,7 @@ static bool load(core::BaseDataLinkInOut* /*c*/, TreeElement * /*component*/) {
     return true;
 }
 
-static bool save(core::BaseSignalOut* c, TreeElement * component) {
+static bool save(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
     return true;
 }
 
@@ -61,6 +60,7 @@ static bool save(core::BaseDataListInput* c, TreeElement * component) {
         if (i != 0) link+=" ";
         link += BaseConnectionLoading::getPath(c->getLinked()[i]);
     }
+    component->setAttribute(c->getName(),link);
 
     return true;
 }
@@ -69,7 +69,7 @@ static bool load(core::BaseDataListInput* /*c*/, TreeElement * /*component*/) {
     return true;
 }
 
-static bool save(core::BaseDataOut * c, TreeElement * /*component*/) {
+static bool save(core::BaseDataOut * /*c*/, TreeElement * /*component*/) {
     return true;
 }
 
