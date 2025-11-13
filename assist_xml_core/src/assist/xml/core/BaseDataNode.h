@@ -37,7 +37,7 @@ static bool save(core::BaseDataNode * c, TreeElement * parent) {
     return true;
 }
 
-core::NamedObject * getNamedObject(core::BaseDataNode * c,const std::string & name) {
+core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
     if (core::BaseDataNode * link = dynamic_cast<core::BaseDataNode *>(c)) {
         if (name == "value") return link;
         if (name == link->getName()) return link;
@@ -68,7 +68,7 @@ static bool load(core::BaseDataNode * data, TreeElement * parent) {
             }
         } else if (auto p = data->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = getNamedObject(data,it->first)) {
+        } else if (auto n = getConnectableObject(data,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;

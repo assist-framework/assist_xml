@@ -51,7 +51,7 @@ private:
 
 
 static BaseConnectionLoading::SPtr create_connection_loading(core::BaseNode * node, const std::string & key, const std::string & val) {
-
+    std::cout << "LOADINGLDFKNJSLFJ :: " << key << std::endl;
 
 //    AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node,connections[i]));
 //    if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
@@ -143,7 +143,7 @@ static bool save(core::BaseNode * node, TreeElement * parent) {
 //virtual core::NamedObject * getNamedObject(const std::string & name) override {
 //}
 
-core::NamedObject * getNamedObject(core::BaseNode * c,const std::string & name) {
+core::BaseConnectable * getConnectableObject(core::BaseNode * c,const std::string & name) {
     if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
         if (auto res = link->getInputLink(name)) return res;
         if (auto res = link->getOutputLink(name)) return res;
@@ -151,9 +151,15 @@ core::NamedObject * getNamedObject(core::BaseNode * c,const std::string & name) 
         if (auto res = link->getOutputSignal(name)) return res;
         if (auto res = link->getDataListInput(name)) return res;
         if (auto res = link->getDataOut(name)) return res;
+    }
 
+    return NULL;
+}
+
+core::BaseLocalTask * getTaskObject(core::BaseNode * c,const std::string & name) {
+    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
         for (unsigned i=0;i<link->getTasks().size();i++) {
-            core::NamedObject * input = link->getTasks()[i]->asInput()->getFromName(name);
+            core::BaseLocalTask * input = link->getTasks()[i]->asInput()->getFromName(name);
             if (input) return input;
         }
     }
@@ -176,7 +182,9 @@ static bool load(core::BaseNode * node, TreeElement * parent) {
             }
         } else if (auto p = node->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = getNamedObject(node,it->first)) {
+        } else if (auto n = getConnectableObject(node,it->first)) {
+            xml::XMLFactory::load(n,parent);
+        } else if (auto n = getTaskObject(node,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << node->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << node->getName() << std::endl;
