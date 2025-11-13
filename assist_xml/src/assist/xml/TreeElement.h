@@ -117,7 +117,11 @@ public:
 
     virtual bool load() = 0;
 
-    virtual std::string toString() = 0;
+    bool load_connection()  {
+        error.clear();
+        error << "[ConnectionLoading] : ";
+        return load();
+    }
 
     bool isLoaded() { return m_loaded; }
 
@@ -127,12 +131,11 @@ public:
 
     static std::string getPath(core::BaseConnectable * c);
 
-//    static bool connect_input(core::BaseConnectable * c, TreeElement * component);
-
-//    static bool connect_output(core::BaseConnectable * c, TreeElement * component);
+    std::string getError() { return error.str(); }
 
 protected:
    bool m_loaded;
+   std::stringstream error;
 };
 
 class RootTreeElement : public TreeElement {

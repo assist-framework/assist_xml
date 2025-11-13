@@ -7,7 +7,6 @@
 namespace assist::xml {
 
 static void save_value(core::BaseDataNode * c, TreeElement * parent) {
-
     if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
         std::string path = BaseConnectionLoading::getPath(link);
         parent->setAttribute("value",path);
@@ -60,8 +59,7 @@ static bool load(core::BaseDataNode * data, TreeElement * parent) {
 
         if (it->first == "value") {
             if (it->second[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
-                AssistConnectionLoading::SPtr l(new AssistConnectionLoading(data));
-                if (l->parse(it->first,it->second)) parent->getRoot()->add_connection(l);
+                parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,it->second)));
             } else {
                 std::string value(parent->Attribute("value"));
                 data->setValueString(value.c_str());

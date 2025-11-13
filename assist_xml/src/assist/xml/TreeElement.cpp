@@ -20,29 +20,14 @@ void RootTreeElement::load_connections() {
 
    for (unsigned i=0;i<getConnections().size();i++) {
        if (! getConnections()[i]->isLoaded()) {
-           std::cerr << "Cannot load connection " << core::helper::NameDecoder::decodeClassName(typeid(*getConnections()[i].get())) << " : " << getConnections()[i]->toString() << std::endl;
+           std::cerr << "Cannot load connection " << core::helper::NameDecoder::decodeClassName(typeid(*getConnections()[i].get())) << " : " << getConnections()[i]->getError() << std::endl;
        }
    }
 }
 
 
 
-//ConnectionLoadingElement::SPtr BaseConnectionLoading::createFromLink(const std::string & val) {
-//    auto n = val.find('.');
-//    if (n==val.npos) {
-//        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
-//        res->setAttribute("pin",val.substr(1));
-//        return res;
-//    } else {
-//        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
-//        std::string name_node_dst = val.substr(1,n-1);
-//        std::string name_pin_dst = val.substr(n+1);
 
-//        res->setAttribute("owner",name_node_dst);
-//        res->setAttribute("pin",name_pin_dst);
-//        return res;
-//    }
-//}
 
 
 

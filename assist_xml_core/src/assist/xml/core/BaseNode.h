@@ -5,56 +5,86 @@
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
+#include <assist/core/Context.h>
 
 namespace assist::xml {
 
-class AssistConnectionLoading : public BaseConnectionLoading {
-public:
-    typedef std::shared_ptr<AssistConnectionLoading> SPtr;
+core::BaseConnectable * getConnectableObject(core::BaseNode * c,const std::string & name) {
+    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
+        if (auto res = link->getInputLink(name)) return res;
+        if (auto res = link->getOutputLink(name)) return res;
+        if (auto res = link->getInOutputLink(name)) return res;
+        if (auto res = link->getOutputSignal(name)) return res;
+        if (auto res = link->getDataListInput(name)) return res;
+        if (auto res = link->getDataOut(name)) return res;
+    }
 
-    AssistConnectionLoading(core::BaseNode * node)
-    : m_node(node)
-    , m_pin(NULL)
+    return NULL;
+}
+
+template<class T>
+class LinkConnectionLoading : public BaseConnectionLoading {
+public:
+
+    LinkConnectionLoading(T * l,const std::string & x)
+    : m_link(l)
+    , m_xml(x)
     {}
 
-    bool parse(const std::string & key,const std::string & val) {
-//        m_val_error = val;
-//        if (m_node == NULL) return false;
+    bool load() override {
+        auto n = m_xml.find('.');
+        if (n==m_xml.npos) {
+            std::string datanode = m_xml.substr(1);
+            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode).lock().get());
+            if (node) {
+                m_link->connect(node);
+                if (m_link->isConnected(node)) {
+                    return true;
+                } else {
+                    error << "Cannot connect " << m_link->getName() << " with " << node->getName() << datanode;
+                }
+            } else {
+                error << "no node found with name " << datanode;
+            }
+        } else {
+            std::string name_node_dst = m_xml.substr(1,n-1);
+            std::string name_pin_dst = m_xml.substr(n+1);
+            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
 
-//        m_pin = dynamic_cast<core::BaseConnectable *>(m_node->getNamedObject(key));
-
-//        if (m_pin == NULL) {
-//            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
-//            return false;
-//        }
-
-//        m_connection_loading = BaseConnectionLoading::createFromLink(val);
-//        return m_connection_loading != NULL;
-        return false;
-    }
-
-    std::string toString() {
-        return std::string(m_node->getName()) + "." + m_pin->getName() + "=" + m_val_error;
-    }
-
-    bool load() {
-//        return xml::XMLFactory::load(m_pin,m_connection_loading.get());
+            if (node) {
+                if (auto pin = dynamic_cast<core::BaseDataSignal*>(getConnectableObject(node,name_pin_dst))) {
+                    m_link->connect(pin);
+                    if (m_link->isConnected(pin)) {
+                        return true;
+                    } else {
+                        error << "Cannot connect " << m_link->getName() << " with " << node->getName();
+                    }
+                } else {
+                    error << "no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                }
+            } else {
+                error << "no node found with name " << name_node_dst;
+            }
+        }
         return false;
     }
 
 private:
-   core::BaseNode * m_node;
-   core::BaseConnectable * m_pin;
-   const std::string m_xml;
-   std::string m_val_error;
+    T * m_link;
+    const std::string m_xml;
 };
 
 
 static BaseConnectionLoading::SPtr create_connection_loading(core::BaseNode * node, const std::string & key, const std::string & val) {
-    std::cout << "LOADINGLDFKNJSLFJ :: " << key << std::endl;
+    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(node)) {
+        if (auto res = link->getInputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+        if (auto res = link->getOutputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+        if (auto res = link->getInOutputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+//        if (auto res = link->getOutputSignal(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+        if (auto res = link->getDataListInput(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+//        if (auto res = link->getDataOut(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
+    }
 
-//    AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node,connections[i]));
-//    if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
     return NULL;
 }
 
@@ -127,13 +157,14 @@ static bool save(core::BaseNode * node, TreeElement * parent) {
     }
 
     if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
-        for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,parent);
-        for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,parent);
+
+        for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLFactory::save(l->getInputLinks()[i],data);
+        for (unsigned i=0;i<l->getDataListInputs().size();i++) xml::XMLFactory::save(l->getDataListInputs()[i],data);
+        for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLFactory::save(l->getDataOuts()[i],data);
+        for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLFactory::save(l->getInOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLFactory::save(l->getOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLFactory::save(l->getOutputSignals()[i],data);
+//        for (unsigned i=0;i<l->getTasks().size();i++) xml::XMLFactory::save(l->getTasks()[i],data);
     }
 
     return true;
@@ -142,19 +173,6 @@ static bool save(core::BaseNode * node, TreeElement * parent) {
 
 //virtual core::NamedObject * getNamedObject(const std::string & name) override {
 //}
-
-core::BaseConnectable * getConnectableObject(core::BaseNode * c,const std::string & name) {
-    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
-        if (auto res = link->getInputLink(name)) return res;
-        if (auto res = link->getOutputLink(name)) return res;
-        if (auto res = link->getInOutputLink(name)) return res;
-        if (auto res = link->getOutputSignal(name)) return res;
-        if (auto res = link->getDataListInput(name)) return res;
-        if (auto res = link->getDataOut(name)) return res;
-    }
-
-    return NULL;
-}
 
 core::BaseLocalTask * getTaskObject(core::BaseNode * c,const std::string & name) {
     if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
