@@ -6,7 +6,7 @@
 
 namespace assist::xml {
 
-bool save(core::BaseData * c, TreeElement::SPtr component) {
+bool save(core::BaseData * c, TreeElement * component) {
     if (auto s = c->internalData().get<core::SaveStatus>()) {
         std::ostringstream is;
         bool res = s->save(c,is);
@@ -23,7 +23,7 @@ bool save(core::BaseData * c, TreeElement::SPtr component) {
     return true;
 }
 
-bool load(core::BaseData * c, TreeElement::SPtr parent) {
+bool load(core::BaseData * c, TreeElement * parent) {
     if (! parent->Attribute(c->getName())) {
         std::cerr << "XML " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
         return false;

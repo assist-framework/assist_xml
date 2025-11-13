@@ -5,7 +5,6 @@
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
-#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml {
 
@@ -29,7 +28,7 @@ public:
             return false;
         }
 
-        m_connection_loading = ConnectionLoading::createFromLink(val);
+        m_connection_loading = BaseConnectionLoading::createFromLink(val);
         return m_connection_loading != NULL;
     }
 
@@ -38,13 +37,13 @@ public:
     }
 
     bool load() {
-        return xml::XMLFactory::load(m_pin,m_connection_loading);
+        return xml::XMLFactory::load(m_pin,m_connection_loading.get());
     }
 
 private:
    core::BaseNode * m_node;
    core::BaseConnectable * m_pin;
-   TreeElement::SPtr m_connection_loading;
+   ConnectionLoadingElement::SPtr m_connection_loading;
    std::string m_val_error;
 
 };
@@ -61,7 +60,7 @@ static std::map<std::string,std::set<std::string> > get_avail_template_namespace
     return res;
 }
 
-static void save_namespace(core::BaseNode * node, TreeElement::SPtr data,const std::set<std::string> & avail_namespace) {
+static void save_namespace(core::BaseNode * node, TreeElement * data,const std::set<std::string> & avail_namespace) {
     if (avail_namespace.size() == 1) {
         auto namespace_fac = *avail_namespace.cbegin();
 
@@ -80,7 +79,7 @@ static void save_namespace(core::BaseNode * node, TreeElement::SPtr data,const s
     }
 }
 
-static void save_template_namespace(core::BaseNode * node, TreeElement::SPtr data) {
+static void save_template_namespace(core::BaseNode * node, TreeElement * data) {
     auto avail_templates_namespace = get_avail_template_namespace(node->getClassName());
 
     if (avail_templates_namespace.size() == 1) {
@@ -107,8 +106,8 @@ static void save_template_namespace(core::BaseNode * node, TreeElement::SPtr dat
     }
 }
 
-static bool save(core::BaseNode * node, TreeElement::SPtr parent) {
-    TreeElement::SPtr data = TreeElement::create(node->getClassName());
+static bool save(core::BaseNode * node, TreeElement * parent) {
+    TreeElement * data = parent->createChild(node->getClassName());
 
     save_template_namespace(node,data);
 
@@ -117,32 +116,31 @@ static bool save(core::BaseNode * node, TreeElement::SPtr parent) {
     }
 
     if (auto l = dynamic_cast<core::BaseLinkContainer*>(node)) {
-#ifdef NOINPUT
-        auto it=l->getConnectableIterator();
-        while (!it->end()) {
-            xml::XMLFactory::save(it->get(),data);
-            it->next();
-        }
-#endif
+        for (auto it=l->getDataListInputs().cbegin();it!=l->getDataListInputs().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getDataOuts().cbegin();it!=l->getDataOuts().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getInOutputLinks().cbegin();it!=l->getInOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getInputLinks().cbegin();it!=l->getInputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getOutputLinks().cbegin();it!=l->getOutputLinks().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getOutputSignals().cbegin();it!=l->getOutputSignals().cbegin();it++) xml::XMLFactory::save(*it,parent);
+        for (auto it=l->getTasks().cbegin();it!=l->getTasks().cbegin();it++) xml::XMLFactory::save(*it,parent);
     }
 
-    parent->insertEndChild(data);
     return true;
 }
 
-static bool load(core::BaseNode * node, TreeElement::SPtr parent) {
+static bool load(core::BaseNode * node, TreeElement * parent) {
     // AssistConnectionLoading::steal_connections(e,obj);
 
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
 
-        auto connections=ConnectionLoading::splitLinks(it->second);
+        auto connections=BaseConnectionLoading::splitLinks(it->second);
         if (!connections.empty()) {
             for (unsigned i=0;i<connections.size();i++) {
 //                std::cout << "C["<<connections[i] << "]" << std::endl;
                 AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node));
-                if (l->parse(it->first,connections[i])) ConnectionLoading::add(l);
+                if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
                 else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
             }
         } else if (auto p = node->getParam(it->first)) {

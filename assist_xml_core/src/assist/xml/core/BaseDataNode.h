@@ -2,20 +2,17 @@
 
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/xml/ConnectionLoading.h>
 #include <assist/xml/core/BaseNode.h>
 
 namespace assist::xml {
 
-static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
-#ifdef NOINPUT
-    auto & input = c->getInputs();
+static void save_value(core::BaseDataNode * c, TreeElement * parent) {
 
-    if (input.size()) {
-        std::string path;
-        for (auto it = input.cbegin();it!=input.cend();it++) {
-            path+=ConnectionLoading::getPath(*it);
-        }
+    if (c->getInput()) {
+        std::string path = BaseConnectionLoading::getPath(c->getInput());
+//        for (auto it = input.cbegin();it!=input.cend();it++) {
+//            path+=ConnectionLoading::getPath(*it);
+//        }
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
         parent->setAttribute("value",c->getLoadedStringValue());
@@ -26,12 +23,11 @@ static void save_value(core::BaseDataNode * c, TreeElement::SPtr parent) {
         if (value == c->getDefaultValueString()) return;
         parent->setAttribute("value",value);
     }
-#endif
 }
 
-static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {
+static bool save(core::BaseDataNode * c, TreeElement * parent) {
     // component->setAttribute(c->getName(), value);
-    TreeElement::SPtr data = TreeElement::create(c->getClassName());
+    TreeElement * data = parent->createChild(c->getClassName());
 
     if (! std::string(c->getTemplateName()).empty()) data->setAttribute("template",c->getTemplateName());
     if (! std::string(c->getNamespaceName()).empty()) data->setAttribute("namespace",c->getNamespaceName());
@@ -41,14 +37,13 @@ static bool save(core::BaseDataNode * c, TreeElement::SPtr parent) {
         xml::XMLFactory::save(*it,data);
     }
 
-    parent->insertEndChild(data);
     return true;
 }
 
-static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
+static bool load(core::BaseDataNode * data, TreeElement * parent) {
     if (parent->Value() == "ConnectionLoading") {
 //        std::cout << "CONNECTION INPUT" << std::endl;
-        return ConnectionLoading::connect_input(data,parent);
+        return connect_input(data,parent);
     }
 
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
@@ -56,9 +51,9 @@ static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
         if (it->first == "template") continue;
 
         if (it->first == "value") {
-            if (it->second[0] == ConnectionLoading::linkStr()[0]) { //steal_connections
+            if (it->second[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
                 AssistConnectionLoading::SPtr l(new AssistConnectionLoading(data));
-                if (l->parse(it->first,it->second)) ConnectionLoading::add(l);
+                if (l->parse(it->first,it->second)) parent->getRoot()->add_connection(l);
             } else {
                 std::string value(parent->Attribute("value"));
                 data->setValueString(value.c_str());
@@ -75,7 +70,7 @@ static bool load(core::BaseDataNode * data, TreeElement::SPtr parent) {
 }
 
 
-// void load_value(helper::TreeElement::SPtr e) {
+// void load_value(helper::TreeElement * e) {
 //     m_loaded = e;
 
 //     if (e->Attribute("value")) {

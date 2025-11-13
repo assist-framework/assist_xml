@@ -16,8 +16,8 @@ class XMLFactory {
 public:
 
     typedef std::shared_ptr<XMLFactory> SPtr;
-    typedef bool (*Save_func )(void *,TreeElement::SPtr);
-    typedef bool (*Load_func )(void *,TreeElement::SPtr);
+    typedef bool (*Save_func )(void *,TreeElement *);
+    typedef bool (*Load_func )(void *,TreeElement *);
 
     static XMLFactory * getRoot();
 
@@ -25,8 +25,8 @@ public:
     const std::type_info& getType() const { return m_type; }
 
     template<class T>
-    static int add(bool (*save_func )(T *,TreeElement::SPtr),
-                   bool (*load_func )(T *,TreeElement::SPtr)) {
+    static int add(bool (*save_func )(T *,TreeElement *),
+                   bool (*load_func )(T *,TreeElement *)) {
         getRoot()->add(typeid(T),(Save_func) save_func,(Load_func) load_func);
         return 0;
     }
@@ -45,33 +45,33 @@ public:
     }
 
     template<class T>
-    static inline bool save(T * data,TreeElement::SPtr src) {
+    static inline bool save(T * data,TreeElement * src) {
         const std::type_info & real_type = typeid(*data);
         void * real_data = core::helper::AbiCast::abi_dynamic_cast(data,typeid(T),real_type);
         return save(real_data,real_type,src);
     }
 
     template<class T>
-    static inline bool load(T * data,TreeElement::SPtr src) {
+    static inline bool load(T * data,TreeElement * src) {
         const std::type_info & real_type = typeid(*data);
         void * real_data = core::helper::AbiCast::abi_dynamic_cast(data,typeid(T),real_type);
         return load(real_data,real_type,src);
     }
 
     template<class T>
-    static inline bool save(std::shared_ptr<T> data,TreeElement::SPtr src) { return save(data.get(),src); }
+    static inline bool save(std::shared_ptr<T> data,TreeElement * src) { return save(data.get(),src); }
 
     template<class T>
-    static inline bool load(std::shared_ptr<T> data,TreeElement::SPtr src) { return load(data.get(),src); }
+    static inline bool load(std::shared_ptr<T> data,TreeElement * src) { return load(data.get(),src); }
 
     // template<class T1,class T2>
-    // static inline bool save_super(T2 * data,TreeElement::SPtr src) { return save<T1>((T1*) data,src); }
+    // static inline bool save_super(T2 * data,TreeElement * src) { return save<T1>((T1*) data,src); }
 
     // template<class T1,class T2>
-    // static inline bool load_super(T2 * data,TreeElement::SPtr src) { return load<T1>((T1*) data,src); }
+    // static inline bool load_super(T2 * data,TreeElement * src) { return load<T1>((T1*) data,src); }
 
 // private:
-    static inline bool save(void * data,const std::type_info & t,TreeElement::SPtr root) {
+    static inline bool save(void * data,const std::type_info & t,TreeElement * root) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
                 return (*it)->doSave(data,t,root);
@@ -82,7 +82,7 @@ public:
         return false;
     }
 
-    static bool load(void * data,const std::type_info & t,TreeElement::SPtr src) {
+    static bool load(void * data,const std::type_info & t,TreeElement * src) {
         for (auto it=getRoot()->m_childs.cbegin();it!=getRoot()->m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
                 return (*it)->doLoad(data,t,src);
@@ -117,7 +117,7 @@ private:
         else if (canUpCast(type,getType())) insert_child(type,s,l);
     }
 
-    bool doSave(void * data,const std::type_info & t,TreeElement::SPtr src) {
+    bool doSave(void * data,const std::type_info & t,TreeElement * src) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
                 return (*it)->doSave(data,t,src);
@@ -133,7 +133,7 @@ private:
         return m_save_func(data_cast,src);
     }
 
-    bool doLoad(void * data,const std::type_info & t,TreeElement::SPtr src) {
+    bool doLoad(void * data,const std::type_info & t,TreeElement * src) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if ((*it)->canCast(t)) {
                 return (*it)->doLoad(data,t,src);

@@ -4,36 +4,32 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/xml/ConnectionLoading.h>
-#include <assist/xml/core/ContextXMLLoad.h>
 
 namespace assist::xml {
 
-static bool save(core::Context * c, TreeElement::SPtr root) {
-//    TreeElement::SPtr root = TreeElement::create("Node");
+static bool save(core::Context * c, TreeElement * root) {
+//    TreeElement * root = TreeElement::create("Node");
 
     std::set<std::string> plugins;
     assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
 
     //plugins
     for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
-        TreeElement::SPtr plugin=TreeElement::create("RequiredPlugin");
+        TreeElement * plugin=root->createChild("RequiredPlugin");
         plugin->setAttribute("plugin",it->c_str());
-        root->insertEndChild(plugin);
     }
 
-    root->insertEndChild(NewLineTreeElement::create());
+    root->addNewline();
 
     //data
     if (c->getDatas().size()) {
-        TreeElement::SPtr datanode = TreeElement::create("DataNode");
+        TreeElement * datanode = root->createChild("DataNode");
         for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
             xml::XMLFactory::save(*it,datanode);
         }
-        root->insertEndChild(datanode);
     }
 
-    root->insertEndChild(NewLineTreeElement::create());
+    root->addNewline();
 
     //other
     for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
@@ -47,7 +43,7 @@ static bool save(core::Context * c, TreeElement::SPtr root) {
     return true;
 }
 
-static void load_data(core::Context * c, TreeElement::SPtr e) {
+static void load_data(core::Context * c, TreeElement * e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -65,7 +61,7 @@ static void load_data(core::Context * c, TreeElement::SPtr e) {
    xml::XMLFactory::load(dataNode,e);
 }
 
-static void load_node(core::Context * c, TreeElement::SPtr e) {
+static void load_node(core::Context * c, TreeElement * e) {
    assist::core::BaseObjectDescription arg;
 
    arg.className = e->Value();
@@ -84,10 +80,10 @@ static void load_node(core::Context * c, TreeElement::SPtr e) {
    xml::XMLFactory::load(obj,e);
 }
 
-static bool load(core::Context * c, TreeElement::SPtr rootElement) {
+static bool load(core::Context * c, TreeElement * rootElement) {
     //load plugins
     for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
-        TreeElement::SPtr e = *it;
+        TreeElement * e = (*it);
 
        // get the name attribute of student
        if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -98,7 +94,7 @@ static bool load(core::Context * c, TreeElement::SPtr rootElement) {
 
     //Second pass (creation of data)
     for (unsigned i=0;i<rootElement->childs().size();i++) {
-        TreeElement::SPtr e = rootElement->childs()[i];
+        TreeElement * e = rootElement->childs()[i];
 
         if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
 
@@ -111,7 +107,7 @@ static bool load(core::Context * c, TreeElement::SPtr rootElement) {
 
     //Last pass (creation of every node)
     for (unsigned i=0;i<rootElement->childs().size();i++) {
-        TreeElement::SPtr e = rootElement->childs()[i];
+        TreeElement * e = rootElement->childs()[i];
 
         if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
         if(std::string(e->Value()) == std::string("DataNode")) continue;

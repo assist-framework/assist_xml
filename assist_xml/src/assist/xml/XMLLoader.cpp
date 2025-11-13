@@ -8,7 +8,7 @@
 namespace assist::xml {
 
 
-static void recursive_load_from_xml(TreeElement::SPtr &root, TiXmlElement *rootElement)
+static void recursive_load_from_xml(TreeElement * root, TiXmlElement *rootElement)
 {
     for (const TiXmlAttribute *attr = rootElement->FirstAttribute(); attr != 0; attr = attr->Next())
     {
@@ -17,9 +17,8 @@ static void recursive_load_from_xml(TreeElement::SPtr &root, TiXmlElement *rootE
 
     for (TiXmlElement *e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement())
     {
-        TreeElement::SPtr child = TreeElement::create(e->Value());
+        TreeElement * child = root->createChild(e->Value());
         recursive_load_from_xml(child, e);
-        root->insertEndChild(child);
     }
 }
 
@@ -50,7 +49,7 @@ std::string XmlLoader::version(const std::string &filename)
     return std::string(decl->Version());
 }
 
-TreeElement::SPtr XmlLoader::load_document(const std::string filename)
+RootTreeElement::SPtr XmlLoader::load_document(const std::string filename)
 {
     TiXmlDocument doc;
     if (!doc.LoadFile(filename))
@@ -61,12 +60,12 @@ TreeElement::SPtr XmlLoader::load_document(const std::string filename)
     TiXmlElement *rootElement = doc.RootElement();
     if (rootElement == NULL)
         return NULL;
-    auto root = TreeElement::create(rootElement->Value());
-    recursive_load_from_xml(root, rootElement);
+    auto root = RootTreeElement::create(rootElement->Value());
+    recursive_load_from_xml(root.get(), rootElement);
     return root;
 }
 
-static void recursive_save_to_xml(const TreeElement::SPtr &root, TiXmlElement *rootXml)
+static void recursive_save_to_xml(const TreeElement * root, TiXmlElement *rootXml)
 {
     for (auto it = root->attributes().cbegin(); it != root->attributes().cend(); it++)
     {
@@ -75,14 +74,14 @@ static void recursive_save_to_xml(const TreeElement::SPtr &root, TiXmlElement *r
 
     for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
     {
-        TreeElement::SPtr e = *it;
+        TreeElement * e = (*it);
 
-        if (std::dynamic_pointer_cast<CommentTreeElement>(e))
+        if (dynamic_cast<CommentTreeElement*>(e))
         {
             TiXmlComment t(e->Value().c_str());
             rootXml->InsertEndChild(t);
         }
-        else if (std::dynamic_pointer_cast<NewLineTreeElement>(e))
+        else if (dynamic_cast<NewLineTreeElement*>(e))
         {
 
             class TiXmlNewLine : public TiXmlText
@@ -114,7 +113,7 @@ static void recursive_save_to_xml(const TreeElement::SPtr &root, TiXmlElement *r
     }
 }
 
-bool XmlLoader::save_document(TreeElement::SPtr root, const std::string filename)
+bool XmlLoader::save_document(RootTreeElement::SPtr root, const std::string filename)
 {
     TiXmlDocument xmlDoc;
 
@@ -123,7 +122,7 @@ bool XmlLoader::save_document(TreeElement::SPtr root, const std::string filename
 
 
     TiXmlElement node(root->Value().c_str());
-    recursive_save_to_xml(root, &node);
+    recursive_save_to_xml(root.get(), &node);
     xmlDoc.InsertEndChild(node);
 
     // // ignore first level

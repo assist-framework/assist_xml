@@ -5,14 +5,14 @@
 
 namespace assist::xml {
 
-bool save(core::ParamsContainer * c, TreeElement::SPtr component) {
+bool save(core::ParamsContainer * c, TreeElement * component) {
     for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
         xml::XMLFactory::save(*it,component);
     }
     return true;
 }
 
-bool load(core::ParamsContainer * c, TreeElement::SPtr parent) {
+bool load(core::ParamsContainer * c, TreeElement * parent) {
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (auto p = c->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);

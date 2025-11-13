@@ -23,7 +23,7 @@ static inline int assist_main(int argc, char* argv[]) {
     {
         assist::core::helper::FileRepository::setScenePath(argv[1]);
 
-        assist::xml::TreeElement::SPtr loaded = assist::xml::XmlLoader::load_document(argv[1]);
+        assist::xml::TreeElement * loaded = assist::xml::XmlLoader::load_document(argv[1]);
         if (! loaded) {
             std::cerr << "Cannot read flow file : " << argv[1] << std::endl;
             return 1;
@@ -51,7 +51,7 @@ static inline int assist_main(int argc, char* argv[]) {
                        assist::core::helper::FileRepository::fileName(argv[1]) + std::string(".view");
         }
 
-        TreeElement::SPtr loaded_view = assist::xml::XmlLoader::load_document(viewfile);
+        TreeElement * loaded_view = assist::xml::XmlLoader::load_document(viewfile);
         if (loaded_view) {
             auto new_view = compat.convert_view(loaded_view);
             assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),new_view);

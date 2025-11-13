@@ -12,7 +12,6 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/Context.h>
-#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml {
 
@@ -24,34 +23,31 @@ public:
     static std::string version(const std::string &filename);
 
 
-    static TreeElement::SPtr load_document(const std::string filename);
+    static RootTreeElement::SPtr load_document(const std::string filename);
 
-    static bool save_document(TreeElement::SPtr root, const std::string filename);
+    static bool save_document(RootTreeElement::SPtr root, const std::string filename);
 
 };
 
 static inline bool load_context_model(const std::string & filename) {
-    TreeElement::SPtr loaded = XmlLoader::load_document(filename);
+    RootTreeElement::SPtr loaded = XmlLoader::load_document(filename);
     if (! loaded) {
         std::cerr << "Cannot read flow file : " << filename << std::endl;
         return false;
     }
 
-    auto connection_loading = ConnectionLoading::allocate();
-
     assist::core::helper::FileRepository::setScenePath(filename);
 
     assist::core::Context::getRootContext()->clear();
 
-    bool success = XMLFactory::load(assist::core::Context::getRootContext(),loaded);
+    bool success = XMLFactory::load(assist::core::Context::getRootContext(),loaded.get());
 
     if (! success) {
         std::cerr << "Context not loaded" << std::endl;
         return false;
     }
 
-    ConnectionLoading::load_connections();
-    connection_loading = NULL;
+    loaded->load_connections();
 
     //Last pass to initialize the datas
     // initializeDataFromXML(rootElement);
@@ -71,18 +67,18 @@ static inline bool load_context_view() {
                    assist::core::helper::FileRepository::fileName(filename) + std::string(".view");
     }
 
-    TreeElement::SPtr loaded_view = assist::xml::XmlLoader::load_document(viewfile);
+    RootTreeElement::SPtr loaded_view = assist::xml::XmlLoader::load_document(viewfile);
     if (! loaded_view) {
         std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
         return false;
     }
 
-    return assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),loaded_view);
+    return assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),loaded_view.get());
 }
 
 static inline bool save_context_model(const std::string &filename) {
-    TreeElement::SPtr root = TreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
-    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root);
+    RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
+    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root.get());
 
     if (!saved)
     {
@@ -118,9 +114,9 @@ static inline bool save_context_view() {
                    core::helper::FileRepository::fileName(filename) + std::string(".view");
     }
 
-    TreeElement::SPtr view = TreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
+    RootTreeElement::SPtr view = RootTreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
 
-    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view);
+    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view.get());
     if (!saved_view) {
         std::cerr << "Cannot save View Context" << std::endl;
         return false;

@@ -9,13 +9,18 @@
 #include <ostream>
 #include <sstream>
 
+namespace assist::core {
+
+class BaseConnectable;
+
+}
+
 namespace assist::xml {
+
+class RootTreeElement;
 
 class TreeElement {
 public:
-    typedef std::shared_ptr<TreeElement> SPtr;
-    typedef std::vector<SPtr> ChildElements;
-
     virtual ~TreeElement() {}
 
     const std::string & Value() const { return m_value; }
@@ -30,20 +35,21 @@ public:
         return NULL;
     }
 
-    const ChildElements & childs() const { return m_childs; }
+    const std::vector<TreeElement*> & childs() const { return m_childs; }
 
-    const SPtr findFirstChild(const std::string & value) const {
+    const TreeElement * findFirstChild(const std::string & value) const {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if ((*it)->Value() == value)
-                return *it;
+                return (*it);
         }
         return NULL;
     }
 
-    void removeChild(SPtr c) {
-        for (auto it=m_childs.begin();it!=m_childs.end();it++) {
-            if ((*it) == c) {
-                m_childs.erase(it);
+    void removeChild(TreeElement * c) {
+        for (unsigned i=0;i<m_childs.size();i++) {
+            if (m_childs[i] == c) {
+                m_childs.erase(m_childs.begin() + i);
+                m_childs_sptr.erase(m_childs_sptr.begin() + i);
                 return;
             }
         }
@@ -71,70 +77,122 @@ public:
         ss >> v;
     }
 
-    inline void insertEndChild(SPtr child) {
+    TreeElement * createChild(const std::string & name) {
+        TreeElement * child = new TreeElement(name);
+        child->m_root = m_root;
+        child->m_parent = this;
         m_childs.push_back(child);
-        child->m_parent = m_this;
+        m_childs_sptr.push_back(std::shared_ptr<TreeElement>(child));
+        return child;
     }
 
-    static inline TreeElement::SPtr create(const std::string & name) {
-        TreeElement::SPtr res(new TreeElement(name));
-        res->m_this = res;
-        return res;
-    }
+    inline void addNewline();
 
-    TreeElement::SPtr getRoot() {
-        TreeElement::SPtr root = m_this.lock();
-        while (auto p = root->m_parent.lock()) {
-            root = p;
-        }
-        return root;
-    }
+    virtual RootTreeElement * getRoot() { return m_root; }
 
-    void setValue(const std::string & v) {
-        m_value = v;
-    }
-
-    void setThis(std::weak_ptr<TreeElement> t) { m_this = t; }
+    void setValue(const std::string & v) { m_value = v; }
 
 protected:
     std::string m_value;
     std::map<std::string,std::string> m_attributes;
-    ChildElements m_childs;
+    std::vector<TreeElement*> m_childs;
+    std::vector<std::shared_ptr<TreeElement> > m_childs_sptr;
 
-    std::weak_ptr<TreeElement> m_this;
-    std::weak_ptr<TreeElement> m_parent;
+    RootTreeElement * m_root;
+    TreeElement * m_parent;
 
     TreeElement(const std::string & v)
     : m_value(v)
-    , m_this(std::weak_ptr<TreeElement>())
-    , m_parent(std::weak_ptr<TreeElement>())
     {}
 
 };
 
+class ConnectionLoadingElement : public TreeElement {
+public:
+    typedef std::shared_ptr<ConnectionLoadingElement> SPtr;
+
+private:
+    friend class BaseConnectionLoading;
+
+    ConnectionLoadingElement()
+    : TreeElement("ConnectionLoading") {}
+};
+
+class BaseConnectionLoading {
+    friend class RootTreeElement;
+public:
+    typedef std::shared_ptr<BaseConnectionLoading> SPtr;
+
+    BaseConnectionLoading()
+    : m_loaded(false){}
+
+    virtual bool load() = 0;
+
+    virtual std::string toString() = 0;
+
+    bool isLoaded() { return m_loaded; }
+
+    static ConnectionLoadingElement::SPtr createFromLink(const std::string & val);
+
+    static std::vector<std::string> splitLinks(const std::string& input);
+
+    static inline std::string linkStr() { return "~"; }
+
+    static std::string getPath(core::BaseConnectable * c);
+
+protected:
+   bool m_loaded;
+};
+
+class RootTreeElement : public TreeElement {
+public:
+    typedef std::shared_ptr<RootTreeElement> SPtr;
+
+    static inline std::shared_ptr<RootTreeElement> create(const std::string & name) {
+        RootTreeElement * res = new RootTreeElement(name);
+        res->m_root = res;
+        res->m_parent = NULL;
+        return std::shared_ptr<RootTreeElement>(res);
+    }
+
+    std::vector<BaseConnectionLoading::SPtr> & getConnections() { return m_connections; }
+
+    void add_connection(BaseConnectionLoading::SPtr l) { m_connections.push_back(l); }
+
+//    bool connect_input(core::BaseConnectable * c, TreeElement * component);
+
+//    bool connect_output(core::BaseConnectable * c, TreeElement * component);
+
+//    bool save_input_links(core::BaseConnectable * c,TreeElement * component);
+
+//    bool save_output_links(core::BaseConnectable * c,TreeElement * component);
+
+    void load_connections();
+
+private:
+    RootTreeElement(const std::string & s) : TreeElement(s) {}
+
+    std::vector<BaseConnectionLoading::SPtr> m_connections;
+};
 
 class CommentTreeElement : public TreeElement {
-public:
-    static inline TreeElement::SPtr create(const std::string & name) {
-        TreeElement::SPtr res(new CommentTreeElement(name));
-        res->setThis(res);
-        return res;
-    }
 private:
     CommentTreeElement(const std::string & s) : TreeElement(s) {}
 };
 
 class NewLineTreeElement : public TreeElement {
-public:
-    static inline TreeElement::SPtr create() {
-        TreeElement::SPtr res(new NewLineTreeElement());
-        res->setThis(res);
-        return res;
-    }
+    friend class TreeElement;
 private:
     NewLineTreeElement() : TreeElement("") {}
 };
 
+void TreeElement::addNewline() {
+    NewLineTreeElement * elmt = new NewLineTreeElement();
+    elmt->m_root = m_root;
+    elmt->m_parent = this;
+    m_childs.push_back(elmt);
+    m_childs_sptr.push_back(std::shared_ptr<TreeElement>(elmt));
+}
 
 template<>
 inline void TreeElement::getAttribute<std::string>(const std::string & key,std::string & v) {

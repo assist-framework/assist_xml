@@ -4,7 +4,6 @@
 #include <vector>
 #include <functional>
 #include <assist/xml/XmlLoader.h>
-#include <assist/xml/ConnectionLoading.h>
 #include <assist/sofaplugin/SofaRoot.h>
 #include <assist/core/helper/NameDecoder.h>
 #include <assist/visual/NodeEditor.h>
@@ -103,7 +102,7 @@ public:
 
     typedef std::shared_ptr<OldConnection> SPtr;
 
-    OldConnection(TreeElement::SPtr c, std::map<size_t,InternalNode::SPtr> & m)
+    OldConnection(TreeElement * c, std::map<size_t,InternalNode::SPtr> & m)
     : m_connection(c)
     , m_map(m) {}
 
@@ -182,7 +181,7 @@ public:
 
 
 private:
-    TreeElement::SPtr m_connection;
+    TreeElement * m_connection;
     std::map<size_t,InternalNode::SPtr> & m_map;
     std::string m_error;
 };
@@ -194,7 +193,7 @@ public:
     typedef std::shared_ptr<XMLCompatibility> SPtr;
 
 
-    void load_data(TreeElement::SPtr e) {
+    void load_data(TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        e->getAttribute("classname",arg.className);
@@ -219,7 +218,7 @@ public:
        xml::XMLFactory::load(dataNode,e);
     }
 
-    void load_node(TreeElement::SPtr e) {
+    void load_node(TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -254,7 +253,7 @@ public:
     //Affect a default name to component if it's not in the XML
     //Warning : not shur it's exactly the SOFA algo
     //For instance if you have several components in the same node, some with names other not, it's not guarentee it will work
-    void parse_sofa_name(std::map<std::string,unsigned> & map, TreeElement::SPtr e) {
+    void parse_sofa_name(std::map<std::string,unsigned> & map, TreeElement * e) {
         if (e->Value() == "Node") {
             std::map<std::string,unsigned> tmp_name;
             for (auto it = e->childs().cbegin();it!=e->childs().cend();it++)    {
@@ -335,7 +334,7 @@ public:
         }
     }
 
-    void load_sofa_connection(TreeElement::SPtr e) {
+    void load_sofa_connection(TreeElement * e) {
         for (unsigned i=0;i<e->childs().size();i++) {
             if(e->childs()[i]->Value() != "Connection") {
                 std::cerr << "Cannot read internal connection with value " << e->childs()[i]->Value() << std::endl;
@@ -347,7 +346,7 @@ public:
         }
     }
 
-    void load_sofa(TreeElement::SPtr e) {
+    void load_sofa(TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -392,10 +391,10 @@ public:
     }
 
 
-    void load_model(TreeElement::SPtr rootElement) {
+    void load_model(TreeElement * rootElement) {
         //load plugins
         for (auto it=rootElement->childs().cbegin();it!=rootElement->childs().cend();it++) {
-            TreeElement::SPtr e = *it;
+            TreeElement * e = *it;
 
            // get the name attribute of student
            if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -406,7 +405,7 @@ public:
 
         //Second pass (creation of data)
         for (unsigned i=0;i<rootElement->childs().size();i++) {
-            TreeElement::SPtr e = rootElement->childs()[i];
+            TreeElement * e = rootElement->childs()[i];
 
             if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
 
@@ -417,7 +416,7 @@ public:
 
         //Last pass (creation of every node)
         for (unsigned i=0;i<rootElement->childs().size();i++) {
-            TreeElement::SPtr e = rootElement->childs()[i];
+            TreeElement * e = rootElement->childs()[i];
 
             if (std::string(e->Value()) == std::string("RequiredPlugin")) continue;
             if(std::string(e->Value()) == std::string("DataNode")) continue;
@@ -431,7 +430,7 @@ public:
 //        core::Context::getRootContext()->initContext();
     }
 
-    TreeElement::SPtr convert_node_ed(TreeElement::SPtr loaded) {
+    TreeElement * convert_node_ed(TreeElement * loaded) {
         auto res = TreeElement::create("NodeEditor");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             auto e = *it;
@@ -460,7 +459,7 @@ public:
         return res;
     }
 
-    TreeElement::SPtr convert_customgui(TreeElement::SPtr loaded) {
+    TreeElement * convert_customgui(TreeElement * loaded) {
         auto res = TreeElement::create("CustomGui");
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
             if ((*it)->Value() == "GLRenderingFrame") {
@@ -473,7 +472,7 @@ public:
         return res;
     }
 
-    TreeElement::SPtr convert_view(TreeElement::SPtr loaded) {
+    TreeElement * convert_view(TreeElement * loaded) {
         auto res = TreeElement::create("Node");
 
         for (auto it=loaded->childs().cbegin();it!=loaded->childs().cend();it++) {
