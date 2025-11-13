@@ -25,28 +25,137 @@ void RootTreeElement::load_connections() {
    }
 }
 
+
+
+//ConnectionLoadingElement::SPtr BaseConnectionLoading::createFromLink(const std::string & val) {
+//    auto n = val.find('.');
+//    if (n==val.npos) {
+//        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
+//        res->setAttribute("pin",val.substr(1));
+//        return res;
+//    } else {
+//        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
+//        std::string name_node_dst = val.substr(1,n-1);
+//        std::string name_pin_dst = val.substr(n+1);
+
+//        res->setAttribute("owner",name_node_dst);
+//        res->setAttribute("pin",name_pin_dst);
+//        return res;
+//    }
+//}
+
+
+
+//bool BaseConnectionLoading::connect_input(core::BaseConnectable * c, TreeElement * component) {
+//    if (component->Value() != "ConnectionLoading") {
+////            std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
+//        return false;
+//    }
+
+//    if (component->Attribute("owner")) {
+//        std::string owner(component->Attribute("owner"));
+//        std::string pin(component->Attribute("pin"));
+
+//        auto dst_node = core::Context::getRootContext()->getNode(owner);
+//        if (dst_node == NULL) {
+//            std::cerr << "No dest node " << owner << std::endl;
+//            return false;
+//        }
+
+//#ifdef NOINPUT
+//        auto c_dest = dst_node->getConnectable(pin);
+//        if (c_dest==NULL) {
+//            std::cerr << "No connectable input " << pin << std::endl;
+//            return false;
+//        }
+//        if (c->canAddInput(c_dest)) {
+//            c->addInput(c_dest);
+//            return true;
+//        }
+
+//        if (c_dest->canAddOutput(c)) {
+//            c_dest->addOutput(c);
+//            return true;
+//        }
+//#endif
+//    } else {
+//        std::string pin(component->Attribute("pin"));
+//        auto dst_node = core::Context::getRootContext()->getData(pin).lock();
+//        if (dst_node == NULL) return false;
+//#ifdef NOINPUT
+//        if (c->canAddInput(dst_node.get())) {
+//            c->addInput(dst_node.get());
+//            return true;
+//        }
+
+//        if (dst_node->canAddOutput(c)) {
+//            dst_node->addOutput(c);
+//            return true;
+//        }
+//#endif
+//    }
+
+//    return false;
+//}
+
+//bool BaseConnectionLoading::connect_output(core::BaseConnectable * c, TreeElement * component) {
+//    if (component->Value() != "ConnectionLoading") {
+//        std::cerr << "Cannot load connection " <<  component->Value() << " you must use the connectionloading system" << std::endl;
+//        return false;
+//    }
+
+//    if (component->Attribute("owner")) {
+//        std::string owner(component->Attribute("owner"));
+//        std::string pin(component->Attribute("pin"));
+
+//        auto dst_node = core::Context::getRootContext()->getNode(owner);
+//        if (dst_node == NULL) {
+//            std::cerr << "No dest node " << owner << std::endl;
+//            return false;
+//        }
+
+//#ifdef NOINPUT
+//        auto c_dest = dst_node->getConnectable(pin);
+//        if (c_dest==NULL) {
+//            std::cerr << "No connectable input " << pin << std::endl;
+//            return false;
+//        }
+//        if (c->canAddOutput(c_dest)) {
+//            c->addOutput(c_dest);
+//            return true;
+//        }
+
+//        if (c_dest->canAddInput(c)) {
+//            c_dest->addInput(c);
+//            return true;
+//        }
+//#endif
+//    } else {
+//        std::string pin(component->Attribute("pin"));
+//        auto dst_node = core::Context::getRootContext()->getData(pin).lock();
+//        if (dst_node == NULL) return false;
+//#ifdef NOINPUT
+//        if (c->canAddOutput(dst_node.get())) {
+//            c->addOutput(dst_node.get());
+//            return true;
+//        }
+
+//        if (dst_node->canAddInput(c)) {
+//            dst_node->addInput(c);
+//            return true;
+//        }
+//#endif
+//    }
+
+//    return false;
+//}
+
+
 std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
     if (auto node = dynamic_cast<core::BaseDataNode*>(c)) {
         return BaseConnectionLoading::linkStr() + node->getName();
     } else {
         return BaseConnectionLoading::linkStr() + c->getOwnerPath() + "." + c->getName();
-    }
-}
-
-ConnectionLoadingElement::SPtr BaseConnectionLoading::createFromLink(const std::string & val) {
-    auto n = val.find('.');
-    if (n==val.npos) {
-        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
-        res->setAttribute("pin",val.substr(1));
-        return res;
-    } else {
-        auto res = ConnectionLoadingElement::SPtr(new ConnectionLoadingElement());
-        std::string name_node_dst = val.substr(1,n-1);
-        std::string name_pin_dst = val.substr(n+1);
-
-        res->setAttribute("owner",name_node_dst);
-        res->setAttribute("pin",name_pin_dst);
-        return res;
     }
 }
 

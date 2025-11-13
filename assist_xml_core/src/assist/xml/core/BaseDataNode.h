@@ -8,11 +8,8 @@ namespace assist::xml {
 
 static void save_value(core::BaseDataNode * c, TreeElement * parent) {
 
-    if (c->getInput()) {
-        std::string path = BaseConnectionLoading::getPath(c->getInput());
-//        for (auto it = input.cbegin();it!=input.cend();it++) {
-//            path+=ConnectionLoading::getPath(*it);
-//        }
+    if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
+        std::string path = BaseConnectionLoading::getPath(link);
         parent->setAttribute("value",path);
     } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
         parent->setAttribute("value",c->getLoadedStringValue());
@@ -40,12 +37,23 @@ static bool save(core::BaseDataNode * c, TreeElement * parent) {
     return true;
 }
 
+core::NamedObject * getNamedObject(core::BaseDataNode * c,const std::string & name) {
+    if (core::BaseDataNode * link = dynamic_cast<core::BaseDataNode *>(c)) {
+        if (name == "value") return link;
+        if (name == link->getName()) return link;
+    }
+
+    return NULL;
+}
+
+
 static bool load(core::BaseDataNode * data, TreeElement * parent) {
+#ifdef NOINPUT
     if (parent->Value() == "ConnectionLoading") {
 //        std::cout << "CONNECTION INPUT" << std::endl;
         return connect_input(data,parent);
     }
-
+#endif
     for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
         if (it->first == "namespace") continue;
         if (it->first == "template") continue;
@@ -60,7 +68,7 @@ static bool load(core::BaseDataNode * data, TreeElement * parent) {
             }
         } else if (auto p = data->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = data->getNamedObject(it->first)) {
+        } else if (auto n = getNamedObject(data,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;

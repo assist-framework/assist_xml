@@ -18,18 +18,19 @@ public:
     {}
 
     bool parse(const std::string & key,const std::string & val) {
-        m_val_error = val;
-        if (m_node == NULL) return false;
+//        m_val_error = val;
+//        if (m_node == NULL) return false;
 
-        m_pin = dynamic_cast<core::BaseConnectable *>(m_node->getNamedObject(key));
+//        m_pin = dynamic_cast<core::BaseConnectable *>(m_node->getNamedObject(key));
 
-        if (m_pin == NULL) {
-            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
-            return false;
-        }
+//        if (m_pin == NULL) {
+//            std::cerr << "Node " << m_node->getName() << " (" << m_node->getClassName() << ") has no attribute "  << key << std::endl;
+//            return false;
+//        }
 
-        m_connection_loading = BaseConnectionLoading::createFromLink(val);
-        return m_connection_loading != NULL;
+//        m_connection_loading = BaseConnectionLoading::createFromLink(val);
+//        return m_connection_loading != NULL;
+        return false;
     }
 
     std::string toString() {
@@ -37,16 +38,26 @@ public:
     }
 
     bool load() {
-        return xml::XMLFactory::load(m_pin,m_connection_loading.get());
+//        return xml::XMLFactory::load(m_pin,m_connection_loading.get());
+        return false;
     }
 
 private:
    core::BaseNode * m_node;
    core::BaseConnectable * m_pin;
-   ConnectionLoadingElement::SPtr m_connection_loading;
+   const std::string m_xml;
    std::string m_val_error;
-
 };
+
+
+static BaseConnectionLoading::SPtr create_connection_loading(core::BaseNode * node, const std::string & key, const std::string & val) {
+
+
+//    AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node,connections[i]));
+//    if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
+    return NULL;
+}
+
 
 static std::map<std::string,std::set<std::string> > get_avail_template_namespace(const std::string & classname) {
     std::map<std::string,std::set<std::string> > res;
@@ -128,6 +139,28 @@ static bool save(core::BaseNode * node, TreeElement * parent) {
     return true;
 }
 
+
+//virtual core::NamedObject * getNamedObject(const std::string & name) override {
+//}
+
+core::NamedObject * getNamedObject(core::BaseNode * c,const std::string & name) {
+    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
+        if (auto res = link->getInputLink(name)) return res;
+        if (auto res = link->getOutputLink(name)) return res;
+        if (auto res = link->getInOutputLink(name)) return res;
+        if (auto res = link->getOutputSignal(name)) return res;
+        if (auto res = link->getDataListInput(name)) return res;
+        if (auto res = link->getDataOut(name)) return res;
+
+        for (unsigned i=0;i<link->getTasks().size();i++) {
+            core::NamedObject * input = link->getTasks()[i]->asInput()->getFromName(name);
+            if (input) return input;
+        }
+    }
+
+    return NULL;
+}
+
 static bool load(core::BaseNode * node, TreeElement * parent) {
     // AssistConnectionLoading::steal_connections(e,obj);
 
@@ -138,14 +171,12 @@ static bool load(core::BaseNode * node, TreeElement * parent) {
         auto connections=BaseConnectionLoading::splitLinks(it->second);
         if (!connections.empty()) {
             for (unsigned i=0;i<connections.size();i++) {
-//                std::cout << "C["<<connections[i] << "]" << std::endl;
-                AssistConnectionLoading::SPtr l(new AssistConnectionLoading(node));
-                if (l->parse(it->first,connections[i])) parent->getRoot()->add_connection(l);
+                if (auto l = create_connection_loading(node,it->first,connections[i])) parent->getRoot()->add_connection(l);
                 else std::cerr << "Cannot parse connection " << parent->Value() << " : " << it->first << "=\"" << connections[i] << "\"" << std::endl;
             }
         } else if (auto p = node->getParam(it->first)) {
             xml::XMLFactory::load(p,parent);
-        } else if (auto n = node->getNamedObject(it->first)) {
+        } else if (auto n = getNamedObject(node,it->first)) {
             xml::XMLFactory::load(n,parent);
         } else {
             std::cerr << node->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << node->getName() << std::endl;
@@ -153,6 +184,9 @@ static bool load(core::BaseNode * node, TreeElement * parent) {
     }
     return true;
 }
+
+
+
 
 }
 

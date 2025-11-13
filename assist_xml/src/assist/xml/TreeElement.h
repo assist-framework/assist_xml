@@ -107,17 +107,6 @@ protected:
 
 };
 
-class ConnectionLoadingElement : public TreeElement {
-public:
-    typedef std::shared_ptr<ConnectionLoadingElement> SPtr;
-
-private:
-    friend class BaseConnectionLoading;
-
-    ConnectionLoadingElement()
-    : TreeElement("ConnectionLoading") {}
-};
-
 class BaseConnectionLoading {
     friend class RootTreeElement;
 public:
@@ -132,13 +121,15 @@ public:
 
     bool isLoaded() { return m_loaded; }
 
-    static ConnectionLoadingElement::SPtr createFromLink(const std::string & val);
-
     static std::vector<std::string> splitLinks(const std::string& input);
 
     static inline std::string linkStr() { return "~"; }
 
     static std::string getPath(core::BaseConnectable * c);
+
+//    static bool connect_input(core::BaseConnectable * c, TreeElement * component);
+
+//    static bool connect_output(core::BaseConnectable * c, TreeElement * component);
 
 protected:
    bool m_loaded;
@@ -158,14 +149,6 @@ public:
     std::vector<BaseConnectionLoading::SPtr> & getConnections() { return m_connections; }
 
     void add_connection(BaseConnectionLoading::SPtr l) { m_connections.push_back(l); }
-
-//    bool connect_input(core::BaseConnectable * c, TreeElement * component);
-
-//    bool connect_output(core::BaseConnectable * c, TreeElement * component);
-
-//    bool save_input_links(core::BaseConnectable * c,TreeElement * component);
-
-//    bool save_output_links(core::BaseConnectable * c,TreeElement * component);
 
     void load_connections();
 
