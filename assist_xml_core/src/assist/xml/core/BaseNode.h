@@ -174,11 +174,15 @@ static bool save(core::BaseNode * node, TreeElement * parent) {
 //virtual core::NamedObject * getNamedObject(const std::string & name) override {
 //}
 
-core::BaseLocalTask * getTaskObject(core::BaseNode * c,const std::string & name) {
-    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
-        for (unsigned i=0;i<link->getTasks().size();i++) {
-            core::BaseLocalTask * input = link->getTasks()[i]->asInput()->getFromName(name);
-            if (input) return input;
+core::BaseTaskInput * getTaskObject(core::BaseNode * c,const std::string & name) {
+    if (core::TaskContainer * link = dynamic_cast<core::TaskContainer *>(c)) {
+        for (unsigned t=0;t<link->getTasks().size();t++) {
+            const auto & inputs = link->getTasks()[t]->getPolicy()->get_inputs();
+
+            for (unsigned i=0;i<inputs.size();i++) {
+                if (inputs[i]->getName() == name)
+                    return inputs[i];
+            }
         }
     }
 

@@ -3,6 +3,7 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/core/BaseNode.h>
+#include <assist/xml/SaveStatus.h>
 
 namespace assist::xml {
 
@@ -10,8 +11,10 @@ static void save_value(core::BaseDataNode * c, TreeElement * parent) {
     if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
         std::string path = BaseConnectionLoading::getPath(link);
         parent->setAttribute("value",path);
-    } else if (c->hasFlag(core::BaseDataNode::SAVE_XML)) {
-        parent->setAttribute("value",c->getLoadedStringValue());
+    }
+
+    if (auto s = c->internalData().get<SaveStatus>()) {
+        parent->setAttribute("value",s->getLoadedStringValue());
     } else {
         if (c->hasFlag(core::BaseDataNode::NO_SAVE)) return;
         if (c->getNbModification() == 0) return;

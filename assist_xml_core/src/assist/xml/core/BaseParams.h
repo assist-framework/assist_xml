@@ -2,12 +2,12 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/core/internaldata/SaveStatus.h>
+#include <assist/xml/SaveStatus.h>
 
 namespace assist::xml {
 
 bool save(core::BaseData * c, TreeElement * component) {
-    if (auto s = c->internalData().get<core::SaveStatus>()) {
+    if (auto s = c->internalData().get<SaveStatus>()) {
         std::ostringstream is;
         bool res = s->save(c,is);
         if (res) component->setAttribute(c->getName(), is.str());
