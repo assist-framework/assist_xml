@@ -27,7 +27,7 @@ public:
     template<class T>
     static int add(bool (*save_func )(T *,TreeElement *),
                    bool (*load_func )(T *,TreeElement *)) {
-        getRoot()->add(typeid(T),(Save_func) save_func,(Load_func) load_func);
+        getRoot()->add_root(typeid(T),(Save_func) save_func,(Load_func) load_func);
         return 0;
     }
 
@@ -104,17 +104,29 @@ private:
     , m_save_func(nullptr)
     , m_load_func(nullptr) {}
 
-    void add(const std::type_info & type, Save_func s,Load_func l) {
+
+    void add_child(const std::type_info & type, Save_func s,Load_func l) {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             XMLFactory::SPtr child = *it;
             if (canUpCast(type,child->getType())) {
-                child->add(type,s,l);
-                // return;
+                child->add_child(type,s,l);
             }
         }
 
-        if (this == this->getRoot()) insert_child(type,s,l);
-        else if (canUpCast(type,getType())) insert_child(type,s,l);
+        if (canUpCast(type,getType())) insert_child(type,s,l);
+    }
+
+    void add_root(const std::type_info & type, Save_func s,Load_func l) {
+        bool added = false;
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            XMLFactory::SPtr child = *it;
+            if (canUpCast(type,child->getType())) {
+                child->add_child(type,s,l);
+                added = true;
+            }
+        }
+
+        if (! added) insert_child(type,s,l);
     }
 
     bool doSave(void * data,const std::type_info & t,TreeElement * src) {
@@ -149,7 +161,18 @@ private:
         return m_load_func(data_cast,src);
     }
 
+    bool has_child(const std::type_info & type) const {
+        for (auto & c : m_childs) {
+            if (c->getType() == type)
+                return true;
+        }
+        return false;
+    }
+
     void insert_child(const std::type_info & type, Save_func s,Load_func l) {
+        if (type == getType()) return;
+        if (has_child(type)) return;
+
         //Add in current IOFactory
         XMLFactory::SPtr new_child(new XMLFactory(type,s,l));
 

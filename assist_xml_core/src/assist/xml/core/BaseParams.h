@@ -6,31 +6,58 @@
 
 namespace assist::xml {
 
-bool save(core::BaseData * c, TreeElement * component) {
-    if (auto s = c->internalData().get<SaveStatus>()) {
-        std::ostringstream is;
-        bool res = s->save(c,is);
-        if (res) component->setAttribute(c->getName(), is.str());
+namespace XML_BaseData {
+
+    bool save(core::BaseData * c, TreeElement * component) {
+        if (auto s = c->internalData().get<SaveStatus>()) {
+            std::ostringstream is;
+            bool res = s->save(c,is);
+            if (res) component->setAttribute(c->getName(), is.str());
+            return true;
+        }
+
+        if (c->getNbModification() == 0) return true;
+        std::string value = c->getValueString();
+        if (value == c->getDefaultValueString()) return true;
+
+        component->setAttribute(c->getName(), value);
+
         return true;
     }
 
-    if (c->getNbModification() == 0) return true;
-    std::string value = c->getValueString();
-    if (value == c->getDefaultValueString()) return true;
+    bool load(core::BaseData * c, TreeElement * parent) {
+        if (! parent->Attribute(c->getName())) {
+            std::cerr << "XML " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
+            return false;
+        }
 
-    component->setAttribute(c->getName(), value);
-
-    return true;
-}
-
-bool load(core::BaseData * c, TreeElement * parent) {
-    if (! parent->Attribute(c->getName())) {
-        std::cerr << "XML " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
+        std::string value = parent->Attribute(c->getName());
+        c->setValueString(value.c_str());
         return false;
     }
 
-    c->setValueString(parent->Attribute(c->getName()));
-    return false;
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
+}
+
+namespace XML_BaseParams {
+
+    bool save(core::BaseParams * c, TreeElement * component) {
+        return XML_BaseData::save(c,component);
+    }
+
+    bool load(core::BaseParams * c, TreeElement * parent) {
+        return XML_BaseData::load(c,parent);
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
 }
 
 }

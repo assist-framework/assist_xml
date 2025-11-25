@@ -27,6 +27,8 @@ public:
 
     const std::map<std::string,std::string> & attributes() const { return m_attributes; }
 
+    std::map<std::string,std::string> & attributes() { return m_attributes; }
+
     const char * Attribute(const std::string & n) const {
         auto it = m_attributes.find(n);
         if (it != m_attributes.cend()) {
@@ -59,6 +61,10 @@ public:
 
     void delAttribute(const std::string & key) {
         m_attributes.erase(key);
+    }
+
+    std::map<std::string,std::string>::iterator delAttribute(std::map<std::string,std::string>::iterator & it) {
+        return m_attributes.erase(it); // C++11+ returns next iterator
     }
 
     template<class T>

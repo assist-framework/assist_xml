@@ -1,0 +1,127 @@
+#pragma once
+
+#include <assist/core/model/links/Params.h>
+#include <assist/xml/XMLFactory.h>
+
+namespace assist::xml {
+
+
+namespace XML_ParamsContainer {
+
+    bool save(core::ParamsContainer * c, TreeElement * component) {
+        for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++)
+            xml::XMLFactory::save(*it,component);
+
+        return true;
+    }
+
+    bool load(core::ParamsContainer * container, TreeElement * parent) {
+        auto it=parent->attributes().begin();
+        while (it!=parent->attributes().end()) {
+            if (auto res = container->getParam(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else {
+                it++;
+            }
+        }
+
+        return true;
+    }
+
+//    static void initPlugin(void) __attribute__((constructor));
+//    static void initPlugin(void) {
+//        XMLFactory::add<core::ParamsContainer>(&save,&load);
+//    }
+
+}
+
+
+namespace XML_BaseLinkContainer {
+
+
+    static bool save(core::BaseLinkContainer * l, TreeElement * data) {
+        for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLFactory::save(l->getInputLinks()[i],data);
+        for (unsigned i=0;i<l->getDataListInputs().size();i++) xml::XMLFactory::save(l->getDataListInputs()[i],data);
+        for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLFactory::save(l->getDataOuts()[i],data);
+        for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLFactory::save(l->getInOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLFactory::save(l->getOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLFactory::save(l->getOutputSignals()[i],data);
+
+        return true;
+    }
+
+    static bool load(core::BaseLinkContainer * link, TreeElement * parent) {
+        auto it=parent->attributes().begin();
+
+        while (it!=parent->attributes().end()) {
+            if (auto res = link->getInputLink(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else if (auto res = link->getOutputLink(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else if (auto res = link->getInOutputLink(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else if (auto res = link->getOutputSignal(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else if (auto res = link->getDataListInput(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else if (auto res = link->getDataOut(it->first)) {
+                xml::XMLFactory::load(res,parent);
+                it = parent->delAttribute(it);
+            } else {
+                it++;
+            }
+        }
+
+        return true;
+    }
+
+//    static void initPlugin(void) __attribute__((constructor));
+//    static void initPlugin(void) {
+//        XMLFactory::add<core::BaseLinkContainer>(&save,&load);
+//    }
+}
+
+
+namespace XML_TaskContainer {
+
+    static bool save(core::TaskContainer * node, TreeElement * parent) {
+        for (unsigned i=0;i<node->getTasks().size();i++) {
+            auto task = node->getTasks()[i];
+
+
+            for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
+                xml::XMLFactory::save(task->getPolicy()->get_requirements()[j],parent);
+            }
+
+            for (unsigned j=0;j<task->getPolicy()->get_inputs().size();j++) {
+                xml::XMLFactory::save(task->getPolicy()->get_inputs()[j],parent);
+            }
+        }
+        return true;
+    }
+
+    static bool load(core::TaskContainer * node, TreeElement * parent) {
+        for (unsigned i=0;i<node->getTasks().size();i++) {
+            auto task = node->getTasks()[i];
+            for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
+                xml::XMLFactory::load(task->getPolicy()->get_requirements()[j],parent);
+            }
+
+            for (unsigned j=0;j<task->getPolicy()->get_inputs().size();j++) {
+                xml::XMLFactory::load(task->getPolicy()->get_inputs()[j],parent);
+            }
+        }
+        return true;
+    }
+
+}
+
+
+}
+

@@ -4,79 +4,180 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/xml/core/BaseParams.h>
+#include <assist/xml/core/ConnectionLoading.h>
 
 namespace assist::xml {
 
-static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
-    if (c->getLinked()) {
-        std::string link = BaseConnectionLoading::getPath(c->getLinked());
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
-}
+namespace XML_BaseDataLinkIn {
 
-static bool load(core::BaseDataLinkIn* /*c*/, TreeElement * /*component*/) {
-    return true;//BaseConnectionLoading::connect_input(c,component);
-}
-
-static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
-    if (c->getLinked()) {
-        std::string link = BaseConnectionLoading::getPath(c->getLinked());
-        component->setAttribute(c->getName(),link);
-    }
-    return true;
-}
-
-static bool load(core::BaseDataLinkOut* /*c*/, TreeElement * /*component*/) {
-    return true;//BaseConnectionLoading::connect_output(c,component);
-}
-
-static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
-    if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
-        std::string str_link = BaseConnectionLoading::getPath(link);
-        component->setAttribute(c->getName(),str_link);
+    static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
+        if (c->getLinked()) {
+            std::string link = BaseConnectionLoading::getPath(c->getLinked());
+            component->setAttribute(c->getName(),link);
+        }
         return true;
     }
-    return save((core::BaseData*)c,component);
-}
 
-static bool load(core::BaseDataLinkInOut* /*c*/, TreeElement * /*component*/) {
-    return true;
-}
+    static bool load(core::BaseDataLinkIn* c, TreeElement * component) {
+        if (! component->Attribute(c->getName())) return true;
 
-static bool save(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
-    return true;
-}
+        std::string value(component->Attribute(c->getName()));
 
-static bool load(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
-    return true;
-}
+        auto connections=BaseConnectionLoading::splitLinks(value);
+        if (!connections.empty()) {
+            for (unsigned i=0;i<connections.size();i++) {
+                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+            }
+            return true;
+        }
 
-static bool save(core::BaseDataListInput* c, TreeElement * component) {
-    if (c->getLinked().empty()) return true;
-
-    std::string link;
-    for (unsigned i=0;i<c->getLinked().size();i++) {
-        if (i != 0) link+=" ";
-        link += BaseConnectionLoading::getPath(c->getLinked()[i]);
+        return false;
     }
-    component->setAttribute(c->getName(),link);
 
-    return true;
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
 }
 
-static bool load(core::BaseDataListInput* /*c*/, TreeElement * /*component*/) {
-    return true;
+namespace XML_BaseDataLinkOut {
+
+    static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
+        if (c->getLinked()) {
+            std::string link = BaseConnectionLoading::getPath(c->getLinked());
+            component->setAttribute(c->getName(),link);
+        }
+        return true;
+    }
+
+    static bool load(core::BaseDataLinkOut* c, TreeElement * component) {
+        if (! component->Attribute(c->getName())) return true;
+
+        std::string value(component->Attribute(c->getName()));
+
+        auto connections=BaseConnectionLoading::splitLinks(value);
+        if (!connections.empty()) {
+            for (unsigned i=0;i<connections.size();i++) {
+                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
 }
 
-static bool save(core::BaseDataOut * /*c*/, TreeElement * /*component*/) {
-    return true;
+namespace XML_BaseDataLinkInOut {
+
+    static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
+        if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
+            std::string str_link = BaseConnectionLoading::getPath(link);
+            component->setAttribute(c->getName(),str_link);
+            return true;
+        }
+        return XML_BaseData::save(c,component);
+    }
+
+    static bool load(core::BaseDataLinkInOut* c, TreeElement * component) {
+        if (! component->Attribute(c->getName())) return true;
+
+        std::string value(component->Attribute(c->getName()));
+
+        auto connections=BaseConnectionLoading::splitLinks(value);
+        if (!connections.empty()) {
+            for (unsigned i=0;i<connections.size();i++) {
+                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+            }
+            return true;
+        } else {
+            return XML_BaseData::load(c,component);
+        }
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
 }
 
-static bool load(core::BaseDataOut * c, TreeElement * component) {
-    return load((core::BaseData*)c,component);
+namespace XML_BaseSignalOut {
+
+    static bool save(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
+        return true;
+    }
+
+    static bool load(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
 }
 
+namespace XML_BaseDataListInput {
+
+    static bool save(core::BaseDataListInput* c, TreeElement * component) {
+        if (c->getLinked().empty()) return true;
+
+        std::string link;
+        for (unsigned i=0;i<c->getLinked().size();i++) {
+            if (i != 0) link+=" ";
+            link += BaseConnectionLoading::getPath(c->getLinked()[i]);
+        }
+        component->setAttribute(c->getName(),link);
+
+        return true;
+    }
+
+    static bool load(core::BaseDataListInput* c, TreeElement * component) {
+        if (! component->Attribute(c->getName())) return true;
+
+        std::string value(component->Attribute(c->getName()));
+
+        auto connections=BaseConnectionLoading::splitLinks(value);
+        if (!connections.empty()) {
+            for (unsigned i=0;i<connections.size();i++) {
+                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+}
+
+namespace XML_BaseDataOut {
+
+    static bool save(core::BaseDataOut * c, TreeElement * component) {
+        return XML_BaseData::save(c,component);
+    }
+
+    static bool load(core::BaseDataOut * c, TreeElement * component) {
+        return XML_BaseData::load(c,component);
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    }
+
+}
 
 }
 
