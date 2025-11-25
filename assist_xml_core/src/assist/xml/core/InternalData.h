@@ -8,17 +8,28 @@
 
 namespace assist::xml {
 
-bool load(core::InternalData * id, TreeElement * currXmlElem) {
-    for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
-        id->setParam(it->first, it->second);
+namespace XML_InternalData {
+    bool load(core::InternalData * id, TreeElement * currXmlElem) {
+        for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
+            id->setParam(it->first, it->second);
+        }
+        return true;
     }
-    return true;
-}
 
-bool save(core::InternalData * id, TreeElement * currXmlElem) {
-    for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++)
-        currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-    return true;
+    bool save(core::InternalData * id, TreeElement * currXmlElem) {
+        for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++)
+            currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+        return true;
+    }
+
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLFactory::add(&save,&load);
+    ;
+
+    }
+
 }
 
 }
