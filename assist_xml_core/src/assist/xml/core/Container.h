@@ -46,7 +46,7 @@ namespace XML_BaseLinkContainer {
         for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLFactory::save(l->getDataOuts()[i],data);
         for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLFactory::save(l->getInOutputLinks()[i],data);
         for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLFactory::save(l->getOutputLinks()[i],data);
-        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLFactory::save(l->getOutputSignals()[i],data);
+//        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLFactory::save(l->getOutputSignals()[i],data);
 
         return true;
     }
@@ -64,9 +64,9 @@ namespace XML_BaseLinkContainer {
             } else if (auto res = link->getInOutputLink(it->first)) {
                 xml::XMLFactory::load(res,parent);
                 it = parent->delAttribute(it);
-            } else if (auto res = link->getOutputSignal(it->first)) {
-                xml::XMLFactory::load(res,parent);
-                it = parent->delAttribute(it);
+//            } else if (auto res = link->getOutputSignal(it->first)) {
+//                xml::XMLFactory::load(res,parent);
+//                it = parent->delAttribute(it);
             } else if (auto res = link->getDataListInput(it->first)) {
                 xml::XMLFactory::load(res,parent);
                 it = parent->delAttribute(it);

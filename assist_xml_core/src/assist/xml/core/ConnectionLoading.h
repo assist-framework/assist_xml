@@ -122,7 +122,7 @@ public:
     }
 
     static core::BaseSignalOut * getSignalOut(core::BaseNode * c,const std::string & name) {
-        if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
+        if (core::BaseLocalTask * link = dynamic_cast<core::BaseLocalTask *>(c)) {
 //            if (auto res = link->getInputLink(name)) return res;
 //            if (auto res = link->getOutputLink(name)) return res;
 //            if (auto res = link->getInOutputLink(name)) return res;
