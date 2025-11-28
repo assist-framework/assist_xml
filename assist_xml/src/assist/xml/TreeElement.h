@@ -87,8 +87,10 @@ public:
         TreeElement * child = new TreeElement(name);
         child->m_root = m_root;
         child->m_parent = this;
+        std::shared_ptr<TreeElement> sptr(child);
+        child->m_wptr = sptr;
         m_childs.push_back(child);
-        m_childs_sptr.push_back(std::shared_ptr<TreeElement>(child));
+        m_childs_sptr.push_back(sptr);
         return child;
     }
 
@@ -98,11 +100,14 @@ public:
 
     void setValue(const std::string & v) { m_value = v; }
 
+    std::weak_ptr<TreeElement> getWptr() { return m_wptr; }
+
 protected:
     std::string m_value;
     std::map<std::string,std::string> m_attributes;
     std::vector<TreeElement*> m_childs;
     std::vector<std::shared_ptr<TreeElement> > m_childs_sptr;
+    std::weak_ptr<TreeElement> m_wptr;
 
     RootTreeElement * m_root;
     TreeElement * m_parent;
