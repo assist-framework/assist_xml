@@ -33,12 +33,13 @@ namespace XML_BaseData {
 
         std::string value = parent->Attribute(c->getName());
         c->setValueString(value.c_str());
-        return false;
+        return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseData>(&load);
+        XMLSaveFactory::add<core::BaseData>(&save);
     }
 
 }
@@ -55,7 +56,8 @@ namespace XML_BaseParams {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseParams>(&load);
+        XMLSaveFactory::add<core::BaseParams>(&save);
     }
 
 }

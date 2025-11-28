@@ -40,7 +40,7 @@ static inline bool load_context_model(const std::string & filename) {
 
     assist::core::Context::getRootContext()->clear();
 
-    bool success = XMLFactory::load(assist::core::Context::getRootContext(),loaded.get());
+    bool success = XMLLoadFactory::invoke(assist::core::Context::getRootContext(),loaded.get());
 
     if (! success) {
         std::cerr << "Context not loaded" << std::endl;
@@ -73,12 +73,12 @@ static inline bool load_context_view() {
         return false;
     }
 
-    return assist::xml::XMLFactory::load(&assist::core::Context::getRootContext()->internalData(),loaded_view.get());
+    return assist::xml::XMLLoadFactory::invoke(&assist::core::Context::getRootContext()->internalData(),loaded_view.get());
 }
 
 static inline bool save_context_model(const std::string &filename) {
     RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
-    bool saved = assist::xml::XMLFactory::save(assist::core::Context::getRootContext(), root.get());
+    bool saved = assist::xml::XMLSaveFactory::invoke(assist::core::Context::getRootContext(), root.get());
 
     if (!saved)
     {
@@ -116,7 +116,7 @@ static inline bool save_context_view() {
 
     RootTreeElement::SPtr view = RootTreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
 
-    bool saved_view = assist::xml::XMLFactory::save(&assist::core::Context::getRootContext()->internalData(), view.get());
+    bool saved_view = assist::xml::XMLSaveFactory::invoke(&assist::core::Context::getRootContext()->internalData(), view.get());
     if (!saved_view) {
         std::cerr << "Cannot save View Context" << std::endl;
         return false;

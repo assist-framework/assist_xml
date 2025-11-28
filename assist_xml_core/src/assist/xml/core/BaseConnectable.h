@@ -36,7 +36,8 @@ namespace XML_BaseDataLinkIn {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataLinkIn>(&load);
+        XMLSaveFactory::add<core::BaseDataLinkIn>(&save);
     }
 
 }
@@ -69,7 +70,8 @@ namespace XML_BaseDataLinkOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataLinkOut>(&load);
+        XMLSaveFactory::add<core::BaseDataLinkOut>(&save);
     }
 
 }
@@ -103,7 +105,8 @@ namespace XML_BaseDataLinkInOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataLinkInOut>(&load);
+        XMLSaveFactory::add<core::BaseDataLinkInOut>(&save);
     }
 
 }
@@ -120,7 +123,8 @@ namespace XML_BaseSignalOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseSignalOut>(&load);
+        XMLSaveFactory::add<core::BaseSignalOut>(&save);
     }
 
 }
@@ -158,7 +162,8 @@ namespace XML_BaseDataListInput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataListInput>(&load);
+        XMLSaveFactory::add<core::BaseDataListInput>(&save);
     }
 }
 
@@ -174,7 +179,8 @@ namespace XML_BaseDataOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataOut>(&load);
+        XMLSaveFactory::add<core::BaseDataOut>(&save);
     }
 
 }

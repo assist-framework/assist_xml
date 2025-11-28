@@ -3,12 +3,12 @@
 
 namespace assist::xml {
 
-XMLFactory *XMLFactory::getRoot()
-{
-    static XMLFactory *root = NULL;
-    if (root == NULL)
-        root = new XMLFactory();
-    return root;
-}
+// XMLFactory *XMLFactory::getRoot()
+// {
+//     static XMLFactory *root = NULL;
+//     if (root == NULL)
+//         root = new XMLFactory();
+//     return root;
+// }
 
 }

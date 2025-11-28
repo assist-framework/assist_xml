@@ -25,7 +25,8 @@ namespace XML_InternalData {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::InternalData>(&load);
+        XMLSaveFactory::add<core::InternalData>(&save);
     ;
 
     }

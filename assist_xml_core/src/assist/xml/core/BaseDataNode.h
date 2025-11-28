@@ -36,7 +36,7 @@ namespace XML_BaseDataNode {
 
         save_value(c,data);
         for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-            xml::XMLFactory::save(*it,data);
+            xml::XMLSaveFactory::invoke(*it,data);
         }
 
         return true;
@@ -65,9 +65,9 @@ namespace XML_BaseDataNode {
                     data->setValueString(value.c_str());
                 }
             } else if (auto p = data->getParam(it->first)) {
-                xml::XMLFactory::load(p,parent);
+                xml::XMLLoadFactory::invoke(p,parent);
             } else if (auto n = getConnectableObject(data,it->first)) {
-                xml::XMLFactory::load(n,parent);
+                xml::XMLLoadFactory::invoke(n,parent);
             } else {
                 std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;
             }
@@ -77,7 +77,8 @@ namespace XML_BaseDataNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseDataNode>(&load);
+        XMLSaveFactory::add<core::BaseDataNode>(&save);
     }
 }
 

@@ -119,7 +119,8 @@ namespace XML_BaseNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseNode>(&load);
+        XMLSaveFactory::add<core::BaseNode>(&save);
     }
 }
 

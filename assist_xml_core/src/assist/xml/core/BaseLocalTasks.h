@@ -21,7 +21,8 @@ namespace XML_BaseTaskRequirement {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseTaskRequirement>(&load);
+        XMLSaveFactory::add<core::BaseTaskRequirement>(&save);
     }
 }
 
@@ -35,7 +36,8 @@ namespace XML_BaseTaskInput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::BaseTaskInput>(&load);
+        XMLSaveFactory::add<core::BaseTaskInput>(&save);
     }
 }
 
@@ -75,7 +77,8 @@ namespace XML_TaskInput_OnBaseSignal {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLFactory::add(&save,&load);
+        XMLLoadFactory::add<core::TaskInput_OnBaseSignal>(&load);
+        XMLSaveFactory::add<core::TaskInput_OnBaseSignal>(&save);
     }
 }
 
@@ -89,11 +92,11 @@ namespace XML_TaskInput_OnBaseSignal {
 
 //        for (unsigned i=0;i<c->getPolicy()->get_requirements().size();i++) {
 //            std::cout << "SAVE REQ " << core::helper::NameDecoder::decodeFullName(c->getPolicy()->get_requirements()[i]->typeInfo()) << std::endl;
-//            xml::XMLFactory::save(c->getPolicy()->get_requirements()[i],component);
+//            xml::XMLSaveFactory::invoke(c->getPolicy()->get_requirements()[i],component);
 //        }
 
 //        for (unsigned i=0;i<c->getPolicy()->get_inputs().size();i++) {
-//            xml::XMLFactory::save(c->getPolicy()->get_inputs()[i],component);
+//            xml::XMLSaveFactory::invoke(c->getPolicy()->get_inputs()[i],component);
 //        }
 
 //        return true;
@@ -101,11 +104,11 @@ namespace XML_TaskInput_OnBaseSignal {
 
 //    static bool load(core::BaseLocalTask * c, TreeElement * component) {
 //        for (unsigned i=0;i<c->getPolicy()->get_requirements().size();i++) {
-//            xml::XMLFactory::load(c->getPolicy()->get_requirements()[i],component);
+//            xml::XMLLoadFactory::invoke(c->getPolicy()->get_requirements()[i],component);
 //        }
 
 //        for (unsigned i=0;i<c->getPolicy()->get_inputs().size();i++) {
-//            xml::XMLFactory::load(c->getPolicy()->get_inputs()[i],component);
+//            xml::XMLLoadFactory::invoke(c->getPolicy()->get_inputs()[i],component);
 //        }
 
 //        return true;
@@ -113,7 +116,8 @@ namespace XML_TaskInput_OnBaseSignal {
 
 //    static void initPlugin(void) __attribute__((constructor));
 //    static void initPlugin(void) {
-//        XMLFactory::add(&save,&load);
+//        XMLLoadFactory::add<>(&load);
+//        XMLSaveFactory::add<>(&save);
 //    }
 //}
 
