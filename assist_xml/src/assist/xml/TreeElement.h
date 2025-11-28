@@ -85,9 +85,9 @@ public:
 
     TreeElement * createChild(const std::string & name) {
         TreeElement * child = new TreeElement(name);
+        std::shared_ptr<TreeElement> sptr(child);
         child->m_root = m_root;
         child->m_parent = this;
-        std::shared_ptr<TreeElement> sptr(child);
         child->m_wptr = sptr;
         m_childs.push_back(child);
         m_childs_sptr.push_back(sptr);
@@ -155,9 +155,11 @@ public:
 
     static inline std::shared_ptr<RootTreeElement> create(const std::string & name) {
         RootTreeElement * res = new RootTreeElement(name);
+        std::shared_ptr<RootTreeElement> sptr(res);
         res->m_root = res;
         res->m_parent = NULL;
-        return std::shared_ptr<RootTreeElement>(res);
+        res->m_wptr = sptr;
+        return sptr;
     }
 
     std::vector<BaseConnectionLoading::SPtr> & getConnections() { return m_connections; }
@@ -185,10 +187,12 @@ private:
 
 void TreeElement::addNewline() {
     NewLineTreeElement * elmt = new NewLineTreeElement();
+    std::shared_ptr<TreeElement> sptr(elmt);
     elmt->m_root = m_root;
     elmt->m_parent = this;
+    elmt->m_wptr = sptr;
     m_childs.push_back(elmt);
-    m_childs_sptr.push_back(std::shared_ptr<TreeElement>(elmt));
+    m_childs_sptr.push_back(sptr);
 }
 
 template<>
