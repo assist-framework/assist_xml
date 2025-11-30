@@ -17,8 +17,8 @@ namespace XML_BaseNode {
         std::map<std::string,std::set<std::string> > res;
         for (auto it=core::ObjectFactory::getFactories().cbegin();it!=core::ObjectFactory::getFactories().cend();it++) {
             for (auto it_entry=it->second->iterator();! it_entry->end();it_entry->next()) {
-                if (classname == it_entry->getClassName()) {
-                    res[it_entry->getTemplate()].insert(it_entry->getNamespace());
+                if (classname == it_entry->getEntry()->getClassName()) {
+                    res[it_entry->getEntry()->getTemplateName()].insert(it_entry->getEntry()->getNamespaceName());
                 }
             }
         }
