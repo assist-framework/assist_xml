@@ -93,8 +93,8 @@ namespace XML_BaseNode {
 
     static bool load(core::BaseNode * node, TreeElement * parent) {
         for (auto it=parent->attributes().begin();it!=parent->attributes().end();) {
-            if (it->first == "namespace") parent->delAttribute(it);
-            else if (it->first == "template") parent->delAttribute(it);
+            if (it->first == "namespace") it=parent->delAttribute(it);
+            else if (it->first == "template") it=parent->delAttribute(it);
             else it++;
         }
 
