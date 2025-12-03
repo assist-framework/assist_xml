@@ -127,30 +127,31 @@ namespace XML_BaseNode {
 
 
 
-//namespace XML_TaskNode {
+namespace XML_TaskNode {
 
-//    static bool save(core::TaskNode * node, TreeElement * parent) {
-//        XML_BaseNode::save(node,parent);
-//        for (unsigned i=0;i<node->getTasks().size();i++) {
-//            XML_BaseLocalTask::save(node->getTasks()[i],parent);
-//        }
-//        return true;
-//    }
+   static bool save(core::TaskNode * node, TreeElement * parent) {
+       XML_BaseNode::save(node,parent);
+       for (unsigned i=0;i<node->getTasks().size();i++) {
+           XML_BaseLocalTask::save(node->getTasks()[i],parent);
+       }
+       return true;
+   }
 
-//    static bool load(core::TaskNode * node, TreeElement * parent) {
-//        XML_BaseNode::load(node,parent);
+   static bool load(core::TaskNode * node, TreeElement * parent) {
+       XML_BaseNode::load(node,parent);
 
-//        for (unsigned i=0;i<node->getTasks().size();i++) {
-//            XML_BaseLocalTask::load(node->getTasks()[i],parent);
-//        }
-//        return true;
-//    }
+       for (unsigned i=0;i<node->getTasks().size();i++) {
+           XML_BaseLocalTask::load(node->getTasks()[i],parent);
+       }
+       return true;
+   }
 
-//    static void initPlugin(void) __attribute__((constructor));
-//    static void initPlugin(void) {
-//        XMLFactory::add<core::TaskNode>(&save,&load);
-//    }
-//}
+   static void initPlugin(void) __attribute__((constructor));
+   static void initPlugin(void) {
+       XMLLoadFactory::add<core::TaskNode>(&load);
+       XMLSaveFactory::add<core::TaskNode>(&save);
+   }
+}
 
 }
 
