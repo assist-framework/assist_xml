@@ -13,14 +13,14 @@ void RootTreeElement::load_connections() {
        new_connection = false;
        for (unsigned i=0;i<getConnections().size();i++) {
             if (getConnections()[i]->isLoaded()) continue;
-            getConnections()[i]->m_loaded = getConnections()[i]->load();
+            getConnections()[i]->m_loaded = getConnections()[i]->load_connection();
             new_connection |= getConnections()[i]->isLoaded();
        }
    }
 
    for (unsigned i=0;i<getConnections().size();i++) {
        if (! getConnections()[i]->isLoaded()) {
-           std::cerr << "Cannot load connection " << core::helper::NameDecoder::decodeClassName(typeid(*getConnections()[i].get())) << " : " << getConnections()[i]->getError() << std::endl;
+           std::cerr << getConnections()[i]->getError() << std::endl;
        }
    }
 }

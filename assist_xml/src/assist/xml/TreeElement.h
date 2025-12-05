@@ -126,12 +126,13 @@ public:
     BaseConnectionLoading()
     : m_loaded(false){}
 
-    virtual bool load() = 0;
 
     bool load_connection()  {
+        error.str("");
         error.clear();
         error << "[ConnectionLoading] : ";
-        return load();
+        m_loaded = load();
+        return m_loaded;
     }
 
     bool isLoaded() { return m_loaded; }
@@ -144,7 +145,9 @@ public:
 
     std::string getError() { return error.str(); }
 
-protected:
+protected:    
+   virtual bool load() = 0;
+
    bool m_loaded;
    std::stringstream error;
 };
