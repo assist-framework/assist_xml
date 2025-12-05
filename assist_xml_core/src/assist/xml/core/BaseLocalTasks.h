@@ -42,7 +42,9 @@ namespace XML_BaseTaskInput {
 }
 
 namespace XML_TaskInput_OnBaseSignal {
-    static bool save(core::TaskInput_OnBaseSignal* c, TreeElement * xml) {
+
+    bool save(core::TaskInput_OnBaseSignal* c, TreeElement * xml) {
+        if (c == NULL) return false;
         if (c->get_linked_signals().empty() && c->get_linked_datas().empty()) return true;
 
         std::string path;
@@ -59,7 +61,8 @@ namespace XML_TaskInput_OnBaseSignal {
         return true;
     }
 
-    static bool load(core::TaskInput_OnBaseSignal * c, TreeElement * component) {
+    bool load(core::TaskInput_OnBaseSignal * c, TreeElement * component) {
+        if (c == NULL) return false;
         if (! component->Attribute(c->getName())) return true;
 
         std::string value(component->Attribute(c->getName()));

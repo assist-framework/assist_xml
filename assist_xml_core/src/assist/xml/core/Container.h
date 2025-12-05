@@ -40,7 +40,7 @@ namespace XML_ParamsContainer {
 namespace XML_BaseLinkContainer {
 
 
-    static bool save(core::BaseLinkContainer * l, TreeElement * data) {
+    bool save(core::BaseLinkContainer * l, TreeElement * data) {
         for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInputLinks()[i],data);
         for (unsigned i=0;i<l->getDataListInputs().size();i++) xml::XMLSaveFactory::invoke(l->getDataListInputs()[i],data);
         for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLSaveFactory::invoke(l->getDataOuts()[i],data);
@@ -51,7 +51,7 @@ namespace XML_BaseLinkContainer {
         return true;
     }
 
-    static bool load(core::BaseLinkContainer * link, TreeElement * parent) {
+    bool load(core::BaseLinkContainer * link, TreeElement * parent) {
         auto it=parent->attributes().begin();
 
         while (it!=parent->attributes().end()) {
@@ -90,7 +90,7 @@ namespace XML_BaseLinkContainer {
 
 namespace XML_TaskContainer {
 
-    static bool save(core::TaskContainer * node, TreeElement * parent) {
+    bool save(core::TaskContainer * node, TreeElement * parent) {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
 
@@ -106,7 +106,7 @@ namespace XML_TaskContainer {
         return true;
     }
 
-    static bool load(core::TaskContainer * node, TreeElement * parent) {
+    bool load(core::TaskContainer * node, TreeElement * parent) {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
             for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
