@@ -42,7 +42,7 @@ public:
             core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
 
             if (node) {
-                if (auto pin = getData(node,name_pin_dst)) {
+                if (auto pin = dynamic_cast<core::BaseDataSignal*>(node->getConnectable(name_pin_dst))) {
                     m_link->connect(pin);
                     if (m_link->isConnected(pin)) {
                         return true;
@@ -60,19 +60,6 @@ public:
             }
         }
         return false;
-    }
-
-    static core::BaseDataSignal * getData(core::BaseNode * c,const std::string & name) {
-        if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
-//            if (auto res = link->getInputLink(name)) return res;
-//            if (auto res = link->getOutputLink(name)) return res;
-            if (auto res = link->getInOutputLink(name)) return res;
-//            if (auto res = link->getOutputSignal(name)) return res;
-//            if (auto res = link->getDataListInput(name)) return res;
-            if (auto res = link->getDataOut(name)) return res;
-        }
-
-        return NULL;
     }
 
 private:
@@ -102,14 +89,15 @@ public:
         core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
 
         if (node) {
-            if (auto pin = getSignalOut(node,name_pin_dst)) {
+            auto link_to = node->getConnectable(name_pin_dst);
+            if (auto pin = dynamic_cast<core::BaseSignalOut*>(link_to)) {
                 m_link->connect(pin);
                 if (m_link->isConnected(pin)) {
                     return true;
                 } else {
                     error << "Cannot connect " << m_link->getName() << " with " << node->getName();
                 }
-            } if (auto pin = getData(node,name_pin_dst)) {
+            } if (auto pin = dynamic_cast<core::BaseDataSignal*>(link_to)) {
                 m_link->connect(pin);
                 if (m_link->isConnected(pin)) {
                     return true;
@@ -126,49 +114,10 @@ public:
         return false;
     }
 
-    static core::BaseSignalOut * getSignalOut(core::BaseNode * c,const std::string & name) {
-        if (core::BaseLocalTask * link = dynamic_cast<core::BaseLocalTask *>(c)) {
-//            if (auto res = link->getInputLink(name)) return res;
-//            if (auto res = link->getOutputLink(name)) return res;
-//            if (auto res = link->getInOutputLink(name)) return res;
-            if (auto res = link->getOutputSignal(name)) return res;
-//            if (auto res = link->getDataListInput(name)) return res;
-//            if (auto res = link->getDataOut(name)) return res;
-        }
-
-        return NULL;
-    }
-
-    static core::BaseDataSignal * getData(core::BaseNode * c,const std::string & name) {
-        if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(c)) {
-//            if (auto res = link->getInputLink(name)) return res;
-//            if (auto res = link->getOutputLink(name)) return res;
-            if (auto res = link->getInOutputLink(name)) return res;
-//            if (auto res = link->getOutputSignal(name)) return res;
-//            if (auto res = link->getDataListInput(name)) return res;
-            if (auto res = link->getDataOut(name)) return res;
-        }
-
-        return NULL;
-    }
-
 private:
     core::TaskInput_OnBaseSignal * m_link;
     const std::string m_xml;
 };
-
-//static BaseConnectionLoading::SPtr create_connection_loading(core::BaseNode * node, const std::string & key, const std::string & val) {
-//    if (core::BaseLinkContainer * link = dynamic_cast<core::BaseLinkContainer *>(node)) {
-//        if (auto res = link->getInputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-//        if (auto res = link->getOutputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-//        if (auto res = link->getInOutputLink(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-////        if (auto res = link->getOutputSignal(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-//        if (auto res = link->getDataListInput(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-////        if (auto res = link->getDataOut(key)) return BaseConnectionLoading::SPtr(new LinkConnectionLoading(res,val));
-//    }
-
-//    return NULL;
-//}
 
 }
 
