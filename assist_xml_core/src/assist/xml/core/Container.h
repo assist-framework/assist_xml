@@ -110,11 +110,11 @@ namespace XML_TaskContainer {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
             for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
-                xml::XMLLoadFactory::invoke(task->getPolicy()->get_requirements()[j],parent);
+                if (! xml::XMLLoadFactory::invoke(task->getPolicy()->get_requirements()[j],parent)) return false;
             }
 
             for (unsigned j=0;j<task->getPolicy()->get_inputs().size();j++) {
-                xml::XMLLoadFactory::invoke(task->getPolicy()->get_inputs()[j],parent);
+                if (! xml::XMLLoadFactory::invoke(task->getPolicy()->get_inputs()[j],parent)) return false;
             }
         }
         return true;

@@ -72,6 +72,7 @@ namespace XML_TaskInput_OnBaseSignal {
             for (unsigned i=0;i<connections.size();i++) {
                 component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new SignalConnectionLoading(c,connections[i])));
             }
+            component->delAttribute(c->getName());
             return true;
         }
 

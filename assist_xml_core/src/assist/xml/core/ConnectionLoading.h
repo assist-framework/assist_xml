@@ -45,13 +45,16 @@ public:
                     if (m_link->isConnected(pin)) {
                         return true;
                     } else {
-                        error << "Cannot connect " << m_link->getName() << " with " << node->getName();
+                        error << " Cannot connect " << m_link->getName() << " with " << node->getName();
+                        return false;
                     }
                 } else {
-                    error << "no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                    error << " no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                    return false;
                 }
             } else {
-                error << "no node found with name " << name_node_dst;
+                error << " no node found with name " << name_node_dst;
+                return false;
             }
         }
         return false;
