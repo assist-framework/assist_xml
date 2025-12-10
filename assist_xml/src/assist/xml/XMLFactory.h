@@ -236,8 +236,21 @@
 
 namespace assist::xml {
 
-struct XMLSaveTag{};
-struct XMLLoadTag{};
+struct XMLSaveTag{
+
+    static bool defaultHandler(void * data, const std::type_info & runtime_type, TreeElement*) {
+        return false;
+    }
+
+};
+
+struct XMLLoadTag{
+
+    static bool defaultHandler(void * data, const std::type_info & runtime_type, TreeElement*) {
+        return false;
+    }
+
+};
 
 // Factory pour le SAVE de n’importe quel type T
 using XMLSaveFactory = assist::core::TreeFactory<
