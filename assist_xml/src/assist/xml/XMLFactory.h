@@ -238,7 +238,12 @@ namespace assist::xml {
 
 struct XMLSaveTag{
 
-    static bool defaultHandler(void * data, const std::type_info & runtime_type, TreeElement*) {
+    static bool defaultHandler(void * /*data*/, const std::type_info & runtime_type, TreeElement*) {
+        // not found in top-level children
+        std::cerr << "[XMLSaveTag] : Cannot find handler for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type)
+                  << std::endl;
+
         return false;
     }
 
@@ -246,7 +251,12 @@ struct XMLSaveTag{
 
 struct XMLLoadTag{
 
-    static bool defaultHandler(void * data, const std::type_info & runtime_type, TreeElement*) {
+    static bool defaultHandler(void * /*data*/, const std::type_info & runtime_type, TreeElement*) {
+        // not found in top-level children
+        std::cerr << "[XMLLoadTag] : Cannot find handler for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type)
+                  << std::endl;
+
         return false;
     }
 
