@@ -15,23 +15,31 @@ public:
         MODE_NORMAL,
         MODE_FORCE_NOSAVE,
         MODE_FORCE_SAVE,
-        MODE_SAVE_LOADED,
+        MODE_XML_LOADED,
     } Save_Mode;
 
-    SaveStatus() {
+    SaveStatus()
+    : m_loaded_from_xml(false) {
         m_mode = MODE_NORMAL;
     }
 
-    SaveStatus(const std::string & l)
-    : m_loaded(l) {
-        m_mode = MODE_SAVE_LOADED;
+    void set_xml(const std::string & l,Save_Mode m) {
+        m_loaded = l;
+        m_loaded_from_xml = true;
+        m_mode = m;
     }
 
     void change_mode() {
-        if (getMode() == SaveStatus::MODE_NORMAL) m_mode = MODE_FORCE_SAVE;
-        else if (getMode() == SaveStatus::MODE_FORCE_SAVE) m_mode = MODE_FORCE_NOSAVE;
-        else if (getMode() == SaveStatus::MODE_FORCE_NOSAVE) m_mode = MODE_SAVE_LOADED;
-        else m_mode = MODE_NORMAL;
+        if (m_loaded_from_xml) {
+            if (getMode() == SaveStatus::MODE_NORMAL) m_mode = MODE_FORCE_SAVE;
+            else if (getMode() == SaveStatus::MODE_FORCE_SAVE) m_mode = MODE_FORCE_NOSAVE;
+            else if (getMode() == SaveStatus::MODE_FORCE_NOSAVE) m_mode = MODE_XML_LOADED;
+            else m_mode = MODE_NORMAL;
+        } else {
+            if (getMode() == SaveStatus::MODE_NORMAL) m_mode = MODE_FORCE_SAVE;
+            else if (getMode() == SaveStatus::MODE_FORCE_SAVE) m_mode = MODE_FORCE_NOSAVE;
+            else m_mode = MODE_NORMAL;
+        }
     }
 
     bool save(core::BaseData * c, std::ostream & os) {
@@ -47,7 +55,7 @@ public:
 
             os << c->getValueString();
             return true;
-        } else if (m_mode == MODE_SAVE_LOADED) {
+        } else if (m_mode == MODE_XML_LOADED) {
             os << m_loaded;
             return true;
         }
@@ -66,6 +74,7 @@ public:
 private:
     std::string m_loaded;
     Save_Mode m_mode;
+    bool m_loaded_from_xml;
 };
 
 // /// Small Internal to change saving status of data

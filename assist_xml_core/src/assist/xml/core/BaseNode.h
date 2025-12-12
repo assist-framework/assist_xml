@@ -111,7 +111,7 @@ namespace XML_BaseNode {
         }
 
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << node->getClassName() << " has no attribute " << it->first << " cannot load attribute in node " << node->getName() << std::endl;
+            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << it->first << " cannot load attribute in node " << node->getName() << std::endl;
         }
 
         return true;

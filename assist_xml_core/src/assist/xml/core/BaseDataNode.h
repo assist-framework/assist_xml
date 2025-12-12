@@ -35,11 +35,10 @@ namespace XML_BaseDataNode {
         if (! std::string(c->getNamespaceName()).empty()) data->setAttribute("namespace",c->getNamespaceName());
 
         save_value(c,data);
-        for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-            xml::XMLSaveFactory::invoke(*it,data);
-        }
-
-        return true;
+        // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
+        //     xml::XMLSaveFactory::invoke(*it,data);
+        // }
+        return XML_ParamsContainer::save(c,parent);
     }
 
     core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
@@ -53,25 +52,28 @@ namespace XML_BaseDataNode {
 
 
     static bool load(core::BaseDataNode * data, TreeElement * parent) {
-        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            if (it->first == "namespace") continue;
-            if (it->first == "template") continue;
-
-            if (it->first == "value") {
+        auto it=parent->attributes().begin();
+        while (it!=parent->attributes().end()) {
+            if (it->first == "namespace") it = parent->delAttribute(it);
+            else if (it->first == "template") it = parent->delAttribute(it);
+            else if (it->first == "value") {
                 if (it->second[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
                     parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,it->second)));
                 } else {
-                    std::string value(parent->Attribute("value"));
+                    std::string value(it->second);
+                    data->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
                     data->setValueString(value.c_str());
                 }
-            } else if (auto p = data->getParam(it->first)) {
-                xml::XMLLoadFactory::invoke(p,parent);
-            } else if (auto n = getConnectableObject(data,it->first)) {
-                xml::XMLLoadFactory::invoke(n,parent);
-            } else {
-                std::cerr << data->getClassName() << " has no attribute " << it->first << ". cannot load attribute in node " << data->getName() << std::endl;
-            }
+                it = parent->delAttribute(it);
+            } else it++;
         }
+
+        XML_ParamsContainer::load(data,parent);
+
+        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
+            std::cerr << "[XMLLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << it->first << std::endl;
+        }
+
         return true;
     }
 

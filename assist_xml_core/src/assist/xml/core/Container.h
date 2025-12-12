@@ -2,6 +2,7 @@
 
 #include <assist/core/model/links/Params.h>
 #include <assist/xml/XMLFactory.h>
+#include <assist/xml/SaveStatus.h>
 
 namespace assist::xml {
 
@@ -25,7 +26,6 @@ namespace XML_ParamsContainer {
                 it++;
             }
         }
-
         return true;
     }
 

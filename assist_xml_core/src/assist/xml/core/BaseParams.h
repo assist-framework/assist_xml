@@ -32,6 +32,7 @@ namespace XML_BaseData {
         }
 
         std::string value = parent->Attribute(c->getName());
+        c->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
         c->setValueString(value.c_str());
         return true;
     }
