@@ -95,7 +95,6 @@ namespace XML_BaseLocalTask {
        // }
 
        for (unsigned i=0;i<c->getPolicy()->get_requirements().size();i++) {
-           std::cout << "SAVE REQ " << core::helper::NameDecoder::decodeFullName(c->getPolicy()->get_requirements()[i]->typeInfo()) << std::endl;
            xml::XMLSaveFactory::invoke(c->getPolicy()->get_requirements()[i],component);
        }
 

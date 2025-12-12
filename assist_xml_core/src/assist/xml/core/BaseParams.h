@@ -9,11 +9,13 @@ namespace assist::xml {
 namespace XML_BaseData {
 
     bool save(core::BaseData * c, TreeElement * component) {
-        if (auto s = c->internalData().get<SaveStatus>()) {
-            std::ostringstream is;
-            bool res = s->save(c,is);
-            if (res) component->setAttribute(c->getName(), is.str());
-            return true;
+        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+            if (s->getMode() == SaveStatus::MODE_XML_LOADED) {
+                std::ostringstream is;
+                bool res = s->save(c,is);
+                if (res) component->setAttribute(c->getName(), is.str());
+                return true;
+            }
         }
 
         if (c->getNbModification() == 0) return true;
