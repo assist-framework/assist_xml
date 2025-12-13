@@ -72,19 +72,18 @@ namespace XML_BaseNode {
     }
 
     static bool save(core::BaseNode * node, TreeElement * parent) {
-        TreeElement * data = parent->createChild(node->getClassName());
-        save_template_namespace(node,data);
+        save_template_namespace(node,parent);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
-            XML_ParamsContainer::save(pc,data);
+            XML_ParamsContainer::save(pc,parent);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            XML_BaseLinkContainer::save(lc,data);
+            XML_BaseLinkContainer::save(lc,parent);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(node)) {
-            XML_TaskContainer::save(tc,data);
+            XML_TaskContainer::save(tc,parent);
         }
 
         return true;

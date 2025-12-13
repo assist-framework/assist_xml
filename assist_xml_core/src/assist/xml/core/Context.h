@@ -37,7 +37,8 @@ namespace XML_Context {
         for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
             if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) continue;
 
-            xml::XMLSaveFactory::invoke(*it,root);
+            TreeElement * child = root->createChild((*it)->getClassName());
+            xml::XMLSaveFactory::invoke(*it,child);
         }
 
     //    parent->insertEndChild(root);

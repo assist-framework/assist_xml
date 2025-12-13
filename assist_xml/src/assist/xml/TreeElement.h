@@ -102,6 +102,8 @@ public:
 
     std::weak_ptr<TreeElement> getWptr() { return m_wptr; }
 
+    TreeElement * getParent() { return m_parent; }
+
 protected:
     std::string m_value;
     std::map<std::string,std::string> m_attributes;
