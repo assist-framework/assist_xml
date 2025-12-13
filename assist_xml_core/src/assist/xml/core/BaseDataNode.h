@@ -38,7 +38,7 @@ namespace XML_BaseDataNode {
         // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
         //     xml::XMLSaveFactory::invoke(*it,data);
         // }
-        return XML_ParamsContainer::save(c,parent);
+        return XML_ParamsContainer::save(c,data);
     }
 
     core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
