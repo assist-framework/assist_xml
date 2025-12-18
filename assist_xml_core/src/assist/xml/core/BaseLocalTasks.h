@@ -50,11 +50,13 @@ namespace XML_TaskInput_OnBaseSignal {
         std::string path;
 
         for (unsigned i=0;i<c->get_linked_signals().size();i++) {
-            path += xml::BaseConnectionLoading::linkStr() + c->get_linked_signals()[i]->getOwnerPath() + "." + c->get_linked_signals()[i]->getName();
+            // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_signals()[i]->getOwnerPath() + "." + c->get_linked_signals()[i]->getName();
+            path += BaseConnectionLoading::getPath(c->get_linked_signals()[i]);
         }
 
         for (unsigned i=0;i<c->get_linked_datas().size();i++) {
-            path += xml::BaseConnectionLoading::linkStr() + c->get_linked_datas()[i]->getOwnerPath() + "." + c->get_linked_datas()[i]->getName();
+            // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_datas()[i]->getOwnerPath() + "." + c->get_linked_datas()[i]->getName();
+            path += BaseConnectionLoading::getPath(c->get_linked_datas()[i]);
         }
 
         xml->setAttribute(c->getName(),path);

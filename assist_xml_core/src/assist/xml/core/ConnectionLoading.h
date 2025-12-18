@@ -80,35 +80,47 @@ public:
     bool load() override {
         auto n = m_xml.find('.');
         if (n==m_xml.npos) {
-            error << "Cannot find signal no '.' found ";
-            return false;
-        }
-
-        std::string name_node_dst = m_xml.substr(1,n-1);
-        std::string name_pin_dst = m_xml.substr(n+1);
-        core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
-
-        if (node) {
-            auto link_to = node->getConnectable(name_pin_dst);
-            if (auto pin = dynamic_cast<core::BaseSignalOut*>(link_to)) {
-                m_link->connect(pin);
-                if (m_link->isConnected(pin)) {
+            std::string datanode = m_xml.substr(1);
+            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode).lock().get());
+            if (node) {
+                m_link->connect(node);
+                if (m_link->isConnected(node)) {
                     return true;
                 } else {
-                    error << "Cannot connect " << m_link->getName() << " with " << node->getName();
-                }
-            } if (auto pin = dynamic_cast<core::BaseDataSignal*>(link_to)) {
-                m_link->connect(pin);
-                if (m_link->isConnected(pin)) {
-                    return true;
-                } else {
-                    error << "Cannot connect " << m_link->getName() << " with " << node->getName();
+                    error << "Cannot connect " << m_link->getName() << " with " << node->getName() << datanode;
+                    return false;
                 }
             } else {
-                error << "no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                error << "no node found with name " << datanode;
+                return false;
             }
         } else {
-            error << "no node found with name " << name_node_dst;
+            std::string name_node_dst = m_xml.substr(1,n-1);
+            std::string name_pin_dst = m_xml.substr(n+1);
+            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
+
+            if (node) {
+                auto link_to = node->getConnectable(name_pin_dst);
+                if (auto pin = dynamic_cast<core::BaseSignalOut*>(link_to)) {
+                    m_link->connect(pin);
+                    if (m_link->isConnected(pin)) {
+                        return true;
+                    } else {
+                        error << "Cannot connect " << m_link->getName() << " with " << node->getName();
+                    }
+                } if (auto pin = dynamic_cast<core::BaseDataSignal*>(link_to)) {
+                    m_link->connect(pin);
+                    if (m_link->isConnected(pin)) {
+                        return true;
+                    } else {
+                        error << "Cannot connect " << m_link->getName() << " with " << node->getName();
+                    }
+                } else {
+                    error << "no pin found with name " << name_pin_dst << " in node " << name_node_dst;
+                }
+            } else {
+                error << "no node found with name " << name_node_dst;
+            }
         }
 
         return false;
