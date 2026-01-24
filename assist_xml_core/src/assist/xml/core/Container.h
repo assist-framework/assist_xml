@@ -95,12 +95,12 @@ namespace XML_TaskContainer {
             auto task = node->getTasks()[i];
 
 
-            for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
-                xml::XMLSaveFactory::invoke(task->getPolicy()->get_requirements()[j],parent);
+            for (unsigned j=0;j<task->get_requirements().size();j++) {
+                xml::XMLSaveFactory::invoke(task->get_requirements()[j],parent);
             }
 
-            for (unsigned j=0;j<task->getPolicy()->get_inputs().size();j++) {
-                xml::XMLSaveFactory::invoke(task->getPolicy()->get_inputs()[j],parent);
+            for (unsigned j=0;j<task->get_inputs().size();j++) {
+                xml::XMLSaveFactory::invoke(task->get_inputs()[j],parent);
             }
         }
         return true;
@@ -109,12 +109,12 @@ namespace XML_TaskContainer {
     bool load(core::TaskContainer * node, TreeElement * parent) {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
-            for (unsigned j=0;j<task->getPolicy()->get_requirements().size();j++) {
-                if (! xml::XMLLoadFactory::invoke(task->getPolicy()->get_requirements()[j],parent)) return false;
+            for (unsigned j=0;j<task->get_requirements().size();j++) {
+                if (! xml::XMLLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
             }
 
-            for (unsigned j=0;j<task->getPolicy()->get_inputs().size();j++) {
-                if (! xml::XMLLoadFactory::invoke(task->getPolicy()->get_inputs()[j],parent)) return false;
+            for (unsigned j=0;j<task->get_inputs().size();j++) {
+                if (! xml::XMLLoadFactory::invoke(task->get_inputs()[j],parent)) return false;
             }
         }
         return true;

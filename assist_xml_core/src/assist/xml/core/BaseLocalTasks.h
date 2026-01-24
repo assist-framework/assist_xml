@@ -96,24 +96,24 @@ namespace XML_BaseLocalTask {
        //     return;
        // }
 
-       for (unsigned i=0;i<c->getPolicy()->get_requirements().size();i++) {
-           xml::XMLSaveFactory::invoke(c->getPolicy()->get_requirements()[i],component);
+       for (unsigned i=0;i<c->get_requirements().size();i++) {
+           xml::XMLSaveFactory::invoke(c->get_requirements()[i],component);
        }
 
-       for (unsigned i=0;i<c->getPolicy()->get_inputs().size();i++) {
-           xml::XMLSaveFactory::invoke(c->getPolicy()->get_inputs()[i],component);
+       for (unsigned i=0;i<c->get_inputs().size();i++) {
+           xml::XMLSaveFactory::invoke(c->get_inputs()[i],component);
        }
 
        return true;
    }
 
    static bool load(core::BaseLocalTask * c, TreeElement * component) {
-       // for (unsigned i=0;i<c->getPolicy()->get_requirements().size();i++) {
-       //     xml::XMLLoadFactory::invoke(c->getPolicy()->get_requirements()[i],component);
+       // for (unsigned i=0;i<c->get_requirements().size();i++) {
+       //     xml::XMLLoadFactory::invoke(c->get_requirements()[i],component);
        // }
 
-       for (unsigned i=0;i<c->getPolicy()->get_inputs().size();i++) {
-           xml::XMLLoadFactory::invoke(c->getPolicy()->get_inputs()[i],component);
+       for (unsigned i=0;i<c->get_inputs().size();i++) {
+           xml::XMLLoadFactory::invoke(c->get_inputs()[i],component);
        }
 
        return true;
