@@ -41,11 +41,8 @@ namespace XML_BaseLinkContainer {
 
 
     bool save(core::BaseLinkContainer * l, TreeElement * data) {
-        for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInputLinks()[i],data);
-        for (unsigned i=0;i<l->getDataListInputs().size();i++) xml::XMLSaveFactory::invoke(l->getDataListInputs()[i],data);
+        for (unsigned i=0;i<l->getLinks().size();i++) xml::XMLSaveFactory::invoke(l->getLinks()[i],data);
         for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLSaveFactory::invoke(l->getDataOuts()[i],data);
-        for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInOutputLinks()[i],data);
-        for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getOutputLinks()[i],data);
 //        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLSaveFactory::invoke(l->getOutputSignals()[i],data);
 
         return true;
@@ -55,24 +52,15 @@ namespace XML_BaseLinkContainer {
         auto it=parent->attributes().begin();
 
         while (it!=parent->attributes().end()) {
-            if (auto res = link->getInputLink(it->first)) {
-                xml::XMLLoadFactory::invoke(res,parent);
-                it = parent->delAttribute(it);
-            } else if (auto res = link->getOutputLink(it->first)) {
-                xml::XMLLoadFactory::invoke(res,parent);
-                it = parent->delAttribute(it);
-            } else if (auto res = link->getInOutputLink(it->first)) {
-                xml::XMLLoadFactory::invoke(res,parent);
-                it = parent->delAttribute(it);
-//            } else if (auto res = link->getOutputSignal(it->first)) {
-//                xml::XMLLoadFactory::invoke(res,parent);
-//                it = parent->delAttribute(it);
-            } else if (auto res = link->getDataListInput(it->first)) {
+            if(auto res = link->getLink(it->first)) {
                 xml::XMLLoadFactory::invoke(res,parent);
                 it = parent->delAttribute(it);
             } else if (auto res = link->getDataOut(it->first)) {
                 xml::XMLLoadFactory::invoke(res,parent);
                 it = parent->delAttribute(it);
+//            } else if (auto res = link->getOutputSignal(it->first)) {
+//                xml::XMLLoadFactory::invoke(res,parent);
+//                it = parent->delAttribute(it);
             } else {
                 it++;
             }
