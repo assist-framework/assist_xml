@@ -41,9 +41,9 @@ namespace XML_BaseTaskInput {
     }
 }
 
-namespace XML_TaskInput_OnBaseSignal {
+namespace XML_TaskInput_BaseConnectable {
 
-    bool save(core::TaskInput_OnBaseSignal* c, TreeElement * xml) {
+    bool save(core::TaskInput_BaseConnectable* c, TreeElement * xml) {
         if (c == NULL) return false;
         if (c->get_linked_signals().empty() && c->get_linked_datas().empty()) return true;
 
@@ -63,7 +63,7 @@ namespace XML_TaskInput_OnBaseSignal {
         return true;
     }
 
-    bool load(core::TaskInput_OnBaseSignal * c, TreeElement * component) {
+    bool load(core::TaskInput_BaseConnectable * c, TreeElement * component) {
         if (c == NULL) return false;
         if (! component->Attribute(c->getName())) return true;
 
@@ -83,8 +83,8 @@ namespace XML_TaskInput_OnBaseSignal {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::TaskInput_OnBaseSignal>(&load);
-        XMLSaveFactory::add<core::TaskInput_OnBaseSignal>(&save);
+        XMLLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
+        XMLSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
     }
 }
 

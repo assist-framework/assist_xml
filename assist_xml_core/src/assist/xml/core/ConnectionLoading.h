@@ -72,7 +72,7 @@ private:
 class SignalConnectionLoading : public BaseConnectionLoading {
 public:
 
-    SignalConnectionLoading(core::TaskInput_OnBaseSignal * l,const std::string & x)
+    SignalConnectionLoading(core::TaskInput_BaseConnectable * l,const std::string & x)
     : m_link(l)
     , m_xml(x)
     {}
@@ -127,7 +127,7 @@ public:
     }
 
 private:
-    core::TaskInput_OnBaseSignal * m_link;
+    core::TaskInput_BaseConnectable * m_link;
     const std::string m_xml;
 };
 
