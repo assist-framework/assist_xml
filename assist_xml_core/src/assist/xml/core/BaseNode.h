@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/core/model/nodes/BaseNode.h>
+#include <assist/core/model/nodes/BlockNode.h>
 #include <assist/xml/XMLFactory.h>
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
@@ -150,6 +151,40 @@ namespace XML_TaskNode {
        XMLLoadFactory::add<core::TaskNode>(&load);
        XMLSaveFactory::add<core::TaskNode>(&save);
    }
+}
+
+
+namespace XML_BlockNode {
+    static bool save(core::BlockNode * node, TreeElement * parent) {
+        XML_BaseNode::save(node, parent);
+        
+        // for(core::BlockNode::BlockInput * input : node->getInputs()) {
+        //     XMLSaveFactory::invoke(input->getInput(), parent);
+        // }
+        // for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
+        //     XMLSaveFactory::invoke(output->getOutput(), parent);
+        // }
+
+        return true;
+    }
+    static bool load(core::BlockNode * node, TreeElement * parent) {
+        XML_BaseNode::load(node, parent);
+
+        // for(core::BlockNode::BlockInput * input : node->getInputs()) {
+        //     XMLLoadFactory::invoke(input->getInput(), parent);
+        // }
+        // for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
+        //     XMLLoadFactory::invoke(output->getOutput(), parent);
+        // }
+
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLLoadFactory::add<core::BlockNode>(&load);
+        XMLSaveFactory::add<core::BlockNode>(&save);
+    }
 }
 
 }

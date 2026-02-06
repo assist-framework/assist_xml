@@ -4,6 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <assist/core/model/nodes/BlockNode.h>
 
 namespace assist::xml {
 
