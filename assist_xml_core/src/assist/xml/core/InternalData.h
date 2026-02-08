@@ -11,7 +11,7 @@ namespace assist::xml {
 namespace XML_InternalData {
     bool load(core::InternalData * id, TreeElement * currXmlElem) {
         for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
-            id->setParam(it->first, it->second);
+            id->setParam((*it)->Value(), (*it)->get());
         }
         return true;
     }

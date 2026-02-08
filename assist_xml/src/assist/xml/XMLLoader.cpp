@@ -8,17 +8,45 @@
 namespace assist::xml {
 
 
-static void recursive_load_from_xml(TreeElement * root, TiXmlElement *rootElement)
+static void recursive_load_from_xml(TreeElement* element, TiXmlNode* xmlNode)
 {
-    for (const TiXmlAttribute *attr = rootElement->FirstAttribute(); attr != 0; attr = attr->Next())
-    {
-        root->addAttribute(attr->Name(), attr->ValueStr());
-    }
 
-    for (TiXmlElement *e = rootElement->FirstChildElement(); e != NULL; e = e->NextSiblingElement())
+    // Parcours de TOUS les enfants (ordre exact conservé)
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling())
     {
-        TreeElement * child = root->createChild(e->Value());
-        recursive_load_from_xml(child, e);
+        switch (child->Type())
+        {
+        case TiXmlNode::TINYXML_ELEMENT:
+        {
+            TiXmlElement* e = child->ToElement();
+            TreeElement* te = element->createChild(e->Value());
+
+            for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next())
+                te->addAttribute(attr->Name(), attr->ValueStr());
+
+            recursive_load_from_xml(te, child);
+            break;
+        }
+
+        case TiXmlNode::TINYXML_COMMENT:
+        {
+            // Commentaire XML
+            const char* txt = child->Value();
+            element->addComment(txt ? txt : "");
+            break;
+        }
+
+        case TiXmlNode::TINYXML_TEXT:
+        {
+            // Texte → newline / indentation
+            const char* txt = child->Value();
+            element->addNewline(txt ? txt : "");
+            break;
+        }
+
+        default:
+            break;
+        }
     }
 }
 
@@ -58,10 +86,13 @@ RootTreeElement::SPtr XmlLoader::load_document(const std::string filename)
     }
 
     TiXmlElement *rootElement = doc.RootElement();
-    if (rootElement == NULL)
-        return NULL;
+    if (rootElement == NULL) return NULL;
+
     auto root = RootTreeElement::create(rootElement->Value());
     recursive_load_from_xml(root.get(), rootElement);
+
+    core::Context::getRootContext()->internalData().set<RootTreeElement>(root);
+
     return root;
 }
 
@@ -69,7 +100,7 @@ static void recursive_save_to_xml(const TreeElement * root, TiXmlElement *rootXm
 {
     for (auto it = root->attributes().cbegin(); it != root->attributes().cend(); it++)
     {
-        rootXml->SetAttribute(it->first.c_str(), it->second.c_str());
+        rootXml->SetAttribute((*it)->Value().c_str(), (*it)->get().c_str());
     }
 
     for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)

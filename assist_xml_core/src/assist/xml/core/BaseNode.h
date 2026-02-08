@@ -93,8 +93,8 @@ namespace XML_BaseNode {
 
     static bool load(core::BaseNode * node, TreeElement * parent) {
         for (auto it=parent->attributes().begin();it!=parent->attributes().end();) {
-            if (it->first == "namespace") it=parent->delAttribute(it);
-            else if (it->first == "template") it=parent->delAttribute(it);
+            if ((*it)->Value() == "namespace") it=parent->delAttribute(it);
+            else if ((*it)->Value() == "template") it=parent->delAttribute(it);
             else it++;
         }
 
@@ -111,7 +111,7 @@ namespace XML_BaseNode {
         }
 
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << it->first << " cannot load attribute in node " << node->getName() << std::endl;
+            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << (*it)->Value() << " cannot load attribute in node " << node->getName() << std::endl;
         }
 
         return true;

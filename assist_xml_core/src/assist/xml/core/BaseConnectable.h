@@ -19,9 +19,10 @@ namespace XML_BaseDataLinkIn {
     }
 
     static bool load(core::BaseDataLinkIn* c, TreeElement * component) {
-        if (! component->Attribute(c->getName())) return true;
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
 
-        std::string value(component->Attribute(c->getName()));
+        std::string value = attr->get();
 
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {
@@ -53,9 +54,10 @@ namespace XML_BaseDataLinkOut {
     }
 
     static bool load(core::BaseDataLinkOut* c, TreeElement * component) {
-        if (! component->Attribute(c->getName())) return true;
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
 
-        std::string value(component->Attribute(c->getName()));
+        std::string value = attr->get();
 
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {
@@ -88,9 +90,10 @@ namespace XML_BaseDataLinkInOut {
     }
 
     static bool load(core::BaseDataLinkInOut* c, TreeElement * component) {
-        if (! component->Attribute(c->getName())) return true;
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
 
-        std::string value(component->Attribute(c->getName()));
+        std::string value = attr->get();
 
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {
@@ -145,9 +148,10 @@ namespace XML_BaseDataListInput {
     }
 
     static bool load(core::BaseDataListInput* c, TreeElement * component) {
-        if (! component->Attribute(c->getName())) return true;
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
 
-        std::string value(component->Attribute(c->getName()));
+        std::string value = attr->get();
 
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {

@@ -65,9 +65,11 @@ namespace XML_TaskInput_BaseConnectable {
 
     bool load(core::TaskInput_BaseConnectable * c, TreeElement * component) {
         if (c == NULL) return false;
-        if (! component->Attribute(c->getName())) return true;
 
-        std::string value(component->Attribute(c->getName()));
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
+
+        std::string value = attr->get();
 
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {

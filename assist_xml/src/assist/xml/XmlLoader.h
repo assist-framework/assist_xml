@@ -22,7 +22,6 @@ public:
 
     static std::string version(const std::string &filename);
 
-
     static RootTreeElement::SPtr load_document(const std::string filename);
 
     static bool save_document(RootTreeElement::SPtr root, const std::string filename);

@@ -13,8 +13,8 @@ namespace XML_InternalDataContainer {
 
         typedef std::shared_ptr<XmlInternalDataCallback> SPtr;
 
-        XmlInternalDataCallback(core::InternalDataContainer * c,std::shared_ptr<TreeElement> xml)
-            : m_loadedXMLElements(xml) {
+        XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement * xml)
+        : m_loadedXMLElements(xml) {
             for (auto it=c->cbegin();it!=c->cend();it++) {
                 auto ptr = it->second.get();
                 componentCreated(ptr,typeid(*it->second.get()));
@@ -83,12 +83,12 @@ namespace XML_InternalDataContainer {
         //     } else return std::dynamic_pointer_cast<CLASS>(it->second);
         // }
 
-        static SPtr create(core::InternalDataContainer * c,std::shared_ptr<TreeElement> e) {
+        static SPtr create(core::InternalDataContainer * c,TreeElement * e) {
             return SPtr(new XmlInternalDataCallback(c, e));
         }
 
     private:
-        std::shared_ptr<TreeElement> m_loadedXMLElements;
+        TreeElement * m_loadedXMLElements;
     };
 
 
@@ -101,7 +101,7 @@ namespace XML_InternalDataContainer {
     }
 
     static bool load(core::InternalDataContainer * c, TreeElement * parent) {
-        c->addNotifyer(XmlInternalDataCallback::create(c,parent->getWptr().lock()));
+        c->addNotifyer(XmlInternalDataCallback::create(c,parent));
         return true;
     }
 

@@ -54,13 +54,13 @@ namespace XML_BaseDataNode {
     static bool load(core::BaseDataNode * data, TreeElement * parent) {
         auto it=parent->attributes().begin();
         while (it!=parent->attributes().end()) {
-            if (it->first == "namespace") it = parent->delAttribute(it);
-            else if (it->first == "template") it = parent->delAttribute(it);
-            else if (it->first == "value") {
-                if (it->second[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
-                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,it->second)));
+            if ((*it)->Value() == "namespace") it = parent->delAttribute(it);
+            else if ((*it)->Value() == "template") it = parent->delAttribute(it);
+            else if ((*it)->Value() == "value") {
+                if ((*it)->get()[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
+                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,(*it)->get())));
                 } else {
-                    std::string value(it->second);
+                    std::string value((*it)->get());
                     data->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
                     data->setValueString(value.c_str());
                 }
@@ -71,7 +71,7 @@ namespace XML_BaseDataNode {
         XML_ParamsContainer::load(data,parent);
 
         for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << "[XMLLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << it->first << std::endl;
+            std::cerr << "[XMLLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << (*it)->Value() << std::endl;
         }
 
         return true;

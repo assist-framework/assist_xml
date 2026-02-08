@@ -27,12 +27,13 @@ namespace XML_BaseData {
     }
 
     bool load(core::BaseData * c, TreeElement * parent) {
-        if (! parent->Attribute(c->getName())) {
+        auto attr = parent->Attribute(c->getName());
+        if (! attr) {
             std::cerr << "XML " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
             return false;
         }
 
-        std::string value = parent->Attribute(c->getName());
+        std::string value = attr->get();
         c->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
         c->setValueString(value.c_str());
         return true;

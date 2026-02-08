@@ -22,7 +22,7 @@ namespace XML_Context {
             plugin->setAttribute("plugin",it->c_str());
         }
 
-        root->addNewline();
+        root->addNewline("\n");
 
         //data
         if (c->getDatas().size()) {
@@ -32,7 +32,7 @@ namespace XML_Context {
             }
         }
 
-        root->addNewline();
+        root->addNewline("\n");
 
         //other
         for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
@@ -92,8 +92,8 @@ namespace XML_Context {
            // get the name attribute of student
            if (e->Value() != std::string("RequiredPlugin")) continue;
 
-           if (e->Attribute("plugin")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("plugin"));
-           else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName"));
+           if (e->Attribute("plugin")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("plugin")->get());
+           else if (e->Attribute("pluginName")) assist::core::helper::PluginRepository::load_plugin(e->Attribute("pluginName")->get());
         }
 
         //Second pass (creation of data)

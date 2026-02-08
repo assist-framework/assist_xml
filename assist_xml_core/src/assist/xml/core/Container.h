@@ -19,7 +19,7 @@ namespace XML_ParamsContainer {
     bool load(core::ParamsContainer * container, TreeElement * parent) {
         auto it=parent->attributes().begin();
         while (it!=parent->attributes().end()) {
-            if (auto res = container->getParam(it->first)) {
+            if (auto res = container->getParam((*it)->Value())) {
                 xml::XMLLoadFactory::invoke(res,parent);
                 it = parent->delAttribute(it);
             } else {
@@ -52,10 +52,10 @@ namespace XML_BaseLinkContainer {
         auto it=parent->attributes().begin();
 
         while (it!=parent->attributes().end()) {
-            if(auto res = link->getLink(it->first)) {
+            if(auto res = link->getLink((*it)->Value())) {
                 xml::XMLLoadFactory::invoke(res,parent);
                 it = parent->delAttribute(it);
-            } else if (auto res = link->getDataOut(it->first)) {
+            } else if (auto res = link->getDataOut((*it)->Value())) {
                 xml::XMLLoadFactory::invoke(res,parent);
                 it = parent->delAttribute(it);
 //            } else if (auto res = link->getOutputSignal(it->first)) {
