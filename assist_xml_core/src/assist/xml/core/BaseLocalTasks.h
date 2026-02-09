@@ -59,7 +59,7 @@ namespace XML_TaskInput_BaseConnectable {
             path += BaseConnectionLoading::getPath(c->get_linked_datas()[i]);
         }
 
-        xml->setAttribute(c->getName(),path);
+        xml->addAttribute(c->getName(),path);
         return true;
     }
 
@@ -76,7 +76,7 @@ namespace XML_TaskInput_BaseConnectable {
             for (unsigned i=0;i<connections.size();i++) {
                 component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new SignalConnectionLoading(c,connections[i])));
             }
-            component->delAttribute(c->getName());
+            attr->bind(c);
             return true;
         }
 

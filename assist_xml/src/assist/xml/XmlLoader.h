@@ -15,17 +15,25 @@
 
 namespace assist::xml {
 
-class XmlLoader {
+class XmlLoader : public core::InternalData {
 public:
 
     // static const char * version(const std::string filename);
 
     static std::string version(const std::string &filename);
 
-    static RootTreeElement::SPtr load_document(const std::string filename);
+    static RootTreeElement::SPtr load_document(const std::string& filename);
 
-    static bool save_document(RootTreeElement::SPtr root, const std::string filename);
+    static bool save_document(RootTreeElement::SPtr root, const std::string& filename);
 
+    void clear() { m_loaded.clear(); }
+
+    void add(const std::string & name,RootTreeElement::SPtr loaded) { m_loaded[name] = loaded; }
+
+    const std::map<std::string,RootTreeElement::SPtr> & getLoaders() { return m_loaded; }
+
+private:
+    std::map<std::string,RootTreeElement::SPtr> m_loaded;
 };
 
 static inline bool load_context_model(const std::string & filename) {
@@ -38,6 +46,9 @@ static inline bool load_context_model(const std::string & filename) {
     assist::core::helper::FileRepository::setScenePath(filename);
 
     assist::core::Context::getRootContext()->clear();
+    auto xml_loader = assist::core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+    xml_loader->clear();
+    xml_loader->add("model",loaded);
 
     bool success = XMLLoadFactory::invoke(assist::core::Context::getRootContext(),loaded.get());
 
@@ -51,6 +62,7 @@ static inline bool load_context_model(const std::string & filename) {
     //Last pass to initialize the datas
     // initializeDataFromXML(rootElement);
     assist::core::Context::getRootContext()->initContext();
+
 
     return true;
 }
@@ -71,6 +83,9 @@ static inline bool load_context_view() {
         std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
         return false;
     }
+
+    auto xml_loader = assist::core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+    xml_loader->add("view",loaded_view);
 
     return assist::xml::XMLLoadFactory::invoke(&assist::core::Context::getRootContext()->internalData(),loaded_view.get());
 }

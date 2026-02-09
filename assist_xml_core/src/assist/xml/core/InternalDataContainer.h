@@ -14,7 +14,8 @@ namespace XML_InternalDataContainer {
         typedef std::shared_ptr<XmlInternalDataCallback> SPtr;
 
         XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement * xml)
-        : m_loadedXMLElements(xml) {
+        : m_loadedXMLElements(xml)
+        , m_container(c) {
             for (auto it=c->cbegin();it!=c->cend();it++) {
                 auto ptr = it->second.get();
                 componentCreated(ptr,typeid(*it->second.get()));
@@ -26,8 +27,8 @@ namespace XML_InternalDataContainer {
         }
 
         bool has(const std::string & type) override {
-            for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-                if (m_loadedXMLElements->childs()[i]->Value() == type) {
+            for (auto c : m_loadedXMLElements->childs()) {
+                if (c->Value() == type) {
                     return true;
                 }
             }
@@ -37,15 +38,16 @@ namespace XML_InternalDataContainer {
 
         void clear(const std::string & type) {
             std::vector<TreeElement *> to_remove;
-            for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-                if (m_loadedXMLElements->childs()[i]->Value() == type) {
-                    to_remove.push_back(m_loadedXMLElements->childs()[i]);
+            for (auto c : m_loadedXMLElements->childs()) {
+                if (c->Value() == type) {
+                    // to_remove.push_back(c);
+                    c->bind(m_container->getOwner());
                 }
             }
 
             //Delete XML component: avoids saving it twice afterwards
-            for (unsigned i=0;i<to_remove.size();i++)
-                m_loadedXMLElements->removeChild(to_remove[i]);
+            // for (unsigned i=0;i<to_remove.size();i++)
+            //     m_loadedXMLElements->removeChild(to_remove[i]);
 
         }
 
@@ -53,11 +55,12 @@ namespace XML_InternalDataContainer {
             if (m_loadedXMLElements==NULL) return;
 
             //Find if internal data has already been loaded from view file
-            for (unsigned i=0;i<m_loadedXMLElements->childs().size();i++) {
-                if (m_loadedXMLElements->childs()[i]->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
+            for (auto c : m_loadedXMLElements->childs()) {
+                if (c->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
                     // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
-                    assist::xml::XMLLoadFactory::invoke(po,t,m_loadedXMLElements->childs()[i]);
-                    m_loadedXMLElements->removeChild(m_loadedXMLElements->childs()[i]);
+                    assist::xml::XMLLoadFactory::invoke(po,t,c);
+                    // m_loadedXMLElements->removeChild(c);
+                    m_loadedXMLElements->bind(m_container->getOwner());
                     return;
                 }
             }
@@ -89,12 +92,13 @@ namespace XML_InternalDataContainer {
 
     private:
         TreeElement * m_loadedXMLElements;
+        core::InternalDataContainer * m_container;
     };
 
 
     static bool save(core::InternalDataContainer * c, TreeElement * parent) {
         for (auto it=c->cbegin();it!=c->cend();it++) {
-            TreeElement * component = parent->createChild(it->second->getClassName());
+            TreeElement * component = parent->addChild(it->second->getClassName());
             xml::XMLSaveFactory::invoke(it->second,component);
         }
         return true;

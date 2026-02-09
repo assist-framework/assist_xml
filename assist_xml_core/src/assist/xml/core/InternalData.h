@@ -10,15 +10,21 @@ namespace assist::xml {
 
 namespace XML_InternalData {
     bool load(core::InternalData * id, TreeElement * currXmlElem) {
-        for (auto it=currXmlElem->attributes().cbegin(); it!=currXmlElem->attributes().cend(); it++) {
-            id->setParam((*it)->Value(), (*it)->get());
+        for (auto attr : currXmlElem->attributes()) {
+            if (auto p = id->getParam(attr->Value())) {
+                p->setValueString(attr->get().c_str());
+                currXmlElem->bind(p);
+            }
         }
         return true;
     }
 
     bool save(core::InternalData * id, TreeElement * currXmlElem) {
-        for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++)
-            currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+        for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++) {
+            currXmlElem->addAttribute((*itdp)->getName(), (*itdp)->getValueString());
+            currXmlElem->bind(*itdp);
+        }
+
         return true;
     }
 

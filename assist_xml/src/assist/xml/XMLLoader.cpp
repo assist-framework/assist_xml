@@ -2,6 +2,8 @@
 #include <tinyxml.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/XmlLoader.h>
+#include <fstream>
+#include <sstream>
 
 #define VERSION "2.0"
 
@@ -19,7 +21,7 @@ static void recursive_load_from_xml(TreeElement* element, TiXmlNode* xmlNode)
         case TiXmlNode::TINYXML_ELEMENT:
         {
             TiXmlElement* e = child->ToElement();
-            TreeElement* te = element->createChild(e->Value());
+            TreeElement* te = element->addChild(e->Value());
 
             for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next())
                 te->addAttribute(attr->Name(), attr->ValueStr());
@@ -36,15 +38,8 @@ static void recursive_load_from_xml(TreeElement* element, TiXmlNode* xmlNode)
             break;
         }
 
-        case TiXmlNode::TINYXML_TEXT:
-        {
-            // Texte → newline / indentation
-            const char* txt = child->Value();
-            element->addNewline(txt ? txt : "");
-            break;
-        }
-
         default:
+            element->addNewLine();
             break;
         }
     }
@@ -77,82 +72,90 @@ std::string XmlLoader::version(const std::string &filename)
     return std::string(decl->Version());
 }
 
-RootTreeElement::SPtr XmlLoader::load_document(const std::string filename)
+static std::string preprocess_file(const std::string& filename)
 {
-    TiXmlDocument doc;
-    if (!doc.LoadFile(filename))
+    std::ifstream in(filename);
+    if (!in)
+        return {};
+
+    std::ostringstream out;
+    std::string line;
+
+    while (std::getline(in, line))
     {
-        return NULL;
+        // ligne STRICTEMENT vide
+        if (line.empty())
+            out << "<?EMPTY_LINE?/>\n";
+        else
+            out << line << "\n";
     }
 
-    TiXmlElement *rootElement = doc.RootElement();
-    if (rootElement == NULL) return NULL;
+    return out.str();
+}
+
+RootTreeElement::SPtr XmlLoader::load_document(const std::string& filename)
+{
+    std::string xml = preprocess_file(filename);
+    if (xml.empty())
+        return nullptr;
+
+    TiXmlDocument doc;
+    doc.Parse(xml.c_str());
+    if (doc.Error())
+    {
+        std::cerr << "TinyXML error: " << doc.ErrorDesc() << std::endl;
+        return nullptr;
+    }
+
+    TiXmlElement* rootElement = doc.RootElement();
+    if (!rootElement)
+        return nullptr;
 
     auto root = RootTreeElement::create(rootElement->Value());
+
+    for (const TiXmlAttribute* attr = rootElement->FirstAttribute(); attr; attr = attr->Next())
+        root->addAttribute(attr->Name(), attr->ValueStr());
+
     recursive_load_from_xml(root.get(), rootElement);
-
-    core::Context::getRootContext()->internalData().set<RootTreeElement>(root);
-
     return root;
 }
 
-static void recursive_save_to_xml(const TreeElement * root, TiXmlElement *rootXml)
-{
-    for (auto it = root->attributes().cbegin(); it != root->attributes().cend(); it++)
-    {
-        rootXml->SetAttribute((*it)->Value().c_str(), (*it)->get().c_str());
-    }
 
-    for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
-    {
-        TreeElement * e = (*it);
-
-        if (dynamic_cast<CommentTreeElement*>(e))
-        {
+static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
+    for (auto e : root->all_childs()) {
+        if (dynamic_cast<CommentTreeElement*>(e)) {
             TiXmlComment t(e->Value().c_str());
             rootXml->InsertEndChild(t);
-        }
-        else if (dynamic_cast<NewLineTreeElement*>(e))
-        {
-
-            class TiXmlNewLine : public TiXmlText
-            {
-            public:
-                TiXmlNewLine() : TiXmlText("") {}
-
-                void Print(FILE *cfile, int) const override
-                {
-                    fprintf(cfile, "\n");
-                }
-
-                TiXmlNode *Clone() const override
-                {
-                    TiXmlNewLine *clone = new TiXmlNewLine();
-                    return clone;
-                }
-            };
-
-            TiXmlNewLine t;
+        } else if (dynamic_cast<NewLineTreeElement*>(e)) {
+            TiXmlText t(e->Value().c_str());
             rootXml->InsertEndChild(t);
-        }
-        else
-        {
-            TiXmlElement child(e->Value());
-            recursive_save_to_xml(e, &child);
+        } else if (auto node = dynamic_cast<NodeTreeElement*>(e)) {
+            TiXmlElement child(node->Value());
+
+            for (auto attr : node->attributes()) {
+                rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
+            }
+
+            recursive_save_to_xml(node, &child);
             rootXml->InsertEndChild(child);
+        } else {
+            std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*e)) << std::endl;
         }
     }
 }
 
-bool XmlLoader::save_document(RootTreeElement::SPtr root, const std::string filename)
+bool XmlLoader::save_document(RootTreeElement::SPtr root, const std::string&  filename)
 {
     TiXmlDocument xmlDoc;
 
     TiXmlDeclaration decl(VERSION, "", "");
     xmlDoc.InsertEndChild(decl);
 
-
     TiXmlElement node(root->Value().c_str());
+    for (auto attr : root->attributes()) {
+        node.SetAttribute(attr->Value().c_str(), attr->get().c_str());
+    }
+
     recursive_save_to_xml(root.get(), &node);
     xmlDoc.InsertEndChild(node);
 

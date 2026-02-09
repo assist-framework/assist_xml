@@ -32,7 +32,7 @@ namespace XML_BaseNode {
 
             if (node->getNamespaceName() != namespace_fac) {
                 std::cerr << "Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has only one namespace " << namespace_fac << std::endl;
-                data->setAttribute("namespace",node->getNamespaceName());
+                data->addAttribute("namespace",node->getNamespaceName());
             } //else no need to save namespace
         } else {
             auto it = avail_namespace.find(node->getNamespaceName());
@@ -41,7 +41,7 @@ namespace XML_BaseNode {
                 std::cerr << "Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has not this namespace " << std::endl;
             }
 
-            data->setAttribute("namespace",node->getNamespaceName());
+            data->addAttribute("namespace",node->getNamespaceName());
         }
     }
 
@@ -53,8 +53,8 @@ namespace XML_BaseNode {
 
             if (node->getTemplateName() != template_fac) {
                 std::cerr << "Cannot find template at run time " << node->getClassName() << " has template " << node->getTemplateName() << " but factory has only one template " << template_fac << std::endl;
-                data->setAttribute("template",node->getTemplateName());
-                data->setAttribute("namespace",node->getNamespaceName());
+                data->addAttribute("template",node->getTemplateName());
+                data->addAttribute("namespace",node->getNamespaceName());
             } else {
                 //no need to save template
                 save_namespace(node,data,avail_templates_namespace.cbegin()->second);
@@ -62,10 +62,10 @@ namespace XML_BaseNode {
         } else {
             auto it = avail_templates_namespace.find(node->getTemplateName());
 
-            data->setAttribute("template",node->getTemplateName());
+            data->addAttribute("template",node->getTemplateName());
             if (it==avail_templates_namespace.cend()) {
                 std::cerr << "Cannot find template at run time " << node->getClassName() << " has template " << node->getTemplateName() << " but factory has not this template " << std::endl;
-                data->setAttribute("namespace",node->getNamespaceName());
+                data->addAttribute("namespace",node->getNamespaceName());
             } else {
                 save_namespace(node,data,it->second);
             }
@@ -92,11 +92,8 @@ namespace XML_BaseNode {
 
 
     static bool load(core::BaseNode * node, TreeElement * parent) {
-        for (auto it=parent->attributes().begin();it!=parent->attributes().end();) {
-            if ((*it)->Value() == "namespace") it=parent->delAttribute(it);
-            else if ((*it)->Value() == "template") it=parent->delAttribute(it);
-            else it++;
-        }
+        if (auto a = parent->Attribute("namespace")) a->bind(node);
+        if (auto a = parent->Attribute("template")) a->bind(node);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
             XML_ParamsContainer::load(pc,parent);
@@ -110,8 +107,8 @@ namespace XML_BaseNode {
             XML_TaskContainer::load(tc,parent);
         }
 
-        for (auto it=parent->attributes().cbegin();it!=parent->attributes().cend();it++) {
-            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << (*it)->Value() << " cannot load attribute in node " << node->getName() << std::endl;
+        for (auto attr : parent->attributes()) {
+            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << node->getName() << std::endl;
         }
 
         return true;

@@ -9,6 +9,7 @@
 #include <ostream>
 #include <sstream>
 #include <assist/core/model/InternalData.h>
+#include <assist/core/model/Base.h>
 
 namespace assist::core {
 
@@ -20,45 +21,160 @@ namespace assist::xml {
 
 class RootTreeElement;
 
-class BaseTreeElement {
+class AttributeElement;
+class NewLineTreeElement;
+class CommentTreeElement;
+class NodeTreeElement;
+
+template <typename T>
+struct Range {
+    struct iterator {
+        T* const* ptr = nullptr;     // pointeur courant dans le vecteur
+        T* const* end_ptr = nullptr; // fin
+        bool includeBinded = false;  // doit-on inclure les éléments bindés ?
+
+        iterator(T* const* p = nullptr, T* const* e = nullptr, bool include = false)
+            : ptr(p), end_ptr(e), includeBinded(include)
+        {
+            skipBinded();
+        }
+
+        void skipBinded() {
+            while(ptr != end_ptr && !includeBinded && (*ptr)->getBind() != NULL) {
+                ++ptr;
+            }
+        }
+
+        bool operator!=(const iterator& other) const { return ptr != other.ptr; }
+
+        iterator& operator++() {
+            ++ptr;
+            skipBinded();
+            return *this;
+        }
+
+        T* operator*() const { return *ptr; }
+    };
+
+    T* const* begin_ptr = nullptr;
+    T* const* end_ptr = nullptr;
+    bool includeBinded = false;
+
+    Range() = default;
+
+    Range(std::vector<T*>& vec, bool include = false)
+        : begin_ptr(vec.empty() ? nullptr : vec.data()),
+          end_ptr(vec.empty() ? nullptr : vec.data() + vec.size()),
+          includeBinded(include)
+    {}
+
+    iterator begin() const { return iterator(begin_ptr, end_ptr, includeBinded); }
+    iterator end() const { return iterator(end_ptr, end_ptr, includeBinded); }
+};
+
+
+
+class TreeElement {
     friend class RootTreeElement;
+    friend class NodeTreeElement;
 public:
-    virtual ~BaseTreeElement() {}
+
+    virtual ~TreeElement() {}
 
     const std::string & Value() const { return m_value; }
 
+    void bind(assist::core::Base * b) { m_binded = b; }
+
+    virtual AttributeElement* Attribute(const std::string & ) const { return NULL; }
+
+    RootTreeElement * getRoot() { return m_root; }
+
+    virtual AttributeElement * addAttribute(const std::string & , const std::string & ) {
+        std::cerr << "[XML] error: addAttribute shoud only be called on NodeElements " << std::endl;
+        return NULL;
+    }
+
+    virtual NodeTreeElement * addChild(const std::string & ) {
+        std::cerr << "[XML] error: addChild shoud only be called on NodeElements " << std::endl;
+        return NULL;
+    }
+
+    virtual NewLineTreeElement * addNewLine() {
+        std::cerr << "[XML] error: addText shoud only be called on NodeElements " << std::endl;
+        return NULL;
+    }
+
+    virtual CommentTreeElement * addComment(const std::string & ) {
+        std::cerr << "[XML] error: addComment shoud only be called on NodeElements " << std::endl;
+        return NULL;
+    }
+
+    virtual Range<TreeElement> all_childs(bool includeBinded = false) { return Range<TreeElement>(); }
+
+    virtual Range<AttributeElement> attributes(bool includeBinded = false) { return Range<AttributeElement>(); }
+
+    virtual Range<NodeTreeElement> childs(bool  = false) { return Range<NodeTreeElement>(); }
+
+    assist::core::Base * getBind() { return m_binded; }
+
+    TreeElement * getParent() { return m_parent; }
+
+    template<class T>
+    inline void setAttribute(const std::string & key,const T & v) {
+        std::ostringstream ss;
+        ss << v;
+        addAttribute(key,ss.str());
+    }
+
+    template<class T>
+    inline void getAttribute(const std::string & key,T & v) {
+        auto attr = Attribute(key);
+        if (!attr) return;
+
+        std::string line = attr->get();
+        std::stringstream ss(line);
+        ss >> v;
+    }
 protected:
     std::string m_value;
     RootTreeElement * m_root;
+    TreeElement * m_parent;
+    assist::core::Base * m_binded;
 
-    BaseTreeElement(const std::string & v)
+    TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
     : m_value(v)
-    , m_root(NULL)
-    {}
+    , m_root(r)
+    , m_parent(p)
+    , m_binded(NULL)
+    {
+        store_in_root(m_root);
+    }
 
     inline void store_in_root(RootTreeElement * root);
 };
 
-
-class CommentTreeElement : public BaseTreeElement {
+class CommentTreeElement : public TreeElement {
     friend class TreeElement;
+    friend class NodeTreeElement;
 private:
-    CommentTreeElement(const std::string & s)
-    : BaseTreeElement(s) {}
+    CommentTreeElement(const std::string & s, TreeElement * p, RootTreeElement * r)
+    : TreeElement(s,p,r) {}
 };
 
-class NewLineTreeElement : public BaseTreeElement {
+class NewLineTreeElement : public TreeElement {
     friend class TreeElement;
+    friend class NodeTreeElement;
 private:
-    NewLineTreeElement(const std::string& txt)
-    : BaseTreeElement(txt) {}
+    NewLineTreeElement(TreeElement * p, RootTreeElement * r)
+    : TreeElement("NewLine",p,r) {}
 };
 
-class AttributeElement : public BaseTreeElement {
+class AttributeElement : public TreeElement {
     friend class TreeElement;
+    friend class NodeTreeElement;
 private:
-    AttributeElement(const std::string& txt,const std::string & a)
-    : BaseTreeElement(txt)
+    AttributeElement(const std::string& txt,const std::string & a, TreeElement * p, RootTreeElement * r)
+    : TreeElement(txt,p,r)
     , m_attribute(a){}
 
 protected:
@@ -108,38 +224,23 @@ protected:
    std::stringstream error;
 };
 
-class TreeElement : public BaseTreeElement {
+class NodeTreeElement : public TreeElement {
 public:
-    virtual ~TreeElement() {}
+    virtual ~NodeTreeElement() {}
 
-    std::vector<AttributeElement*> & attributes() { return m_attributes; }
+    const std::vector<NodeTreeElement*> & childs() const { return m_childs_elements; }
 
-    const std::vector<AttributeElement*> & attributes() const { return m_attributes; }
-
-    AttributeElement* Attribute(const std::string & n) const {
+    AttributeElement* Attribute(const std::string & n) const override {
         for (auto attr : m_attributes) {
+            if (attr->m_binded) continue; //already attached
+
             if (attr->m_value == n) // m_value contient le nom
                 return attr;
         }
         return nullptr;
     }
 
-    void delAttribute(const std::string & key) {
-        for (auto it = m_attributes.begin(); it != m_attributes.end(); ++it) {
-            if ((*it)->m_value == key) {
-                m_attributes.erase(it);
-                return;
-            }
-        }
-    }
-
-    std::vector<AttributeElement*>::iterator delAttribute(std::vector<AttributeElement*>::iterator & it) {
-        return m_attributes.erase(it); // C++11+ returns next iterator
-    }
-
-    const std::vector<TreeElement*> & childs() const { return m_childs_elements; }
-
-    const TreeElement * findFirstChild(const std::string & value) const {
+    const NodeTreeElement * findFirstChild(const std::string & value) const {
         for (auto it=m_childs_elements.cbegin();it!=m_childs_elements.cend();it++) {
             if ((*it)->Value() == value)
                 return (*it);
@@ -156,71 +257,58 @@ public:
         }
     }
 
-    template<class T>
-    inline void setAttribute(const std::string & key,const T & v) {
-        std::ostringstream ss;
-        ss << v;
-        addAttribute(key,ss.str());
-    }
-
-    template<class T>
-    inline void getAttribute(const std::string & key,T & v) {
-        auto attr = Attribute(key);
-        if (!attr) return;
-
-        std::string line = attr->get();
-        std::stringstream ss(line);
-        ss >> v;
-    }
-
-    TreeElement * createChild(const std::string & name) {
-        TreeElement * child = new TreeElement(name);
-        child->m_parent = this;
+    NodeTreeElement * addChild(const std::string & name) override {
+        NodeTreeElement * child = new NodeTreeElement(name,this,m_root);
         m_childs_elements.push_back(child);
         m_all_childs.push_back(child);
-        child->store_in_root(m_root);
+
         return child;
     }
 
-    void addNewline(const std::string & str) {
-        NewLineTreeElement * elmt = new NewLineTreeElement(str);
+    NewLineTreeElement * addNewLine() override {
+        NewLineTreeElement * elmt = new NewLineTreeElement(this,m_root);
         m_all_childs.push_back(elmt);
-        elmt->store_in_root(m_root);
+        return elmt;
     }
 
-    void addComment(const std::string & str) {
-        CommentTreeElement * elmt = new CommentTreeElement(str);
+    CommentTreeElement * addComment(const std::string & str) override {
+        CommentTreeElement * elmt = new CommentTreeElement(str,this, m_root);
         m_all_childs.push_back(elmt);
-        elmt->store_in_root(m_root);
+        return elmt;
     }
 
-    void addAttribute(const std::string & name, const std::string & value) {
-        auto attr = new AttributeElement(name, value);
-        m_attributes.push_back(attr);
-        // m_all_childs.push_back(attr);
-        attr->store_in_root(m_root);
+    AttributeElement * addAttribute(const std::string & name, const std::string & value) override {
+        if (auto attr = Attribute(name)) {
+            std::cerr << "[XML] Warning : attribute " << name << " is already set in " << Value() << std::endl;
+            attr->m_attribute = value;
+            return attr;
+        } else {
+            auto nattr = new AttributeElement(name, value, this, m_root);
+            m_attributes.push_back(nattr);
+            return nattr;
+        }
     }
 
-    virtual RootTreeElement * getRoot() { return m_root; }
+    Range<TreeElement> all_childs(bool includeBinded = false) override { return Range<TreeElement>(m_all_childs, includeBinded); }
 
-    void setValue(const std::string & v) { m_value = v; }
+    Range<AttributeElement> attributes(bool includeBinded = false) override { return Range<AttributeElement>(m_attributes, includeBinded); }
 
-    TreeElement * getParent() { return m_parent; }
+    Range<NodeTreeElement> childs(bool includeBinded = false) override { return Range<NodeTreeElement>(m_childs_elements, includeBinded); }
 
 protected:
     std::vector<AttributeElement*> m_attributes;
-    std::vector<TreeElement*> m_childs_elements;
-    std::vector<BaseTreeElement*> m_all_childs;
-    TreeElement * m_parent;
+    std::vector<TreeElement*> m_all_childs;
+    std::vector<NodeTreeElement*> m_childs_elements;
 
-    TreeElement(const std::string & v)
-    : BaseTreeElement(v)
+    NodeTreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
+    : TreeElement(v,p,r)
     {}
+
 };
 
 
-class RootTreeElement : public TreeElement, public core::InternalData {
-    friend class BaseTreeElement;
+class RootTreeElement : public NodeTreeElement, public core::InternalData {
+    friend class TreeElement;
 public:
     typedef std::shared_ptr<RootTreeElement> SPtr;
 
@@ -240,19 +328,21 @@ public:
 
 protected:
 
-    void store_in_root(BaseTreeElement * e) {
+    void store_in_root(TreeElement * e) {
         e->m_root = this;
-        m_sptr.push_back(std::shared_ptr<BaseTreeElement>(e));
+        if (e != this)
+            m_sptr.push_back(std::shared_ptr<TreeElement>(e));
     }
 
 private:
-    RootTreeElement(const std::string & s) : TreeElement(s) {}
+    RootTreeElement(const std::string & s)
+    : NodeTreeElement(s,NULL,this) {}
 
     std::vector<BaseConnectionLoading::SPtr> m_connections;
-    std::vector<std::shared_ptr<BaseTreeElement> > m_sptr; // keep all elements in memory until root is alive (always except in reload)
+    std::vector<std::shared_ptr<TreeElement> > m_sptr; // keep all elements in memory until root is alive (always except in reload)
 };
 
-inline void BaseTreeElement::store_in_root(RootTreeElement * root) {
+inline void TreeElement::store_in_root(RootTreeElement * root) {
     root->store_in_root(this);
 }
 
