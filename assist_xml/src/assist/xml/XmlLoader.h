@@ -40,7 +40,7 @@ public:
             return XmlLoader::do_load_document(filename);
         }
 
-        RootTreeElement::SPtr internal_save() {
+        RootTreeElement::SPtr internal_save() const {
             return save_func();
         }
 
