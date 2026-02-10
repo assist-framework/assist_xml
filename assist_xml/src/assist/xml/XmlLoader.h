@@ -17,137 +17,144 @@ namespace assist::xml {
 
 class XmlLoader : public core::InternalData {
 public:
+    typedef std::function<bool(RootTreeElement::SPtr root)> LoadFunction;
+    typedef std::function<RootTreeElement::SPtr()> SaveFunction;
 
-    // static const char * version(const std::string filename);
+    class Loader {
+        friend class XmlLoader;
+    public:
+
+        Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf)
+        : name(n)
+        , load_func(l)
+        , save_func(s)
+        , sufix(suf)
+        , hide_file(hide)
+        , loaded_root(NULL)
+        {}
+
+        RootTreeElement::SPtr internal_load(const std::string & scene) {
+            std::string filename = normalize(scene);
+            return XmlLoader::do_load_document(filename);
+        }
+
+        RootTreeElement::SPtr internal_save() {
+            return save_func();
+        }
+
+        bool load(const std::string & scene) {
+            auto r = internal_load(scene);
+            if (! r) return false;
+            return store_in_assist(r);
+        }
+
+        bool save(const std::string & scene) {
+            std::string filename = normalize(scene);
+            return XmlLoader::do_save_document(internal_save(),filename);
+        }
+
+        std::string normalize(const std::string& fn) const {
+            namespace fs = std::filesystem;
+
+            fs::path input(fn);
+
+            // Séparer le dossier et le nom de fichier
+            fs::path parent = input.parent_path();
+            std::string filename = input.filename().string();
+
+            // 1. Gestion du suffixe
+            // Si le nom ne finit pas déjà par le suffixe complet, on l’ajoute
+            if (filename.size() < sufix.size() ||
+                filename.compare(filename.size() - sufix.size(), sufix.size(), sufix) != 0)
+            {
+                filename += sufix;
+            }
+
+            // 2. Gestion des fichiers cachés
+            if (hide_file && !filename.empty() && filename[0] != '.')
+            {
+                filename = "." + filename;
+            }
+
+            // 3. Reconstruction du chemin final
+            fs::path result;
+            if (!parent.empty())
+                result = parent / filename;
+            else
+                result = filename;
+
+            return result.string();
+        }
+
+        RootTreeElement::SPtr getLoaded() const { return loaded_root; }
+
+        const std::string & getName() const { return name; }
+
+    private:
+        std::string name;
+        LoadFunction load_func;
+        SaveFunction save_func;
+        std::string sufix;
+        bool hide_file;
+        RootTreeElement::SPtr loaded_root;
+
+        bool store_in_assist(RootTreeElement::SPtr root) {
+            if (load_func(root)) {
+                loaded_root = root;
+                return true;
+            }
+            return false;
+        }
+    };
+
+
+    static bool load_document(const std::string & scene) {
+        assist::core::helper::FileRepository::setScenePath(scene);
+        auto l = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+        for (auto it = l->m_loaders.begin();it != l->m_loaders.end(); it++) {
+            if (! (*it).load(scene)) return false;
+        }
+        return true;
+    }
+
+    static bool save_document(const std::string & scene) {
+        assist::core::helper::FileRepository::setScenePath(scene);
+        auto l = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+        for (auto it = l->m_loaders.begin();it != l->m_loaders.end(); it++) {
+           if (! (*it).save(scene)) return false;
+        }
+        return true;
+    }
+
+    static Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide) {
+        auto xml_loader = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+        xml_loader->m_loaders.push_back(Loader(name,l,s,hide,suf));
+        return &xml_loader->m_loaders[xml_loader->m_loaders.size()-1];
+    }
+
+    static const std::vector<Loader> & getLoaders() {
+        auto xml_loader = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+        return xml_loader->m_loaders;
+    }
+
+    static Loader * getLoader(const std::string & name) {
+        auto xml_loader = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
+        for (unsigned i=0;i<xml_loader->m_loaders.size();i++) {
+            if (xml_loader->m_loaders[i].name == name) return &xml_loader->m_loaders[i];
+        }
+        std::cerr << "Cannot find loader with name " << name <<std::endl;
+        return NULL;
+    }
+
+    static RootTreeElement::SPtr do_load_document(const std::string& filename);
+
+    static bool do_save_document(RootTreeElement::SPtr root, const std::string& filename);
+
+private:
+    std::vector<Loader> m_loaders;
 
     static std::string version(const std::string &filename);
 
-    static RootTreeElement::SPtr load_document(const std::string& filename);
-
-    static bool save_document(RootTreeElement::SPtr root, const std::string& filename);
-
-    void clear() { m_loaded.clear(); }
-
-    void add(const std::string & name,RootTreeElement::SPtr loaded) { m_loaded[name] = loaded; }
-
-    const std::map<std::string,RootTreeElement::SPtr> & getLoaders() { return m_loaded; }
-
-private:
-    std::map<std::string,RootTreeElement::SPtr> m_loaded;
 };
-
-static inline bool load_context_model(const std::string & filename) {
-    RootTreeElement::SPtr loaded = XmlLoader::load_document(filename);
-    if (! loaded) {
-        std::cerr << "Cannot read flow file : " << filename << std::endl;
-        return false;
-    }
-
-    assist::core::helper::FileRepository::setScenePath(filename);
-
-    assist::core::Context::getRootContext()->clear();
-    auto xml_loader = assist::core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
-    xml_loader->clear();
-    xml_loader->add("model",loaded);
-
-    bool success = XMLLoadFactory::invoke(assist::core::Context::getRootContext(),loaded.get());
-
-    if (! success) {
-        std::cerr << "Context not loaded" << std::endl;
-        return false;
-    }
-
-    loaded->load_connections();
-
-    //Last pass to initialize the datas
-    // initializeDataFromXML(rootElement);
-    assist::core::Context::getRootContext()->initContext();
-
-
-    return true;
-}
-
-static inline bool load_context_view() {
-    const std::string filename = assist::core::helper::FileRepository::getScenePath();
-
-    std::string viewfile;
-    if(assist::core::helper::FileRepository::getParentDirectory(filename) == "") { //if empty, no / at start
-        viewfile = "." + assist::core::helper::FileRepository::fileName(filename) + std::string(".view");
-    } else {
-        viewfile = assist::core::helper::FileRepository::getParentDirectory(filename) + "/." +
-                   assist::core::helper::FileRepository::fileName(filename) + std::string(".view");
-    }
-
-    RootTreeElement::SPtr loaded_view = assist::xml::XmlLoader::load_document(viewfile);
-    if (! loaded_view) {
-        std::cerr << "Cannot read view flow file : " << viewfile << std::endl;
-        return false;
-    }
-
-    auto xml_loader = assist::core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
-    xml_loader->add("view",loaded_view);
-
-    return assist::xml::XMLLoadFactory::invoke(&assist::core::Context::getRootContext()->internalData(),loaded_view.get());
-}
-
-static inline bool save_context_model(const std::string &filename) {
-    RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
-    bool saved = assist::xml::XMLSaveFactory::invoke(assist::core::Context::getRootContext(), root.get());
-
-    if (!saved)
-    {
-        std::cerr << "Cannot save Context" << std::endl;
-        return false;
-    }
-
-    bool success = assist::xml::XmlLoader::save_document(root, filename);
-
-    if (!success)
-    {
-        std::cerr << "Cannot save file " << filename << std::endl;
-        return false;
-    }
-
-    assist::core::helper::FileRepository::setScenePath(filename);
-    std::cout << filename << " saved" << std::endl;
-
-    return true;
-}
-
-static inline bool save_context_view() {
-    const std::string filename = assist::core::helper::FileRepository::getScenePath();
-
-    std::string viewfile;
-    if (core::helper::FileRepository::getParentDirectory(filename) == "") // if empty, no / at start
-    {
-        viewfile = "." + core::helper::FileRepository::fileName(filename) + std::string(".view");
-    }
-    else
-    {
-        viewfile = core::helper::FileRepository::getParentDirectory(filename) + "/." +
-                   core::helper::FileRepository::fileName(filename) + std::string(".view");
-    }
-
-    RootTreeElement::SPtr view = RootTreeElement::create("View"); // first level (i.e. Factory) will be ignored when save document
-
-    bool saved_view = assist::xml::XMLSaveFactory::invoke(&assist::core::Context::getRootContext()->internalData(), view.get());
-    if (!saved_view) {
-        std::cerr << "Cannot save View Context" << std::endl;
-        return false;
-    }
-
-    bool success_view = assist::xml::XmlLoader::save_document(view, viewfile);
-
-    if (!success_view)
-    {
-        std::cerr << "Cannot save view file " << viewfile << std::endl;
-        return false;
-    }
-
-    std::cout << viewfile << " saved" << std::endl;
-
-    return true;
-}
-
 
 }

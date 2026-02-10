@@ -3,12 +3,12 @@
 #include <assist/core/model/Base.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/BaseLinks.h>
-#include <assist/xml/core/BaseParams.h>
 #include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
-#include <assist/xml/core/BaseNode.h>
-#include <assist/xml/core/ConnectionLoading.h>
+#include <assist/xml/XML_BaseNode.h>
+#include <assist/xml/XML_BaseParams.h>
+#include <assist/xml/ConnectionLoading.h>
 
 
 namespace assist::xml {

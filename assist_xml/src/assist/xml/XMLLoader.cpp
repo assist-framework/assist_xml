@@ -93,7 +93,7 @@ static std::string preprocess_file(const std::string& filename)
     return out.str();
 }
 
-RootTreeElement::SPtr XmlLoader::load_document(const std::string& filename)
+RootTreeElement::SPtr XmlLoader::do_load_document(const std::string& filename)
 {
     std::string xml = preprocess_file(filename);
     if (xml.empty())
@@ -144,7 +144,7 @@ static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
     }
 }
 
-bool XmlLoader::save_document(RootTreeElement::SPtr root, const std::string&  filename)
+bool XmlLoader::do_save_document(RootTreeElement::SPtr root, const std::string&  filename)
 {
     TiXmlDocument xmlDoc;
 

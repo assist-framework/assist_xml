@@ -6,7 +6,7 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/Context.h>
-#include <assist/xml/core/Container.h>
+#include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
 
