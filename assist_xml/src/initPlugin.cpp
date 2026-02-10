@@ -9,8 +9,7 @@ namespace assist::xml {
 
 
 static bool load_context_model(RootTreeElement::SPtr root) {
-
-//    assist::core::helper::FileRepository::setScenePath(filename);
+    std::cout << "PROCESS REAL LOADING" << std::endl;
 
     assist::core::Context::getRootContext()->clear();
 
@@ -47,10 +46,15 @@ static RootTreeElement::SPtr save_context_model() {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
+    XmlLoader::add_loader("model",&load_context_model,&save_context_model,".flow",false);
     assist::core::helper::PluginRepository::update_libraries();
 
     const std::string & scene = core::helper::FileRepository::getScenePath();
-    XmlLoader::add_loader("model",&load_context_model,&save_context_model,".flow",false)->load(scene);
+    XmlLoader::load_document(scene);
+
+//    XmlLoader::load_document(scene);
+
+//
 }
 
 }

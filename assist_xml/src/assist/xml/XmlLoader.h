@@ -34,7 +34,9 @@ public:
         {}
 
         RootTreeElement::SPtr internal_load(const std::string & scene) {
+            std::cout << name << " LOAD " << scene << std::endl;
             std::string filename = normalize(scene);
+            std::cout << " NORMALIZED = " << filename << std::endl;
             return XmlLoader::do_load_document(filename);
         }
 
@@ -57,32 +59,37 @@ public:
             namespace fs = std::filesystem;
 
             fs::path input(fn);
-
-            // Séparer le dossier et le nom de fichier
             fs::path parent = input.parent_path();
             std::string filename = input.filename().string();
 
-            // 1. Gestion du suffixe
-            // Si le nom ne finit pas déjà par le suffixe complet, on l’ajoute
-            if (filename.size() < sufix.size() ||
-                filename.compare(filename.size() - sufix.size(), sufix.size(), sufix) != 0)
-            {
-                filename += sufix;
+            // ---- Smart suffix handling ----
+            // We look for the longest overlap between:
+            //  - the end of the filename
+            //  - the beginning of the suffix
+            // and only append the missing part
+            if (!sufix.empty()) {
+
+                size_t maxOverlap = 0;
+                size_t maxCheck = std::min(filename.size(), sufix.size());
+
+                for (size_t i = 1; i <= maxCheck; ++i) {
+                    if (filename.compare(filename.size() - i, i, sufix, 0, i) == 0) {
+                        maxOverlap = i;
+                    }
+                }
+
+                // Append only the non-overlapping part of the suffix
+                filename += sufix.substr(maxOverlap);
             }
 
-            // 2. Gestion des fichiers cachés
-            if (hide_file && !filename.empty() && filename[0] != '.')
-            {
+            // ---- Hidden file handling ----
+            // If hide_file is enabled, prepend '.' to the filename
+            if (hide_file && !filename.empty() && filename[0] != '.') {
                 filename = "." + filename;
             }
 
-            // 3. Reconstruction du chemin final
-            fs::path result;
-            if (!parent.empty())
-                result = parent / filename;
-            else
-                result = filename;
-
+            // ---- Path reconstruction ----
+            fs::path result = parent.empty() ? fs::path(filename) : parent / filename;
             return result.string();
         }
 
@@ -99,6 +106,7 @@ public:
         RootTreeElement::SPtr loaded_root;
 
         bool store_in_assist(RootTreeElement::SPtr root) {
+            std::cout << "STRORE IN ASSIST" << std::endl;
             if (load_func(root)) {
                 loaded_root = root;
                 return true;
