@@ -127,58 +127,116 @@ RootTreeElement::SPtr XmlLoader::do_load_document(const std::string& filename)
 }
 
 
-static void recursive_save_to_xml(BaseTreeElement * root, TiXmlElement *rootXml) {
-    if (auto c = dynamic_cast<TreeElement*>(root)) {
-        TiXmlElement child(root->Value());
+// static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
+//     for (auto attr : root->attributes(true)) {
+//         rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
+//     }
 
-        for (auto attr : c->attributes(true)) {
-            child.SetAttribute(attr->Value().c_str(), attr->get().c_str());
-        }
+//     for (auto child : root->all_childs(true)) {
+//         if (auto c = dynamic_cast<TreeElement*>(child)) {
+//             TiXmlElement t(child->Value());
+//             recursive_save_to_xml(c, &t);
+//             rootXml->InsertEndChild(t);
+//         } else if (dynamic_cast<CommentTreeElement*>(child)) {
+//             TiXmlComment t(child->Value().c_str());
+//             rootXml->InsertEndChild(t);
+//         } else if (dynamic_cast<NewLineTreeElement*>(child)) {
+//             TiXmlText t("\n");
+//             t.SetCDATA(false);
+//             rootXml->InsertEndChild(t);
+//         } else {
+//             std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*root)) << std::endl;
+//         }
+//     }
+// }
 
-        // Boucle interne
-        for (auto e : c->all_childs(true)) {
-            recursive_save_to_xml(e, &child);
-        }
+// bool XmlLoader::do_save_document(RootTreeElement::SPtr root, const std::string&  filename)
+// {
+//     TiXmlDocument xmlDoc;
 
-        rootXml->InsertEndChild(child);
-    } else if (dynamic_cast<CommentTreeElement*>(root)) {
-        TiXmlComment t(root->Value().c_str());
-        rootXml->InsertEndChild(t);
-    } else if (dynamic_cast<NewLineTreeElement*>(root)) {
-        TiXmlText t(root->Value().c_str());
-        rootXml->InsertEndChild(t);
-    } else {
-        std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*root)) << std::endl;
-    }
-}
+//     TiXmlDeclaration decl(VERSION, "", "");
+//     xmlDoc.InsertEndChild(decl);
 
-bool XmlLoader::do_save_document(RootTreeElement::SPtr root, const std::string&  filename)
+//     // for (auto attr : root->attributes(true)) {
+//     //     node.SetAttribute(attr->Value().c_str(), attr->get().c_str());
+//     // }
+
+//     TiXmlElement node(root->Value().c_str());
+//     recursive_save_to_xml(root.get(), &node);
+//     xmlDoc.InsertEndChild(node);
+
+//     // // ignore first level
+//     // for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
+//     // {
+//     //     TiXmlElement node((*it)->Value());
+//     //     recursive_save_to_xml((*it), &node);
+//     //     xmlDoc.InsertEndChild(node);
+//     // }
+
+//     return xmlDoc.SaveFile(filename);
+// }
+static void write_indent(std::ostream& os, int indent)
 {
-    TiXmlDocument xmlDoc;
-
-    TiXmlDeclaration decl(VERSION, "", "");
-    xmlDoc.InsertEndChild(decl);
-
-    TiXmlElement node(root->Value().c_str());
-    for (auto attr : root->attributes(true)) {
-        node.SetAttribute(attr->Value().c_str(), attr->get().c_str());
-    }
-
-    recursive_save_to_xml(root.get(), &node);
-    xmlDoc.InsertEndChild(node);
-
-    // // ignore first level
-    // for (auto it = root->childs().cbegin(); it != root->childs().cend(); it++)
-    // {
-    //     TiXmlElement node((*it)->Value());
-    //     recursive_save_to_xml((*it), &node);
-    //     xmlDoc.InsertEndChild(node);
-    // }
-
-    return xmlDoc.SaveFile(filename);
+    for (int i = 0; i < indent; ++i)
+        os << "    "; // 4 espaces
 }
 
+static void write_element(std::ostream& os, TreeElement* root, int indent = 0)
+{
+    write_indent(os, indent);
+    os << "<" << root->Value();
 
+    // attributs
+    for (auto attr : root->attributes(true))
+    {
+        os << " " << attr->Value()
+           << "=\"" << attr->get() << "\"";
+    }
+
+    auto children = root->all_childs(true);
+
+    if (children.size() == 0)
+    {
+        os << "/>\n";
+        return;
+    }
+
+    os << ">\n";
+
+    for (auto child : children)
+    {
+        if (auto c = dynamic_cast<TreeElement*>(child))
+        {
+            write_element(os, c, indent + 1);
+        }
+        else if (auto comment = dynamic_cast<CommentTreeElement*>(child))
+        {
+            write_indent(os, indent + 1);
+            os << "<!-- " << comment->Value() << " -->\n";
+        }
+        else if (dynamic_cast<NewLineTreeElement*>(child))
+        {
+            os << "\n"; // vraie ligne vide
+        }
+    }
+
+    write_indent(os, indent);
+    os << "</" << root->Value() << ">\n";
+}
+
+bool XmlLoader::do_save_document(RootTreeElement::SPtr root,
+                                 const std::string& filename)
+{
+    std::ofstream file(filename);
+    if (!file.is_open())
+        return false;
+
+    file << "<?xml version=\"1.0\"?>\n\n";
+
+    write_element(file, root.get());
+
+    return true;
+}
 
 
 

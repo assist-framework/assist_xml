@@ -163,7 +163,7 @@ class NewLineTreeElement : public BaseTextElement {
     friend class TreeElement;
 private:
     NewLineTreeElement(TreeElement * p, RootTreeElement * r)
-    : BaseTextElement("NewLine",p,r) {}
+    : BaseTextElement("\n",p,r) {}
 };
 
 

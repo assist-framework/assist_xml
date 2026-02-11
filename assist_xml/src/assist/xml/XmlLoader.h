@@ -50,7 +50,9 @@ public:
 
         bool save(const std::string & scene) {
             std::string filename = normalize(scene);
-            return XmlLoader::do_save_document(internal_save(),filename);
+            auto new_save = internal_save();
+            loaded_root = new_save;
+            return XmlLoader::do_save_document(loaded_root,filename);
         }
 
         std::string normalize(const std::string& fn) const {
