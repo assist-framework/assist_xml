@@ -266,9 +266,15 @@ static bool savedContainsBind(Range<BaseTreeElement>& savedRange, void* bind)
 
 static TreeElement* mergeNode(TreeElement* loaded,
                               TreeElement* saved,
-                              TreeElement* parent)
+                              TreeElement* parent,
+                              bool isRoot = false)
 {
-    TreeElement* result = parent->addChild(saved->Value());
+//    TreeElement* result = parent->addChild(saved->Value());
+//    result->bind(saved->getBind());
+    TreeElement* result = nullptr;
+    if (isRoot) result = parent;
+    else result = parent->addChild(saved->Value());
+
     result->bind(saved->getBind());
 
     // --------------------------
@@ -291,7 +297,7 @@ static TreeElement* mergeNode(TreeElement* loaded,
     for (auto aLoaded : loaded->attributes(true))
     {
         void* bind = aLoaded->getBind();
-        if (bind && !usedAttrs.count(bind))
+        if ((bind && !usedAttrs.count(bind)) || !bind)
         {
             auto attr = result->addAttribute(aLoaded->Value(), aLoaded->get());
             attr->bind(bind);
@@ -331,8 +337,7 @@ static TreeElement* mergeNode(TreeElement* loaded,
         TreeElement* sNode = dynamic_cast<TreeElement*>(s);
 
         // -------- MATCH par bind --------
-        if (lNode && sNode && lNode->getBind() == sNode->getBind())
-        {
+        if (lNode && sNode && lNode->getBind() == sNode->getBind() && lNode->Value() == sNode->Value()) {
             mergeNode(lNode, sNode, result);
             ++itLoaded;
             ++itSaved;
@@ -368,10 +373,9 @@ RootTreeElement::SPtr XmlLoader::incremental_save(
         RootTreeElement::SPtr saved)
 {
     auto result = RootTreeElement::create(saved->Value());
-    result->bind(core::Context::getRootContext());
 
     // On traite le root exactement comme un node
-    mergeNode(loaded.get(), saved.get(), result.get());
+    mergeNode(loaded.get(), saved.get(), result.get(), true);
 
     return result;
 }
