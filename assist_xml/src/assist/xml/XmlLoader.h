@@ -95,6 +95,9 @@ public:
 
         const std::string & getName() const { return name; }
 
+
+
+
     private:
         std::string name;
         LoadFunction load_func;
@@ -110,6 +113,7 @@ public:
             }
             return false;
         }
+
     };
 
 
@@ -155,11 +159,118 @@ public:
 
     static bool do_save_document(RootTreeElement::SPtr root, const std::string& filename);
 
+    static RootTreeElement::SPtr incremental_save(RootTreeElement::SPtr loaded,RootTreeElement::SPtr saved) {
+        auto result = RootTreeElement::create(saved->Value());
+        result->bind(saved->getBind());
+
+        // merge children du root
+        for (auto baseChild : loaded->all_childs(true))
+        {
+            if (auto loadedChild = dynamic_cast<TreeElement*>(baseChild))
+            {
+                // appel merge avec result comme parent
+                mergeNode(loadedChild,
+                          saved->findFirstChild(loadedChild->Value()),
+                          result.get());
+            }
+            else if (auto comment = dynamic_cast<CommentTreeElement*>(baseChild))
+            {
+                result->addComment(comment->Value());
+            }
+            else if (dynamic_cast<NewLineTreeElement*>(baseChild))
+            {
+                result->addNewLine();
+            }
+        }
+
+        return result;
+    }
+
 private:
     std::vector<Loader> m_loaders;
 
     static std::string version(const std::string &filename);
 
+    static TreeElement* mergeNode(TreeElement* loaded,TreeElement* saved,TreeElement* parent) {
+        // création via API publique
+        TreeElement* result = parent->addChild(saved->Value());
+        result->bind(saved->getBind());
+
+        // -----------------------
+        // MERGE ATTRIBUTS
+        // -----------------------
+
+        for (auto attr : saved->attributes(true))
+        {
+            auto newAttr = result->addAttribute(attr->Value(), attr->get());
+            newAttr->bind(attr->getBind());
+        }
+
+        for (auto attr : loaded->attributes(true))
+        {
+            if (!result->Attribute(attr->Value()))
+            {
+                auto restored = result->addAttribute(attr->Value(), attr->get());
+                restored->bind(attr->getBind());
+            }
+        }
+
+        // -----------------------
+        // INDEX DES SAVED
+        // -----------------------
+
+        std::unordered_map<assist::core::Base*, TreeElement*> savedIndex;
+
+        for (auto child : saved->childs(true))
+            savedIndex[child->getBind()] = child;
+
+        std::set<assist::core::Base*> alreadyUsed;
+
+        // -----------------------
+        // REPARCOURIR LOADED (ordre original)
+        // -----------------------
+
+        for (auto baseChild : loaded->all_childs(true))
+        {
+            if (auto loadedChild = dynamic_cast<TreeElement*>(baseChild))
+            {
+                auto it = savedIndex.find(loadedChild->getBind());
+
+                if (it != savedIndex.end())
+                {
+                    mergeNode(loadedChild, it->second, result);
+                    alreadyUsed.insert(loadedChild->getBind());
+                }
+                else
+                {
+                    // supprimé → commentaire
+                    result->addComment("DELETED: " + loadedChild->Value());
+                }
+            }
+            else if (auto comment = dynamic_cast<CommentTreeElement*>(baseChild))
+            {
+                result->addComment(comment->Value());
+            }
+            else if (dynamic_cast<NewLineTreeElement*>(baseChild))
+            {
+                result->addNewLine();
+            }
+        }
+
+        // -----------------------
+        // AJOUTER NOUVEAUX
+        // -----------------------
+
+        for (auto child : saved->childs(true))
+        {
+            if (!alreadyUsed.count(child->getBind()))
+            {
+                mergeNode(child, child, result);
+            }
+        }
+
+        return result;
+    }
 };
 
 }

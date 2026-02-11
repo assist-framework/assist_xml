@@ -222,7 +222,7 @@ public:
         ss >> v;
     }
 
-    const TreeElement * findFirstChild(const std::string & value) const {
+    TreeElement * findFirstChild(const std::string & value) const {
         for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
             if ((*it)->Value() == value)
                 return (*it);
