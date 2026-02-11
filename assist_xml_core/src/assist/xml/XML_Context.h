@@ -15,6 +15,7 @@ namespace XML_Context {
 
         std::set<std::string> plugins;
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
+        root->bind(c);
 
         //plugins
         for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
@@ -41,9 +42,7 @@ namespace XML_Context {
             if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) continue;
 
             TreeElement * child = root->addChild((*it)->getClassName());
-            if (xml::XMLSaveFactory::invoke(*it,child)) {
-                child->bind((*it).get());
-            }
+            xml::XMLSaveFactory::invoke(*it,child);
         }
 
     //    parent->insertEndChild(root);
@@ -55,8 +54,8 @@ namespace XML_Context {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
-       e->getAttribute("template",arg.templateName);
-       e->getAttribute("namespace",arg.namespaceName);
+       e->readAttribute("template",arg.templateName);
+       e->readAttribute("namespace",arg.namespaceName);
 
        core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
        if (! dataNode) {
@@ -66,17 +65,15 @@ namespace XML_Context {
 
        c->addNode(dataNode);
 
-       if (xml::XMLLoadFactory::invoke(dataNode,e)) {
-           e->bind(dataNode.get());
-       }
+       xml::XMLLoadFactory::invoke(dataNode,e);
     }
 
     static void load_node(core::Context * c, TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
-       e->getAttribute("template",arg.templateName );
-       e->getAttribute("namespace",arg.namespaceName);
+       e->readAttribute("template",arg.templateName );
+       e->readAttribute("namespace",arg.namespaceName);
 
        core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
 
@@ -87,9 +84,7 @@ namespace XML_Context {
 
        c->addNode(obj);
 
-       if (xml::XMLLoadFactory::invoke(obj,e)) {
-           e->bind(obj.get());
-       }
+       xml::XMLLoadFactory::invoke(obj,e);
     }
 
     static bool load(core::Context * c, TreeElement * rootElement) {

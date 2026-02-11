@@ -12,7 +12,7 @@ namespace XML_BaseData {
         if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
             std::ostringstream is;
             if (s->save(c,is)) {
-                component->addAttribute(c->getName(), is.str());
+                component->addAttribute(c->getName(), is.str())->bind(c);
                 return true;
             } else return false;
         }
@@ -21,7 +21,7 @@ namespace XML_BaseData {
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return true;
 
-        component->addAttribute(c->getName(), value);
+        component->addAttribute(c->getName(), value)->bind(c);
 
         return true;
     }

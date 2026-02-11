@@ -13,17 +13,15 @@ namespace XML_BaseDataNode {
     static void save_value(core::BaseDataNode * c, TreeElement * parent) {
         if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
             std::string path = BaseConnectionLoading::getPath(link);
-            parent->addAttribute("value",path);
-        }
-
-        if (auto s = c->internalData().get<SaveStatus>()) {
-            parent->addAttribute("value",s->getLoadedStringValue());
+            parent->addAttribute("value",path)->bind(c);
+        } else if (auto s = c->internalData().get<SaveStatus>()) {
+            parent->addAttribute("value",s->getLoadedStringValue())->bind(c);
         } else {
             if (c->hasFlag(core::BaseDataNode::NO_SAVE)) return;
             if (c->getNbModification() == 0) return;
             std::string value = c->getValueString();
             if (value == c->getDefaultValueString()) return;
-            parent->addAttribute("value",value);
+            parent->addAttribute("value",value)->bind(c);
         }
     }
 
@@ -38,6 +36,8 @@ namespace XML_BaseDataNode {
         // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
         //     xml::XMLSaveFactory::invoke(*it,data);
         // }
+        parent->bind(c);
+
         return XML_ParamsContainer::save(c,data);
     }
 
@@ -74,6 +74,7 @@ namespace XML_BaseDataNode {
             std::cerr << "[XMLLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << attr->Value() << std::endl;
         }
 
+        parent->bind(data);
         return true;
     }
 

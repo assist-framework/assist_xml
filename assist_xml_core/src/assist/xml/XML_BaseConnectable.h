@@ -13,7 +13,7 @@ namespace XML_BaseDataLinkIn {
     static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
         if (c->getLinked()) {
             std::string link = BaseConnectionLoading::getPath(c->getLinked());
-            component->addAttribute(c->getName(),link);
+            component->addAttribute(c->getName(),link)->bind(c);
         }
         return true;
     }
@@ -49,7 +49,7 @@ namespace XML_BaseDataLinkOut {
     static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
         if (c->getLinked()) {
             std::string link = BaseConnectionLoading::getPath(c->getLinked());
-            component->addAttribute(c->getName(),link);
+            component->addAttribute(c->getName(),link)->bind(c);
         }
         return true;
     }
@@ -85,7 +85,7 @@ namespace XML_BaseDataLinkInOut {
     static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
         if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
             std::string str_link = BaseConnectionLoading::getPath(link);
-            component->addAttribute(c->getName(),str_link);
+            component->addAttribute(c->getName(),str_link)->bind(c);
             return true;
         }
         return XML_BaseData::save(c,component);
@@ -145,7 +145,7 @@ namespace XML_BaseDataListInput {
             if (i != 0) link+=" ";
             link += BaseConnectionLoading::getPath(c->getLinked()[i]);
         }
-        component->addAttribute(c->getName(),link);
+        component->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }

@@ -34,9 +34,7 @@ public:
         {}
 
         RootTreeElement::SPtr internal_load(const std::string & scene) {
-            std::cout << name << " LOAD " << scene << std::endl;
             std::string filename = normalize(scene);
-            std::cout << " NORMALIZED = " << filename << std::endl;
             return XmlLoader::do_load_document(filename);
         }
 
@@ -106,7 +104,6 @@ public:
         RootTreeElement::SPtr loaded_root;
 
         bool store_in_assist(RootTreeElement::SPtr root) {
-            std::cout << "STRORE IN ASSIST" << std::endl;
             if (load_func(root)) {
                 loaded_root = root;
                 return true;

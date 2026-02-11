@@ -122,22 +122,24 @@ RootTreeElement::SPtr XmlLoader::do_load_document(const std::string& filename)
 
 
 static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
-    for (auto e : root->all_childs()) {
+    for (auto e : root->childs()) {
+        TiXmlElement child(e->Value());
+
+        for (auto attr : e->attributes()) {
+            rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
+        }
+
+        recursive_save_to_xml(e, &child);
+        rootXml->InsertEndChild(child);
+    }
+
+    for (auto e : root->text()) {
         if (dynamic_cast<CommentTreeElement*>(e)) {
             TiXmlComment t(e->Value().c_str());
             rootXml->InsertEndChild(t);
         } else if (dynamic_cast<NewLineTreeElement*>(e)) {
             TiXmlText t(e->Value().c_str());
             rootXml->InsertEndChild(t);
-        } else if (auto node = dynamic_cast<NodeTreeElement*>(e)) {
-            TiXmlElement child(node->Value());
-
-            for (auto attr : node->attributes()) {
-                rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
-            }
-
-            recursive_save_to_xml(node, &child);
-            rootXml->InsertEndChild(child);
         } else {
             std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*e)) << std::endl;
         }

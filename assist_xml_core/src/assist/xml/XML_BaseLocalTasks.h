@@ -59,7 +59,7 @@ namespace XML_TaskInput_BaseConnectable {
             path += BaseConnectionLoading::getPath(c->get_linked_datas()[i]);
         }
 
-        xml->addAttribute(c->getName(),path);
+        xml->addAttribute(c->getName(),path)->bind(c);
         return true;
     }
 
