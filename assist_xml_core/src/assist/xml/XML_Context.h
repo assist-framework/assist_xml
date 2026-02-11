@@ -22,20 +22,20 @@ namespace XML_Context {
             if ((*it) == "assist_xml") continue;
 
             TreeElement * plugin=root->addChild("RequiredPlugin");
-            plugin->addAttribute("plugin",it->c_str());
+            plugin->addAttribute("plugin",it->c_str())->bind(c);
+            plugin->bind(c);
         }
 
-        root->addNewLine();
 
         //data
         if (c->getDatas().size()) {
+            root->addNewLine();
             TreeElement * datanode = root->addChild("DataNode");
             for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
                 xml::XMLSaveFactory::invoke(*it,datanode);
             }
+            root->addNewLine();
         }
-
-        root->addNewLine();
 
         //other
         for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {

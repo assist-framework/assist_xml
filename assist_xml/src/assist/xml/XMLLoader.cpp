@@ -83,11 +83,17 @@ static std::string preprocess_file(const std::string& filename)
 
     while (std::getline(in, line))
     {
-        // ligne STRICTEMENT vide
-        if (line.empty())
+        // ligne vide OU contenant uniquement des espaces/tabs
+        if (std::all_of(line.begin(), line.end(), [](unsigned char c) {
+                return std::isspace(c);
+            }))
+        {
             out << "<?EMPTY_LINE?/>\n";
+        }
         else
+        {
             out << line << "\n";
+        }
     }
 
     return out.str();
@@ -122,19 +128,17 @@ RootTreeElement::SPtr XmlLoader::do_load_document(const std::string& filename)
 
 
 static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
-    for (auto e : root->childs()) {
-        TiXmlElement child(e->Value());
+    for (auto e : root->all_childs()) {
+        if (auto c = dynamic_cast<TreeElement*>(e)) {
+            TiXmlElement child(e->Value());
 
-        for (auto attr : e->attributes()) {
-            rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
-        }
+            for (auto attr : c->attributes()) {
+                rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
+            }
 
-        recursive_save_to_xml(e, &child);
-        rootXml->InsertEndChild(child);
-    }
-
-    for (auto e : root->text()) {
-        if (dynamic_cast<CommentTreeElement*>(e)) {
+            recursive_save_to_xml(c, &child);
+            rootXml->InsertEndChild(child);
+        } else if (dynamic_cast<CommentTreeElement*>(e)) {
             TiXmlComment t(e->Value().c_str());
             rootXml->InsertEndChild(t);
         } else if (dynamic_cast<NewLineTreeElement*>(e)) {

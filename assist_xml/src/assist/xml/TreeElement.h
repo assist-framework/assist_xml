@@ -84,7 +84,7 @@ public:
     void bind(assist::core::Base * b) {
         if (m_binded != NULL) {
             std::cerr << "[XML] Warning : " << Value() << " is already binded to type " << core::helper::NameDecoder::decodeFullName(m_binded->getTypeInfo()) << std::endl;
-            core::helper::BackTrace::dump(5);
+            core::helper::BackTrace::dump();
         }
 
         m_binded = b;
@@ -179,18 +179,19 @@ public:
     TreeElement * addChild(const std::string & name) {
         TreeElement * child = new TreeElement(name,this,m_root);
         m_childs.push_back(child);
+        m_all_childs.push_back(child);
         return child;
     }
 
     NewLineTreeElement * addNewLine() {
         NewLineTreeElement * elmt = new NewLineTreeElement(this,m_root);
-        m_text_childs.push_back(elmt);
+        m_all_childs.push_back(elmt);
         return elmt;
     }
 
     CommentTreeElement * addComment(const std::string & str) {
         CommentTreeElement * elmt = new CommentTreeElement(str,this, m_root);
-        m_text_childs.push_back(elmt);
+        m_all_childs.push_back(elmt);
         return elmt;
     }
 
@@ -198,7 +199,7 @@ public:
 
     Range<TreeElement> childs(bool includeBinded = false) { return Range<TreeElement>(m_childs, includeBinded); }
 
-    Range<BaseTextElement> text() { return Range<BaseTextElement>(m_text_childs, true); }
+    Range<BaseTreeElement> all_childs(bool includeBinded = false) { return Range<BaseTreeElement>(m_all_childs, includeBinded); }
 
     TreeElement * getParent() { return m_parent; }
 
@@ -232,7 +233,7 @@ public:
 protected:
     std::vector<AttributeElement*> m_attributes;
     std::vector<TreeElement*> m_childs;
-    std::vector<BaseTextElement*> m_text_childs;
+    std::vector<BaseTreeElement*> m_all_childs;
 
     TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
     : BaseTreeElement(v,p,r)
