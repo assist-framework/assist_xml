@@ -127,26 +127,28 @@ RootTreeElement::SPtr XmlLoader::do_load_document(const std::string& filename)
 }
 
 
-static void recursive_save_to_xml(TreeElement * root, TiXmlElement *rootXml) {
-    for (auto e : root->all_childs()) {
-        if (auto c = dynamic_cast<TreeElement*>(e)) {
-            TiXmlElement child(e->Value());
+static void recursive_save_to_xml(BaseTreeElement * root, TiXmlElement *rootXml) {
+    if (auto c = dynamic_cast<TreeElement*>(root)) {
+        TiXmlElement child(root->Value());
 
-            for (auto attr : c->attributes()) {
-                rootXml->SetAttribute(attr->Value().c_str(), attr->get().c_str());
-            }
-
-            recursive_save_to_xml(c, &child);
-            rootXml->InsertEndChild(child);
-        } else if (dynamic_cast<CommentTreeElement*>(e)) {
-            TiXmlComment t(e->Value().c_str());
-            rootXml->InsertEndChild(t);
-        } else if (dynamic_cast<NewLineTreeElement*>(e)) {
-            TiXmlText t(e->Value().c_str());
-            rootXml->InsertEndChild(t);
-        } else {
-            std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*e)) << std::endl;
+        for (auto attr : c->attributes(true)) {
+            child.SetAttribute(attr->Value().c_str(), attr->get().c_str());
         }
+
+        // Boucle interne
+        for (auto e : c->all_childs(true)) {
+            recursive_save_to_xml(e, &child);
+        }
+
+        rootXml->InsertEndChild(child);
+    } else if (dynamic_cast<CommentTreeElement*>(root)) {
+        TiXmlComment t(root->Value().c_str());
+        rootXml->InsertEndChild(t);
+    } else if (dynamic_cast<NewLineTreeElement*>(root)) {
+        TiXmlText t(root->Value().c_str());
+        rootXml->InsertEndChild(t);
+    } else {
+        std::cerr << "Element type non  handeled " << core::helper::NameDecoder::decodeFullName(typeid(*root)) << std::endl;
     }
 }
 
@@ -158,7 +160,7 @@ bool XmlLoader::do_save_document(RootTreeElement::SPtr root, const std::string& 
     xmlDoc.InsertEndChild(decl);
 
     TiXmlElement node(root->Value().c_str());
-    for (auto attr : root->attributes()) {
+    for (auto attr : root->attributes(true)) {
         node.SetAttribute(attr->Value().c_str(), attr->get().c_str());
     }
 
@@ -174,7 +176,6 @@ bool XmlLoader::do_save_document(RootTreeElement::SPtr root, const std::string& 
     // }
 
     return xmlDoc.SaveFile(filename);
-    return false;
 }
 
 
@@ -208,7 +209,7 @@ static void serializeNode(TreeElement* node,
         return;
     }
 
-    out << ">";
+    out << ">\n";
 
     // ---- children (ORDER IS CRITICAL) ----
     for (auto child : node->all_childs(true))
@@ -216,6 +217,7 @@ static void serializeNode(TreeElement* node,
         if (auto n = dynamic_cast<TreeElement*>(child))
         {
             serializeNode(n, out, depth + 1);
+            out << "\n";
         }
         else if (auto comment = dynamic_cast<CommentTreeElement*>(child))
         {
@@ -251,7 +253,7 @@ std::string serialize(RootTreeElement::SPtr root)
 }
 
 // utilitaire pour vérifier si un bind existe plus loin dans saved
-static bool savedContainsBind(Range<BaseTreeElement>& savedRange, void* bind)
+static bool savedContainsBind(const Range<BaseTreeElement>& savedRange, void* bind)
 {
     for (auto it = savedRange.begin(); it != savedRange.end(); ++it)
     {
@@ -368,15 +370,13 @@ static TreeElement* mergeNode(TreeElement* loaded,
     return result;
 }
 
+
 RootTreeElement::SPtr XmlLoader::incremental_save(
         RootTreeElement::SPtr loaded,
         RootTreeElement::SPtr saved)
 {
     auto result = RootTreeElement::create(saved->Value());
-
-    // On traite le root exactement comme un node
     mergeNode(loaded.get(), saved.get(), result.get(), true);
-
     return result;
 }
 

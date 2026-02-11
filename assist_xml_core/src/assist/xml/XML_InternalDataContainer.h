@@ -101,11 +101,13 @@ namespace XML_InternalDataContainer {
             TreeElement * component = parent->addChild(it->second->getClassName());
             xml::XMLSaveFactory::invoke(it->second,component);
         }
+        parent->bind(c);
         return true;
     }
 
     static bool load(core::InternalDataContainer * c, TreeElement * parent) {
         c->addNotifyer(XmlInternalDataCallback::create(c,parent));
+        parent->bind(c);
         return true;
     }
 

@@ -18,7 +18,7 @@ namespace assist::xml {
 class XmlLoader : public core::InternalData {
 public:
     typedef std::function<bool(RootTreeElement::SPtr root)> LoadFunction;
-    typedef std::function<RootTreeElement::SPtr()> SaveFunction;
+    typedef std::function<RootTreeElement::SPtr(RootTreeElement::SPtr )> SaveFunction;
 
     class Loader {
         friend class XmlLoader;
@@ -39,7 +39,7 @@ public:
         }
 
         RootTreeElement::SPtr internal_save() const {
-            return save_func();
+            return save_func(loaded_root);
         }
 
         bool load(const std::string & scene) {

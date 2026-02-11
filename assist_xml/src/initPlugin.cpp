@@ -9,8 +9,6 @@ namespace assist::xml {
 
 
 static bool load_context_model(RootTreeElement::SPtr root) {
-    std::cout << "PROCESS REAL LOADING" << std::endl;
-
     assist::core::Context::getRootContext()->clear();
 
     bool success = XMLLoadFactory::invoke(assist::core::Context::getRootContext(),root.get());
@@ -30,7 +28,7 @@ static bool load_context_model(RootTreeElement::SPtr root) {
 }
 
 
-static RootTreeElement::SPtr save_context_model() {
+static RootTreeElement::SPtr save_context_model(RootTreeElement::SPtr loaded) {
     RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
     bool saved = assist::xml::XMLSaveFactory::invoke(assist::core::Context::getRootContext(), root.get());
 
@@ -40,7 +38,7 @@ static RootTreeElement::SPtr save_context_model() {
         return NULL;
     }
 
-    return root;
+    return xml::XmlLoader::incremental_save(loaded,root);
 }
 
 

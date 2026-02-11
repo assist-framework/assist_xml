@@ -58,6 +58,7 @@ struct Range {
 
     T* const* begin_ptr = nullptr;
     T* const* end_ptr = nullptr;
+
     bool includeBinded = false;
 
     Range() = default;
@@ -70,6 +71,21 @@ struct Range {
 
     iterator begin() const { return iterator(begin_ptr, end_ptr, includeBinded); }
     iterator end() const { return iterator(end_ptr, end_ptr, includeBinded); }
+
+    size_t size() const {
+       size_t count = 0;
+       for (auto it = begin(); it != end(); ++it) ++count;
+       return count;
+    }
+
+    T* operator[](size_t index) const {
+       size_t i = 0;
+       for (auto it = begin(); it != end(); ++it) {
+           if (i == index) return *it;
+           ++i;
+       }
+       return nullptr; // out-of-range → retourne nullptr
+    }
 };
 
 
