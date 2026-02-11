@@ -15,15 +15,14 @@ namespace XML_Context {
 
         std::set<std::string> plugins;
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
-        root->bind(c);
 
         //plugins
         for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
             if ((*it) == "assist_xml") continue;
 
             TreeElement * plugin=root->addChild("RequiredPlugin");
+            plugin->bind(assist::core::helper::PluginRepository::getHandle(*it));
             plugin->addAttribute("plugin",it->c_str())->bind(c);
-            plugin->bind(c);
         }
 
 
@@ -47,6 +46,7 @@ namespace XML_Context {
 
     //    parent->insertEndChild(root);
 
+        root->bind(c);
         return true;
     }
 
@@ -92,18 +92,17 @@ namespace XML_Context {
 
         //load plugins
         for (auto e : rootElement->childs()) {
-           // get the name attribute of student
            if (e->Value() != std::string("RequiredPlugin")) continue;
 
            if (auto attr = e->Attribute("plugin")) {
                assist::core::helper::PluginRepository::load_plugin(attr->get());
+               e->bind(assist::core::helper::PluginRepository::getHandle(attr->get()));
                attr->bind(c);
            } else if (auto attr = e->Attribute("pluginName")) {
                assist::core::helper::PluginRepository::load_plugin(attr->get());
+               e->bind(assist::core::helper::PluginRepository::getHandle(attr->get()));
                attr->bind(c);
            }
-
-           e->bind(c);
         }
 
         //Second pass (creation of data)

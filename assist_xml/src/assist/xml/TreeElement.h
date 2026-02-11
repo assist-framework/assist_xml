@@ -81,9 +81,9 @@ class BaseTreeElement {
 public:
     virtual ~BaseTreeElement() {}
 
-    void bind(assist::core::Base * b) {
+    void bind(void * b) {
         if (m_binded != NULL) {
-            std::cerr << "[XML] Warning : " << Value() << " is already binded to type " << core::helper::NameDecoder::decodeFullName(m_binded->getTypeInfo()) << std::endl;
+            std::cerr << "[XML] Warning : " << Value() << " is already binded" << std::endl;
             core::helper::BackTrace::dump();
         }
 
@@ -92,13 +92,13 @@ public:
 
     const std::string & Value() const { return m_value; }
 
-    assist::core::Base * getBind() { return m_binded; }
+    void * getBind() { return m_binded; }
 
 protected:
     std::string m_value;
     RootTreeElement * m_root;
     TreeElement * m_parent;
-    assist::core::Base * m_binded;
+    void * m_binded;
 
     inline void store_in_root(RootTreeElement * root);
 
@@ -220,14 +220,6 @@ public:
         std::string line = attr->get();
         std::stringstream ss(line);
         ss >> v;
-    }
-
-    TreeElement * findFirstChild(const std::string & value) const {
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            if ((*it)->Value() == value)
-                return (*it);
-        }
-        return NULL;
     }
 
 protected:
