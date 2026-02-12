@@ -38,13 +38,13 @@ static RootTreeElement::SPtr save_context_model(RootTreeElement::SPtr loaded) {
         return NULL;
     }
 
-    return xml::XmlLoader::incremental_save(loaded,root);
+    return root;
 }
 
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    XmlLoader::add_loader("model",&load_context_model,&save_context_model,".flow",false);
+    XmlLoader::add_loader("model",&load_context_model,&save_context_model,".flow",false,true);
     assist::core::helper::PluginRepository::update_libraries();
 
     const std::string & scene = core::helper::FileRepository::getScenePath();

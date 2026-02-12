@@ -110,6 +110,8 @@ public:
 
     void * getBind() { return m_binded; }
 
+    TreeElement * getParent() { return m_parent; }
+
 protected:
     std::string m_value;
     RootTreeElement * m_root;
@@ -151,7 +153,9 @@ public:
 class BaseTextElement : public BaseTreeElement {
 protected:
     BaseTextElement(const std::string & s, TreeElement * p, RootTreeElement * r)
-    : BaseTreeElement(s,p,r) {}
+    : BaseTreeElement(s,p,r) {
+        m_binded = this;
+    }
 };
 
 class CommentTreeElement : public BaseTextElement {
@@ -176,9 +180,9 @@ public:
 
     virtual ~TreeElement() {}
 
-    AttributeElement* Attribute(const std::string & n) const {
+    AttributeElement* Attribute(const std::string & n,bool includeBinded = false) const {
         for (auto attr : m_attributes) {
-            if (attr->m_binded) continue; //already attached
+            if (includeBinded && attr->m_binded) continue; //already attached
 
             if (attr->m_value == n) // m_value contient le nom
                 return attr;
@@ -257,6 +261,77 @@ public:
         }
 
         delete_in_root(getRoot(),c);
+    }
+
+    // ------------------------
+    // insertAfter : déplace un node existant après "after"
+    // ------------------------
+    TreeElement* insertAfter(TreeElement* nodeToMove, TreeElement* after) {
+        if (!nodeToMove) return nullptr;
+
+        // 1️⃣ retirer nodeToMove de m_childs et m_all_childs
+        auto itChild = std::find(m_childs.begin(), m_childs.end(), nodeToMove);
+        if (itChild != m_childs.end()) m_childs.erase(itChild);
+
+        auto itAll = std::find(m_all_childs.begin(), m_all_childs.end(), nodeToMove);
+        if (itAll != m_all_childs.end()) m_all_childs.erase(itAll);
+
+        // 2️⃣ trouver la position dans m_all_childs pour insertion
+        auto insertIt = m_all_childs.end(); // par défaut fin
+        if (after) {
+            auto it = std::find(m_all_childs.begin(), m_all_childs.end(), after);
+            if (it != m_all_childs.end()) {
+                insertIt = it + 1;
+            }
+        }
+
+        m_all_childs.insert(insertIt, nodeToMove);
+
+        // pour m_childs : on insère si c'est un TreeElement (pas commentaire/newline)
+        if (std::find(m_childs.begin(), m_childs.end(), nodeToMove) == m_childs.end())
+        {
+            auto it = m_childs.end();
+            if (after) {
+                auto itC = std::find(m_childs.begin(), m_childs.end(), after);
+                if (itC != m_childs.end()) it = itC + 1;
+            }
+            m_childs.insert(it, nodeToMove);
+        }
+
+        return nodeToMove;
+    }
+
+    // ------------------------
+    // addCommentAfter : ajoute un commentaire après "after"
+    // ------------------------
+    CommentTreeElement* addCommentAfter(const std::string& commentText, BaseTreeElement* after) {
+        CommentTreeElement* comment = new CommentTreeElement(commentText, this, m_root);
+
+        auto insertIt = m_all_childs.end();
+        if (after) {
+            auto it = std::find(m_all_childs.begin(), m_all_childs.end(), after);
+            if (it != m_all_childs.end()) insertIt = it + 1;
+        }
+
+        m_all_childs.insert(insertIt, comment);
+
+        return comment;
+    }
+
+    // ------------------------
+    // addTextAfter : ajoute un texte simple après "after" (si besoin)
+    // ------------------------
+    NewLineTreeElement* addTextAfter(BaseTreeElement* after) {
+        NewLineTreeElement* txt = new NewLineTreeElement(this, m_root);
+
+        auto insertIt = m_all_childs.end();
+        if (after) {
+            auto it = std::find(m_all_childs.begin(), m_all_childs.end(), after);
+            if (it != m_all_childs.end()) insertIt = it + 1;
+        }
+
+        m_all_childs.insert(insertIt, txt);
+        return txt;
     }
 
 protected:

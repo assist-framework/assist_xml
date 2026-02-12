@@ -24,13 +24,14 @@ public:
         friend class XmlLoader;
     public:
 
-        Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf)
+        Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)
         : name(n)
         , load_func(l)
         , save_func(s)
         , sufix(suf)
         , hide_file(hide)
         , loaded_root(NULL)
+        , m_incremental_save(i)
         {}
 
         RootTreeElement::SPtr internal_load(const std::string & scene) {
@@ -39,7 +40,9 @@ public:
         }
 
         RootTreeElement::SPtr internal_save() const {
-            return save_func(loaded_root);
+            auto res = save_func(loaded_root);
+            if (m_incremental_save) return incremental_save(loaded_root,res);
+            return res;
         }
 
         bool load(const std::string & scene) {
@@ -97,7 +100,7 @@ public:
 
         const std::string & getName() const { return name; }
 
-
+        bool & get_incremental_save() const { return m_incremental_save; }
 
 
     private:
@@ -107,6 +110,7 @@ public:
         std::string sufix;
         bool hide_file;
         RootTreeElement::SPtr loaded_root;
+        mutable bool m_incremental_save;
 
         bool store_in_assist(RootTreeElement::SPtr root) {
             if (load_func(root)) {
@@ -137,9 +141,9 @@ public:
         return true;
     }
 
-    static Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide) {
+    static Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide,bool i) {
         auto xml_loader = core::Context::getRootContext()->internalData().get_or_create<XmlLoader>();
-        xml_loader->m_loaders.push_back(Loader(name,l,s,hide,suf));
+        xml_loader->m_loaders.push_back(Loader(name,l,s,hide,suf,i));
         return &xml_loader->m_loaders[xml_loader->m_loaders.size()-1];
     }
 

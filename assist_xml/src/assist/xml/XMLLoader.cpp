@@ -299,163 +299,82 @@ static std::string serializeNodeToString(TreeElement* node)
     return out.str();
 }
 
-std::string serialize(RootTreeElement::SPtr root)
-{
-    std::ostringstream out;
-
-    out << "<?xml version=\"2.0\" ?>\n";
-
-    serializeNode(root.get(), out, 0);
-
-    return out.str();
+static bool sameIdentity(TreeElement* a, TreeElement* b) {
+    return a->Value() == b->Value() && a->getBind() == b->getBind();
 }
 
-// utilitaire pour vérifier si un bind existe plus loin dans saved
-static bool savedContainsBind(const Range<BaseTreeElement>& savedRange, void* bind)
-{
-    for (auto it = savedRange.begin(); it != savedRange.end(); ++it)
+static TreeElement* findEquivalentChild(TreeElement* parentSaved,TreeElement* childLoaded) {
+    for (auto child : parentSaved->childs(true))
     {
-        if (auto node = dynamic_cast<TreeElement*>(*it))
-        {
-            if (node->getBind() == bind)
-                return true;
-        }
+        if (sameIdentity(child, childLoaded))
+            return child;
     }
-    return false;
+    return nullptr;
 }
 
-static TreeElement* mergeNode(TreeElement* loaded,
-                              TreeElement* saved,
-                              TreeElement* parent,
-                              bool isRoot = false)
-{
-    TreeElement* result = isRoot
-        ? parent
-        : parent->addChild(saved->Value());
-
-    result->bind(saved->getBind());
-
-    // ---------------- Attributes ----------------
-    std::set<std::string> used;
-    for (auto aSaved : saved->attributes(true))
-    {
-        auto attr = result->addAttribute(aSaved->Value(), aSaved->get());
-        attr->bind(aSaved->getBind());
-        used.insert(aSaved->Value());
-    }
-
-    for (auto aLoaded : loaded->attributes(true))
-    {
-        if (!used.count(aLoaded->Value()))
-        {
-            auto attr = result->addAttribute(aLoaded->Value(), aLoaded->get());
-            attr->bind(aLoaded->getBind());
+static void mergeAttributs(TreeElement* loaded,TreeElement* saved) {
+    for (auto attrLoaded : loaded->attributes(true)) {
+        if (! saved->Attribute(attrLoaded->Value(),true)) {
+            saved->addAttribute(attrLoaded->Value(),attrLoaded->get());
         }
     }
+}
 
-    // ---------------- Index saved children by bind ----------------
-    std::unordered_multimap<void*, TreeElement*> savedByBind;
-    std::vector<TreeElement*> savedNoBind;
-    for (auto c : saved->all_childs(true))
-    {
-        if (auto node = dynamic_cast<TreeElement*>(c))
-        {
-            if (node->getBind())
-                savedByBind.insert({node->getBind(), node});
-            else
-                savedNoBind.push_back(node);
-        }
-    }
+static void mergeNode(TreeElement* loaded,TreeElement* saved) {
+    if (!loaded || !saved) return;
 
-    std::set<TreeElement*> usedSaved;
+    // merge attributs
+    mergeAttributs(loaded, saved);
 
-    // ---------------- Traverse loaded children ----------------
-    for (auto c : loaded->all_childs(true))
-    {
-        if (dynamic_cast<CommentTreeElement*>(c))
-        {
-            result->addComment(c->Value());
-            continue;
-        }
-        if (dynamic_cast<NewLineTreeElement*>(c))
-        {
-            result->addNewLine();
+    BaseTreeElement* lastInsertedInSaved = nullptr;
+
+    for (auto childLoadedBase : loaded->all_childs(true)) {
+        // ----------------------------
+        // CAS 1 : Commentaire
+        // ----------------------------
+        if (auto comment = dynamic_cast<CommentTreeElement*>(childLoadedBase)) {
+            auto inserted = saved->addCommentAfter(comment->Value(), lastInsertedInSaved);
+            lastInsertedInSaved = inserted;
             continue;
         }
 
-        auto lNode = dynamic_cast<TreeElement*>(c);
-        if (!lNode) continue;
-
-        bool merged = false;
-        if (lNode->getBind())
-        {
-            auto range = savedByBind.equal_range(lNode->getBind());
-            for (auto it = range.first; it != range.second; ++it)
-            {
-                TreeElement* sNode = it->second;
-                // match bind + value
-                if (sNode->Value() == lNode->Value() && !usedSaved.count(sNode))
-                {
-                    mergeNode(lNode, sNode, result);
-                    usedSaved.insert(sNode);
-                    merged = true;
-                    break;
-                }
-            }
+        // ----------------------------
+        // CAS 2 : NewLine
+        // ----------------------------
+        if (dynamic_cast<NewLineTreeElement*>(childLoadedBase)) {
+            auto inserted = saved->addTextAfter(lastInsertedInSaved);
+            lastInsertedInSaved = inserted;
+            continue;
         }
 
-        if (!merged)
-        {
-            // Node supprimé → commenter
-            result->addComment(serializeNodeToString(lNode));
-        }
-    }
+        // ----------------------------
+        // CAS 3 : TreeElement
+        // ----------------------------
+        auto childLoaded = dynamic_cast<TreeElement*>(childLoadedBase);
 
-    // ---------------- Add remaining saved children ----------------
-    for (auto c : saved->all_childs(true))
-    {
-        auto sNode = dynamic_cast<TreeElement*>(c);
-        if (!sNode) continue;
+        if (!childLoaded) continue;
 
-        // check if already merged
-        if (sNode->getBind() && usedSaved.count(sNode)) continue;
+        TreeElement* equivalent = findEquivalentChild(saved, childLoaded);
 
-        // Nouveau node → copier complètement
-        TreeElement* copy = result->addChild(sNode->Value());
-        copy->bind(sNode->getBind());
+        if (equivalent) {
+            // existe → merge récursif
+            mergeNode(childLoaded, equivalent);
+            lastInsertedInSaved = equivalent;
+        } else {
+            // n'existe plus → on l’ajoute en commentaire
+            std::string serialized = serializeNodeToString(childLoaded);
 
-        // Recursively copy attributes
-        for (auto a : sNode->attributes(true))
-        {
-            auto attr = copy->addAttribute(a->Value(), a->get());
-            attr->bind(a->getBind());
-        }
+            auto inserted = saved->addCommentAfter(serialized, lastInsertedInSaved);
 
-        // Recursively copy children
-        for (auto child : sNode->all_childs(true))
-        {
-            if (auto t = dynamic_cast<TreeElement*>(child))
-                mergeNode(new TreeElement(*t), t, copy); // copy child
-            else if (auto com = dynamic_cast<CommentTreeElement*>(child))
-                copy->addComment(com->Value());
-            else if (dynamic_cast<NewLineTreeElement*>(child))
-                copy->addNewLine();
+            lastInsertedInSaved = inserted;
         }
     }
-
-    return result;
 }
 
 
-
-
-RootTreeElement::SPtr XmlLoader::incremental_save(
-        RootTreeElement::SPtr loaded,
-        RootTreeElement::SPtr saved)
-{
-    auto result = RootTreeElement::create(saved->Value());
-    mergeNode(loaded.get(), saved.get(), result.get(), true);
-    return result;
+RootTreeElement::SPtr XmlLoader::incremental_save(RootTreeElement::SPtr loaded,RootTreeElement::SPtr saved) {
+    mergeNode(loaded.get(), saved.get());
+    return saved;
 }
 
 

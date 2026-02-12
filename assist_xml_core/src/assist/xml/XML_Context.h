@@ -28,12 +28,13 @@ namespace XML_Context {
 
         //data
         if (c->getDatas().size()) {
-            root->addNewLine();
+//            root->addNewLine();
             TreeElement * datanode = root->addChild("DataNode");
             for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
                 xml::XMLSaveFactory::invoke(*it,datanode);
             }
-            root->addNewLine();
+            datanode->bind(c);
+//            root->addNewLine();
         }
 
         //other

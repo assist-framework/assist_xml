@@ -36,7 +36,7 @@ namespace XML_BaseDataNode {
         // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
         //     xml::XMLSaveFactory::invoke(*it,data);
         // }
-        parent->bind(c);
+        data->bind(c);
 
         return XML_ParamsContainer::save(c,data);
     }
