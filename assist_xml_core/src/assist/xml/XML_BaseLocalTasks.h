@@ -92,7 +92,7 @@ namespace XML_TaskInput_BaseConnectable {
 
 namespace XML_BaseLocalTask {
 
-   static bool save(core::BaseLocalTask* c, TreeElement * component) {
+   bool save(core::BaseLocalTask* c, TreeElement * component) {
        // if (auto n = dynamic_cast<core::SimpleTaskNode*>(c)) {
        //     XML_BaseNode::save(c,component);
        //     return;
@@ -109,7 +109,7 @@ namespace XML_BaseLocalTask {
        return true;
    }
 
-   static bool load(core::BaseLocalTask * c, TreeElement * component) {
+   bool load(core::BaseLocalTask * c, TreeElement * component) {
        // for (unsigned i=0;i<c->get_requirements().size();i++) {
        //     xml::XMLLoadFactory::invoke(c->get_requirements()[i],component);
        // }
