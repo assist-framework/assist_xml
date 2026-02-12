@@ -180,9 +180,11 @@ public:
 
     virtual ~TreeElement() {}
 
-    AttributeElement* Attribute(const std::string & n,bool includeBinded = false) const {
+    AttributeElement* Attribute(const std::string & n) const {
         for (auto attr : m_attributes) {
-            if (includeBinded && attr->m_binded) continue; //already attached
+            // if (! includeBinded) {
+            //     if (attr->m_binded) continue; //already attached
+            // }
 
             if (attr->m_value == n) // m_value contient le nom
                 return attr;

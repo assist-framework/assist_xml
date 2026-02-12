@@ -18,7 +18,7 @@ namespace assist::xml {
 class XmlLoader : public core::InternalData {
 public:
     typedef std::function<bool(RootTreeElement::SPtr root)> LoadFunction;
-    typedef std::function<RootTreeElement::SPtr(RootTreeElement::SPtr )> SaveFunction;
+    typedef std::function<RootTreeElement::SPtr()> SaveFunction;
 
     class Loader {
         friend class XmlLoader;
@@ -40,7 +40,7 @@ public:
         }
 
         RootTreeElement::SPtr internal_save() const {
-            auto res = save_func(loaded_root);
+            auto res = save_func();
             if (m_incremental_save) return incremental_save(loaded_root,res);
             return res;
         }

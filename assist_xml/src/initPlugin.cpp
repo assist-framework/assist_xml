@@ -28,7 +28,7 @@ static bool load_context_model(RootTreeElement::SPtr root) {
 }
 
 
-static RootTreeElement::SPtr save_context_model(RootTreeElement::SPtr loaded) {
+static RootTreeElement::SPtr save_context_model() {
     RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
     bool saved = assist::xml::XMLSaveFactory::invoke(assist::core::Context::getRootContext(), root.get());
 

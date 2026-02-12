@@ -314,9 +314,9 @@ static TreeElement* findEquivalentChild(TreeElement* parentSaved,TreeElement* ch
 
 static void mergeAttributs(TreeElement* loaded,TreeElement* saved) {
     for (auto attrLoaded : loaded->attributes(true)) {
-        if (! saved->Attribute(attrLoaded->Value(),true)) {
-            saved->addAttribute(attrLoaded->Value(),attrLoaded->get());
-        }
+        if (saved->Attribute(attrLoaded->Value())) continue;
+
+        saved->addAttribute(attrLoaded->Value(),attrLoaded->get());
     }
 }
 

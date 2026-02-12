@@ -29,8 +29,13 @@ namespace XML_BaseDataNode {
         // component->setAttribute(c->getName(), value);
         TreeElement * data = parent->addChild(c->getClassName());
 
-        if (! std::string(c->getTemplateName()).empty()) data->addAttribute("template",c->getTemplateName());
-        if (! std::string(c->getNamespaceName()).empty()) data->addAttribute("namespace",c->getNamespaceName());
+        if (! std::string(c->getTemplateName()).empty()) {
+            data->addAttribute("template",c->getTemplateName())->bind(c);
+        }
+
+        if (! std::string(c->getNamespaceName()).empty()) {
+            data->addAttribute("namespace",c->getNamespaceName())->bind(c);
+        }
 
         save_value(c,data);
         // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
