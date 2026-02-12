@@ -40,14 +40,14 @@ namespace XML_InternalDataContainer {
             std::vector<TreeElement *> to_remove;
             for (auto c : m_loadedXMLElements->childs()) {
                 if (c->Value() == type) {
-                    // to_remove.push_back(c);
-                    c->bind(m_container->getOwner());
+                     to_remove.push_back(c);
+//                    c->bind(m_container->getOwner());
                 }
             }
 
             //Delete XML component: avoids saving it twice afterwards
-            // for (unsigned i=0;i<to_remove.size();i++)
-            //     m_loadedXMLElements->removeChild(to_remove[i]);
+            for (unsigned i=0;i<to_remove.size();i++)
+                 m_loadedXMLElements->removeChild(to_remove[i]);
 
         }
 
@@ -59,8 +59,6 @@ namespace XML_InternalDataContainer {
                 if (c->Value() == assist::core::helper::NameDecoder::decodeClassName(t)) {
                     // po->m_loadedXMLElements = m_loadedXMLElements->childs()[i];
                     assist::xml::XMLLoadFactory::invoke(po,t,c);
-                    // m_loadedXMLElements->removeChild(c);
-                    m_loadedXMLElements->bind(m_container->getOwner());
                     return;
                 }
             }
@@ -107,7 +105,6 @@ namespace XML_InternalDataContainer {
 
     static bool load(core::InternalDataContainer * c, TreeElement * parent) {
         c->addNotifyer(XmlInternalDataCallback::create(c,parent));
-        parent->bind(c);
         return true;
     }
 

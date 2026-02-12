@@ -88,8 +88,6 @@ namespace XML_Context {
     }
 
     static bool load(core::Context * c, TreeElement * rootElement) {
-        rootElement->bind(c);
-
         //load plugins
         for (auto e : rootElement->childs()) {
            if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -120,6 +118,7 @@ namespace XML_Context {
             load_node(c,e);
         }
 
+        rootElement->bind(c);
         return true;
     }
 

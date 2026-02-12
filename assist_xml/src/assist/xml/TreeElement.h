@@ -118,6 +118,8 @@ protected:
 
     inline void store_in_root(RootTreeElement * root);
 
+    inline void delete_in_root(RootTreeElement * root,BaseTreeElement * elmt);
+
     BaseTreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
     : m_value(v)
     , m_root(r)
@@ -238,6 +240,25 @@ public:
         ss >> v;
     }
 
+    void removeChild(BaseTreeElement* c) {
+        {
+            auto it = std::find(m_childs.begin(), m_childs.end(), c);
+            if (it != m_childs.end()) {
+                m_childs.erase(it);
+                return;
+            }
+        }
+
+        {
+            auto it = std::find(m_all_childs.begin(), m_all_childs.end(), c);
+            if (it != m_all_childs.end()) {
+                m_all_childs.erase(it);
+            }
+        }
+
+        delete_in_root(getRoot(),c);
+    }
+
 protected:
     std::vector<AttributeElement*> m_attributes;
     std::vector<TreeElement*> m_childs;
@@ -322,6 +343,17 @@ protected:
             m_sptr.push_back(std::shared_ptr<BaseTreeElement>(e));
     }
 
+    void del_in_root(BaseTreeElement* e) {
+        auto it = std::find_if(m_sptr.begin(),m_sptr.end(),
+            [e](const std::shared_ptr<BaseTreeElement>& ptr) {
+                return ptr.get() == e;
+            });
+
+        if (it != m_sptr.end()) {
+            m_sptr.erase(it);  // décrémente le refcount
+        }
+    }
+
 private:
     RootTreeElement(const std::string & s)
     : TreeElement(s,NULL,this) {}
@@ -332,6 +364,10 @@ private:
 
 inline void BaseTreeElement::store_in_root(RootTreeElement * root) {
     root->store_in_root(this);
+}
+
+inline void BaseTreeElement::delete_in_root(RootTreeElement * root,BaseTreeElement * elmt) {
+    root->del_in_root(elmt);
 }
 
 
