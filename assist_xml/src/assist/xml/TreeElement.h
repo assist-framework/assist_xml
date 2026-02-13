@@ -99,6 +99,8 @@ public:
 
     void bind(void * b) {
         if (m_binded != NULL) {
+            if (m_binded == b) return;
+
             std::cerr << "[XML] Warning : " << Value() << " is already binded" << std::endl;
             core::helper::BackTrace::dump();
         }
