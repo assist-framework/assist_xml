@@ -157,24 +157,25 @@ namespace XML_BlockNode {
     static bool save(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::save(node, parent);
         
-        // for(core::BlockNode::BlockInput * input : node->getInputs()) {
-        //     XMLSaveFactory::invoke(input->getInput(), parent);
-        // }
-        // for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
-        //     XMLSaveFactory::invoke(output->getOutput(), parent);
-        // }
+        for(core::BlockNode::BlockInput * input : node->getInputs()) {
+            XMLSaveFactory::invoke(input->getInput(), parent);
+        }
+
+         for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
+            XMLSaveFactory::invoke(output->getOutput(), parent);
+         }
 
         return true;
     }
     static bool load(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::load(node, parent);
 
-        // for(core::BlockNode::BlockInput * input : node->getInputs()) {
-        //     XMLLoadFactory::invoke(input->getInput(), parent);
-        // }
-        // for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
-        //     XMLLoadFactory::invoke(output->getOutput(), parent);
-        // }
+        for(core::BlockNode::BlockInput * input : node->getInputs()) {
+            XMLLoadFactory::invoke(input->getInput(), parent);
+        }
+        for(core::BlockNode::BlockOutput * output : node->getOutputs()) {
+            XMLLoadFactory::invoke(output->getOutput(), parent);
+        }
 
         return true;
     }
