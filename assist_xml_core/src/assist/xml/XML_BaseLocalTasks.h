@@ -45,18 +45,20 @@ namespace XML_TaskInput_BaseConnectable {
 
     bool save(core::TaskInput_BaseConnectable* c, TreeElement * xml) {
         if (c == NULL) return false;
-        if (c->get_linked_signals().empty() && c->get_linked_datas().empty()) return true;
+        if (c->getConnectectedSignals().empty()) return true;
 
         std::string path;
 
-        for (unsigned i=0;i<c->get_linked_signals().size();i++) {
-            // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_signals()[i]->getOwnerPath() + "." + c->get_linked_signals()[i]->getName();
-            path += BaseConnectionLoading::getPath(c->get_linked_signals()[i]);
+        std::set<core::BaseConnectable*> connected;
+        for (auto it = c->getConnectectedSignals().cbegin();it!=c->getConnectectedSignals().cend();it++) {
+            if (auto owner = dynamic_cast<core::BaseConnectable*>((*it)->getOwner())) {
+                connected.insert(owner);
+            }
         }
 
-        for (unsigned i=0;i<c->get_linked_datas().size();i++) {
-            // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_datas()[i]->getOwnerPath() + "." + c->get_linked_datas()[i]->getName();
-            path += BaseConnectionLoading::getPath(c->get_linked_datas()[i]);
+        for (auto it = connected.cbegin();it!=connected.cend();it++) {
+            // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_signals()[i]->getOwnerPath() + "." + c->get_linked_signals()[i]->getName();
+            path += BaseConnectionLoading::getPath(*it);
         }
 
         xml->addAttribute(c->getName(),path)->bind(c);

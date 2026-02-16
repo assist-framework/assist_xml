@@ -316,7 +316,7 @@ static void mergeAttributs(TreeElement* loaded,TreeElement* saved) {
     for (auto attrLoaded : loaded->attributes(true)) {
         if (saved->Attribute(attrLoaded->Value())) continue;
 
-        saved->addAttribute(attrLoaded->Value(),attrLoaded->get());
+        saved->addAttribute(attrLoaded->Value(),attrLoaded->get())->bind(loaded->getBind());
     }
 }
 
