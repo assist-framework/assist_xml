@@ -1,5 +1,5 @@
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/XML_BaseConnectable.h>
 #include <assist/xml/XML_BaseDataNode.h>

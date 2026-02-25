@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
@@ -27,11 +27,11 @@ namespace XML_Context {
 
 
         //data
-        if (c->getDatas().size()) {
+        if (c->getDatas().cbegin() != c->getDatas().cend()) {
 //            root->addNewLine();
             TreeElement * datanode = root->addChild("DataNode");
-            for (auto it=c->getDatas().cbegin();it!=c->getDatas().cend();it++) {
-                xml::XMLSaveFactory::invoke(*it,datanode);
+            for (auto d : c->getDatas()) {
+                xml::XMLSaveFactory::invoke(d,datanode);
             }
             datanode->bind(c);
 //            root->addNewLine();

@@ -5,7 +5,7 @@
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
@@ -23,7 +23,7 @@ public:
         auto n = m_xml.find('.');
         if (n==m_xml.npos) {
             std::string datanode = m_xml.substr(1);
-            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode).lock().get());
+            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode));
             if (node) {
                 m_link->connect(node);
                 if (m_link->isConnected(node)) {
@@ -39,7 +39,7 @@ public:
         } else {
             std::string name_node_dst = m_xml.substr(1,n-1);
             std::string name_pin_dst = m_xml.substr(n+1);
-            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
+            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
             if (node) {
                 if (auto pin = dynamic_cast<core::BaseDataSignal*>(node->getConnectable(name_pin_dst))) {
@@ -95,7 +95,7 @@ public:
         auto n = m_xml.find('.');
         if (n==m_xml.npos) {
             std::string datanode = m_xml.substr(1);
-            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode).lock().get());
+            core::BaseDataSignal * node = dynamic_cast<core::BaseDataSignal*>(core::Context::getRootContext()->getData(datanode));
             if (node) {
                 node->connect(m_link);//->connect(&node->signal_modification);
                 if (isConnected(node)) {
@@ -111,7 +111,7 @@ public:
         } else {
             std::string name_node_dst = m_xml.substr(1,n-1);
             std::string name_pin_dst = m_xml.substr(n+1);
-            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst).get();
+            core::BaseNode * node = core::Context::getRootContext()->getNode(name_node_dst);
 
             if (node) {
                 auto link_to = node->getConnectable(name_pin_dst);

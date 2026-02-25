@@ -2,7 +2,7 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/DataNode.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 
 namespace assist::xml {
 

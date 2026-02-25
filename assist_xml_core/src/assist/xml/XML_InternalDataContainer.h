@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XMLFactory.h>
 
 namespace assist::xml {

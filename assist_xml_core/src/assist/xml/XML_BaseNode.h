@@ -6,7 +6,7 @@
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XML_BaseLocalTasks.h>
 #include <assist/xml/XML_Container.h>
 

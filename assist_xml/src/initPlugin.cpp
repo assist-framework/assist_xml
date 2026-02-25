@@ -1,5 +1,5 @@
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XmlLoader.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/helper/Scheduler.h>

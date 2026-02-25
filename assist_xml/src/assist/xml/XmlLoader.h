@@ -11,7 +11,7 @@
 #include <assist/xml/TreeElement.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/xml/XMLFactory.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 
 namespace assist::xml {
 
