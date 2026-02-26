@@ -8,6 +8,7 @@
 #include <assist/xml/XML_InternalData.h>
 #include <assist/xml/XML_InternalDataContainer.h>
 #include <assist/xml/XML_BaseNode.h>
+#include <assist/xml/XML_GroupNode.h>
 
 namespace assist::xml {
 

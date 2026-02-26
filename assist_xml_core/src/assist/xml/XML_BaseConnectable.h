@@ -193,5 +193,28 @@ namespace XML_BaseDataOut {
 
 }
 
+
+
+
+namespace XML_BaseBlockAccessor{
+
+    static bool save(core::BaseBlockAccessor * c, TreeElement * component) {
+        // component->addAttribute(c->getName(),)
+        // return XML_BaseData::save(c,component);
+        return true;
+    }
+
+    static bool load(core::BaseBlockAccessor * c, TreeElement * component) {
+        // return XML_BaseData::load(c,component);
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLLoadFactory::add<core::BaseBlockAccessor>(&load);
+        XMLSaveFactory::add<core::BaseBlockAccessor>(&save);
+    }
+
+}
 }
 

@@ -10,6 +10,7 @@ namespace assist::xml {
 
 
 namespace XML_Context {
+
     static bool save(core::Context * c, TreeElement * root) {
     //    TreeElement * root = TreeElement::create("Node");
 
@@ -51,7 +52,7 @@ namespace XML_Context {
         return true;
     }
 
-    static void load_data(core::Context * c, TreeElement * e) {
+    static void load_data(core::BaseNodeOwner * c, TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -69,7 +70,7 @@ namespace XML_Context {
        xml::XMLLoadFactory::invoke(dataNode,e);
     }
 
-    static void load_node(core::Context * c, TreeElement * e) {
+    static void load_node(core::BaseNodeOwner * c, TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
