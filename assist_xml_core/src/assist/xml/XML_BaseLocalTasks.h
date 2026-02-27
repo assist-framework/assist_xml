@@ -8,7 +8,7 @@
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/xml/XML_BaseNode.h>
 #include <assist/xml/XML_BaseParams.h>
-#include <assist/xml/ConnectionLoading.h>
+#include <assist/xml/XML_ConnectionLoading.h>
 
 
 namespace assist::xml {

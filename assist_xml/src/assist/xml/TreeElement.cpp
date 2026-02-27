@@ -26,11 +26,7 @@ void RootTreeElement::load_connections() {
 }
 
 std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
-    if (auto node = dynamic_cast<core::BaseDataNode*>(c)) {
-        return BaseConnectionLoading::linkStr() + node->getName();
-    } else {
-        return BaseConnectionLoading::linkStr() + c->getOwnerPath() + "." + c->getName();
-    }
+    return BaseConnectionLoading::linkStr() + c->getOwnerPath();
 }
 
 std::vector<std::string> BaseConnectionLoading::splitLinks(const std::string& input) {

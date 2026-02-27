@@ -3,8 +3,8 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/XML_BaseNode.h>
+#include <assist/xml/XML_ConnectionLoading.h>
 #include <assist/xml/SaveStatus.h>
-#include <assist/xml/ConnectionLoading.h>
 
 namespace assist::xml {
 

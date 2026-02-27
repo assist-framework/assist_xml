@@ -4,7 +4,7 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/xml/XML_BaseParams.h>
-#include <assist/xml/ConnectionLoading.h>
+#include <assist/xml/XML_ConnectionLoading.h>
 
 namespace assist::xml {
 
