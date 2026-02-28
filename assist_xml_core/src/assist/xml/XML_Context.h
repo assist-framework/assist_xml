@@ -52,7 +52,7 @@ namespace XML_Context {
         return true;
     }
 
-    static void load_data(core::BaseNodeOwner * c, TreeElement * e) {
+    static void load_data(core::UniqueNameContainer * c, TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -70,7 +70,7 @@ namespace XML_Context {
        xml::XMLLoadFactory::invoke(dataNode,e);
     }
 
-    static void load_node(core::BaseNodeOwner * c, TreeElement * e) {
+    static void load_node(core::UniqueNameContainer * c, TreeElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();

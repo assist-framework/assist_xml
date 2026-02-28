@@ -50,18 +50,18 @@ namespace XML_BaseData {
 
 namespace XML_BaseParams {
 
-    bool save(core::BaseParams * c, TreeElement * component) {
+    bool save(core::BaseDataSignal * c, TreeElement * component) {
         return XML_BaseData::save(c,component);
     }
 
-    bool load(core::BaseParams * c, TreeElement * parent) {
+    bool load(core::BaseDataSignal * c, TreeElement * parent) {
         return XML_BaseData::load(c,parent);
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseParams>(&load);
-        XMLSaveFactory::add<core::BaseParams>(&save);
+        XMLLoadFactory::add<core::BaseDataSignal>(&load);
+        XMLSaveFactory::add<core::BaseDataSignal>(&save);
     }
 
 }

@@ -21,7 +21,7 @@ public:
 
     bool load() override {
         std::string xml = m_xml.substr(1);
-        core::BaseConnectable * c = core::BaseConnectable::getConnectable(xml);
+        core::BaseConnectable * c = core::Context::getRootContext()->getConnectable(xml);
         if (c == NULL) {
             error << "no connectable found with path : " << m_xml;
             return false;
@@ -109,7 +109,7 @@ public:
 
     bool load() override {
         std::string xml = m_xml.substr(1);
-        core::BaseConnectable * c = core::BaseConnectable::getConnectable(xml);
+        core::BaseConnectable * c = core::Context::getRootContext()->getConnectable(xml);
         if (c == NULL) {
             error << "no connectable found with path : " << m_xml;
             return false;
