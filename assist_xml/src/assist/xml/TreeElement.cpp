@@ -26,7 +26,7 @@ void RootTreeElement::load_connections() {
 }
 
 std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
-    return BaseConnectionLoading::linkStr() + c->getOwnerPath();
+    return BaseConnectionLoading::linkStr() + c->getConnectableOwner()->getConnectablePath(c->getName());
 }
 
 std::vector<std::string> BaseConnectionLoading::splitLinks(const std::string& input) {
