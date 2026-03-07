@@ -24,6 +24,13 @@ struct XMLSaveTag{
         return false;
     }
 
+    // Factory pour le SAVE de n’importe quel type T
+    using Factory = assist::core::TreeFactory<
+        struct XMLSaveTag,    // Tag unique
+        bool,             // RETURN
+        TreeElement*          // ARGS...
+    >;
+
 };
 
 struct XMLLoadTag{
@@ -37,21 +44,51 @@ struct XMLLoadTag{
         return false;
     }
 
+    // Factory pour le LOAD de n’importe quel type T
+    using Factory = assist::core::TreeFactory<
+        struct XMLLoadTag,    // Tag unique
+        bool,             // RETURN
+        TreeElement*          // ARGS...
+    >;
 };
 
-// Factory pour le SAVE de n’importe quel type T
-using XMLSaveFactory = assist::core::TreeFactory<
-    struct XMLSaveTag,    // Tag unique
-    bool,             // RETURN
-    TreeElement*          // ARGS...
->;
 
-// Factory pour le LOAD de n’importe quel type T
-using XMLLoadFactory = assist::core::TreeFactory<
-    struct XMLLoadTag,    // Tag unique
-    bool,             // RETURN
-    TreeElement*          // ARGS...
->;
+struct XMLGetConnectablePathTag {
+    static std::string defaultHandler(void * /*data*/, const std::type_info & runtime_type) {
+        // not found in top-level children
+        std::cerr << "[XMLPathTag] : Cannot find handler for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type)
+                  << std::endl;
+
+        return "";
+    }
+
+    // Factory pour le LOAD de n’importe quel type T
+    using Factory = assist::core::TreeFactory<struct XMLGetConnectablePathTag,    // Tag unique
+        std::string             // RETURN
+    >;
+};
+
+
+struct XMLGetConnectableTag{
+    static core::BaseConnectable* defaultHandler(void * /*data*/, const std::type_info & runtime_type,const std::string & name) {
+        std::cerr << "[GetConnectableFactory] : Cannot find BaseConnectable for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type) << " with name " << name
+                  << std::endl;
+        return NULL;
+    }
+
+    using Factory = assist::core::TreeFactory<XMLGetConnectableTag,
+                                                core::BaseConnectable*, //return
+                                                const std::string & //path params
+                                               >;
+};
+
+
+using XMLSaveFactory = XMLSaveTag::Factory;
+using XMLLoadFactory = XMLLoadTag::Factory;
+using XMLGetConnectablePathFactory = XMLGetConnectablePathTag::Factory;
+using XMLGetConnectableFactory = XMLGetConnectableTag::Factory;
 
 }
 

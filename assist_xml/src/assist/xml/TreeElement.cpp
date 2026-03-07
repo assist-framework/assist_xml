@@ -3,6 +3,7 @@
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/model/Context.h>
+#include <assist/xml/XMLFactory.h>
 
 namespace assist::xml {
 
@@ -26,7 +27,7 @@ void RootTreeElement::load_connections() {
 }
 
 std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
-    return BaseConnectionLoading::linkStr() + c->getConnectableOwner()->getConnectablePath(c->getName());
+    return BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
 }
 
 std::vector<std::string> BaseConnectionLoading::splitLinks(const std::string& input) {
