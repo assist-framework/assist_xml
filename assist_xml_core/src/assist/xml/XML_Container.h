@@ -77,8 +77,8 @@ namespace XML_TaskContainer {
                 xml::XMLSaveFactory::invoke(task->get_requirements()[j],parent);
             }
 
-            for (unsigned j=0;j<task->get_inputs().size();j++) {
-                xml::XMLSaveFactory::invoke(task->get_inputs()[j],parent);
+            for (auto in : task->get_inputs()) {
+                xml::XMLSaveFactory::invoke(in,parent);
             }
         }
         return true;
@@ -91,8 +91,8 @@ namespace XML_TaskContainer {
                 if (! xml::XMLLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
             }
 
-            for (unsigned j=0;j<task->get_inputs().size();j++) {
-                if (! xml::XMLLoadFactory::invoke(task->get_inputs()[j],parent)) return false;
+            for (auto in : task->get_inputs()) {
+                if (! xml::XMLLoadFactory::invoke(in,parent)) return false;
             }
         }
         return true;

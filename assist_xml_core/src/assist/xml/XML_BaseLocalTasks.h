@@ -104,8 +104,8 @@ namespace XML_BaseLocalTask {
            xml::XMLSaveFactory::invoke(c->get_requirements()[i],component);
        }
 
-       for (unsigned i=0;i<c->get_inputs().size();i++) {
-           xml::XMLSaveFactory::invoke(c->get_inputs()[i],component);
+       for (auto in : c->get_inputs()) {
+           xml::XMLSaveFactory::invoke(in,component);
        }
 
        return true;
@@ -116,8 +116,8 @@ namespace XML_BaseLocalTask {
        //     xml::XMLLoadFactory::invoke(c->get_requirements()[i],component);
        // }
 
-       for (unsigned i=0;i<c->get_inputs().size();i++) {
-           xml::XMLLoadFactory::invoke(c->get_inputs()[i],component);
+       for (auto in : c->get_inputs()) {
+           xml::XMLLoadFactory::invoke(in,component);
        }
 
        return true;

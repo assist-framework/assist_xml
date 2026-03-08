@@ -50,7 +50,7 @@ static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknod
             }
         }
 
-        for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) if ((*it)->getName() == name) return *it;
+        for (auto it=task->getOutputSignals().begin();it!=task->getOutputSignals().end();++it) if ((*it)->getName() == name) return *it;
     }
 
     return NULL;
