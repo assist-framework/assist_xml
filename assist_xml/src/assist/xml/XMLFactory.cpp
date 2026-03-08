@@ -107,13 +107,13 @@ static core::BaseConnectable * getConnectableInGroup(core::GroupNode * group, co
     std::string head, tail;
     splitFirst(path, head, tail);
 
-    for (auto & input : group->getInputs())
+    for (auto input : group->getInputs())
         if (input->getName() == head)
-            return input.get();
+            return input;
 
-    for (auto & output : group->getOutputs())
+    for (auto output : group->getOutputs())
         if (output->getName() == head)
-            return output.get();
+            return output;
 
     if (auto child = group->getNode(head)) {
         if (tail.empty())

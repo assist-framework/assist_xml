@@ -12,8 +12,10 @@ namespace XML_GroupNode {
         std::unordered_set<core::BaseDataNode*> data;
         std::unordered_set<core::BaseNode*> nodes;
         for (auto c : group->getNodes()) {
-            if (auto d = dynamic_cast<core::BaseDataNode*>(c.get())) data.insert(d);
-            else nodes.insert(c.get());
+            if (auto d = dynamic_cast<core::BaseDataNode*>(c))
+                data.insert(d);
+            else
+                nodes.insert(c);
         }
 
         if (data.size()) {

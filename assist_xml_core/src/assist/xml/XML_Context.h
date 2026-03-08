@@ -39,11 +39,11 @@ namespace XML_Context {
         }
 
         //other
-        for (auto it=c->getNodes().cbegin();it!=c->getNodes().cend();it++) {
-            if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) continue;
+        for (auto n : c->getNodes()) {
+            if (dynamic_cast<core::BaseDataNode*>(n)) continue;
 
-            TreeElement * child = root->addChild((*it)->getClassName());
-            xml::XMLSaveFactory::invoke(*it,child);
+            TreeElement * child = root->addChild(n->getClassName());
+            xml::XMLSaveFactory::invoke(n,child);
         }
 
     //    parent->insertEndChild(root);
