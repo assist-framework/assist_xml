@@ -10,8 +10,8 @@ namespace assist::xml {
 namespace XML_ParamsContainer {
 
     bool save(core::ParamsContainer * c, TreeElement * component) {
-        for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++)
-            xml::XMLSaveFactory::invoke(*it,component);
+        for (auto p : c->getParams())
+            xml::XMLSaveFactory::invoke(p,component);
 
         return true;
     }

@@ -20,9 +20,9 @@ namespace XML_InternalData {
     }
 
     bool save(core::InternalData * id, TreeElement * currXmlElem) {
-        for (auto itdp = id->getParams().cbegin(); itdp != id->getParams().cend(); itdp++) {
-            currXmlElem->addAttribute((*itdp)->getName(), (*itdp)->getValueString());
-            currXmlElem->bind(*itdp);
+        for (auto p : id->getParams()) {
+            currXmlElem->addAttribute(p->getName(), p->getValueString());
+            currXmlElem->bind(p);
         }
 
         return true;

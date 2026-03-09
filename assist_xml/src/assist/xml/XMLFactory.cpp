@@ -23,9 +23,9 @@ std::string compute_path_from_connectable(core::BaseConnectable * c) {
 static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * node,const std::string & name) {
     if (name.empty()) return node;
 
-    for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        if ((*it)->getName() == name) {
-            if (auto c = (*it)->getConnectable())
+    for (auto p : node->getParams()) {
+        if (p->getName() == name) {
+            if (auto c = p->getConnectable())
                 return c;
         }
     }
@@ -34,9 +34,9 @@ static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * nod
 }
 
 static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknode,const std::string & name) {
-    for (auto it=tasknode->getParams().cbegin();it!=tasknode->getParams().cend();it++) {
-        if ((*it)->getName() == name) {
-            if (auto c = (*it)->getConnectable())
+    for (auto p : tasknode->getParams()) {
+        if (p->getName() == name) {
+            if (auto c = p->getConnectable())
                 return c;
         }
     }
