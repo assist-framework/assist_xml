@@ -117,6 +117,7 @@ namespace XML_Context {
 
         //Last pass (creation of every node)
         for (auto e : rootElement->childs()) {
+            if (e->Value() == std::string("RequiredPlugin")) continue;
             load_node(c,e);
         }
 
