@@ -157,11 +157,11 @@ namespace XML_BlockNode {
     static bool save(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::save(node, parent);
         
-        for(auto input : node->getInputs()) {
+        for(auto input : node->inputProxies()) {
             XMLSaveFactory::invoke(input, parent);
         }
 
-         for(auto output : node->getOutputs()) {
+         for(auto output : node->outputProxies()) {
             XMLSaveFactory::invoke(output, parent);
          }
 
@@ -170,10 +170,10 @@ namespace XML_BlockNode {
     static bool load(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::load(node, parent);
 
-        for(auto input : node->getInputs()) {
+        for(auto input : node->inputProxies()) {
             XMLLoadFactory::invoke(input, parent);
         }
-        for(auto output : node->getOutputs()) {
+        for(auto output : node->outputProxies()) {
             XMLLoadFactory::invoke(output, parent);
         }
 

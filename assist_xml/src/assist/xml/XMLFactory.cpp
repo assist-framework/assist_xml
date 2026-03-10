@@ -84,13 +84,13 @@ static core::BaseConnectable * getConnectableInBlock(core::BlockNode * block, co
     std::string head, tail;
     splitFirst(path, head, tail);
 
-    for (auto & input : block->getInputs())
+    for (auto input : block->inputProxies())
         if (input->getName() == head)
-            return input.get();
+            return input;
 
-    for (auto & output : block->getOutputs())
+    for (auto output : block->outputProxies())
         if (output->getName() == head)
-            return output.get();
+            return output;
 
     if (auto child = block->getNode(head)) {
         if (tail.empty())
@@ -108,11 +108,11 @@ static core::BaseConnectable * getConnectableInGroup(core::GroupNode * group, co
     std::string head, tail;
     splitFirst(path, head, tail);
 
-    for (auto input : group->getInputs())
+    for (auto input : group->inputProxies())
         if (input->getName() == head)
             return input;
 
-    for (auto output : group->getOutputs())
+    for (auto output : group->outputProxies())
         if (output->getName() == head)
             return output;
 
