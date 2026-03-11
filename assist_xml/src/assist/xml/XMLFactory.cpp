@@ -9,15 +9,15 @@ std::string compute_path_from_context(core::Context * ) {
 }
 
 std::string compute_path_from_node(core::BaseNode * node) {
-    if (node->getContainerContext() == NULL || node->getContainerContext() == core::Context::getRootContext())
+    // if (node->getContainerContext() == NULL || node->getContainerContext() == core::Context::getRootContext())
         return node->getName();
-    else
-        return XMLGetConnectablePathFactory::invoke(node->getContainerContext()) + "." + node->getName();
+    // else
+        // return XMLGetConnectablePathFactory::invoke(node->getContainerContext()) + "." + node->getName();
 }
 
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
-        XMLGetConnectablePathFactory::invoke(c->getConnectableOwner()) + "." + c->getName() : c->getName();
+        std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
 }
 
 static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * node,const std::string & name) {

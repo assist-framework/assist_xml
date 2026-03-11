@@ -384,6 +384,8 @@ public:
 
     static inline std::string linkStr() { return "~"; }
 
+    static inline std::string exportStr() { return "#"; }
+
     static std::string getPath(core::BaseConnectable * c);
 
     std::string getError() { return error.str(); }

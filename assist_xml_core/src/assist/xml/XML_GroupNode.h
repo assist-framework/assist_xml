@@ -3,12 +3,15 @@
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/nodes/GroupNode.h>
 #include <assist/xml/XML_Context.h>
+#include <assist/xml/XML_Container.h>
 
 namespace assist::xml {
 
 namespace XML_GroupNode {
 
     static bool save(core::GroupNode * group, TreeElement * parent) {
+        XML_ParamsContainer::save(group,parent);
+
         std::unordered_set<core::BaseDataNode*> data;
         std::unordered_set<core::BaseNode*> nodes;
         for (auto c : group->getNodes()) {
@@ -38,6 +41,8 @@ namespace XML_GroupNode {
 
 
     static bool load(core::GroupNode * group, TreeElement * parent) {
+        XML_ParamsContainer::load(group,parent);
+
         //Second pass (creation of data)
         for (auto e : parent->childs()) {
             if(std::string(e->Value()) == std::string("DataNode")) {
