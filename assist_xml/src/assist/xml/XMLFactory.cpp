@@ -86,11 +86,11 @@ static core::BaseConnectable * getConnectableInBlock(core::BlockNode * block, co
 
     for (auto input : block->inputProxies())
         if (input->getName() == head)
-            return input;
+            return input->getConnectable();
 
     for (auto output : block->outputProxies())
         if (output->getName() == head)
-            return output;
+            return output->getConnectable();
 
     if (auto child = block->getNode(head)) {
         if (tail.empty())
@@ -110,11 +110,11 @@ static core::BaseConnectable * getConnectableInGroup(core::GroupNode * group, co
 
     for (auto input : group->inputProxies())
         if (input->getName() == head)
-            return input;
+            return input->getConnectable();
 
     for (auto output : group->outputProxies())
         if (output->getName() == head)
-            return output;
+            return output->getConnectable();
 
     if (auto child = group->getNode(head)) {
         if (tail.empty())

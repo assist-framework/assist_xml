@@ -30,14 +30,14 @@ namespace XML_GroupNode {
             core::BaseNodeContext::OutputProxy * out_prox = NULL;
 
             for (auto prox : group->inputProxies()) {
-                if (prox->getInput() == c) {
+                if (prox->getConnectable() == c) {
                     in_prox = prox;
                     break;
                 }
             }
 
             for (auto prox : group->outputProxies()) {
-                if (prox->getOutput() == c) {
+                if (prox->getConnectable() == c) {
                     out_prox = prox;
                     break;
                 }
