@@ -10,15 +10,18 @@ namespace assist::xml {
 namespace XML_GroupNode {
 
     void steal_attribute(TreeElement * parent,TreeElement * child,core::BaseConnectable * c, const std::string & export_name) {
-        auto attr = child->Attribute(c->getName());
+
 
         //copy value of attribute in group node
-        if (attr) {
+        if (auto attr = child->Attribute(c->getName())) {
+            auto ga = parent->addAttribute(c->getName(),attr->get());
+            ga->bind(c);
+            attr->set(export_name);
+        } else if (auto attr = child->Attribute("value")) {
             auto ga = parent->addAttribute(c->getName(),attr->get());
             ga->bind(c);
             attr->set(export_name);
         }
-
     }
 
     void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,core::BaseNode* node,TreeElement * child) {
@@ -42,11 +45,11 @@ namespace XML_GroupNode {
 
             if (in_prox || out_prox) {
                 if (in_prox && out_prox) {
-                    if (in_prox->getName() == out_prox->getName()) steal_attribute(parent,child,c,std::string("inout:") + in_prox->getName());
-                    else steal_attribute(parent,child,c,std::string("in:") + in_prox->getName() + " out:" + out_prox->getName());
+                    if (in_prox->getName() == out_prox->getName()) steal_attribute(parent,child,c,std::string("#inout:") + in_prox->getName());
+                    else steal_attribute(parent,child,c,std::string("#in:") + in_prox->getName() + " #out:" + out_prox->getName());
                 }
-                else if (in_prox)  steal_attribute(parent,child,c,std::string("in:") + in_prox->getName());
-                else if (out_prox) steal_attribute(parent,child,c,std::string("out:") + out_prox->getName());
+                else if (in_prox)  steal_attribute(parent,child,c,std::string("#in:") + in_prox->getName());
+                else if (out_prox) steal_attribute(parent,child,c,std::string("#out:") + out_prox->getName());
             }
         }
     }
