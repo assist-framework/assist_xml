@@ -27,36 +27,7 @@ void RootTreeElement::load_connections() {
 }
 
 std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
-    if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-        std::string in_name;
-        std::string out_name;
-
-        for (auto prox : node_ctx->inputProxies()) {
-            if (prox->getInput() == c) {
-                in_name = prox->getName();
-                break;
-            }
-        }
-
-        for (auto prox : node_ctx->outputProxies()) {
-            if (prox->getOutput() == c) {
-                out_name = prox->getName();
-                break;
-            }
-        }
-
-        if (!in_name.empty() || !out_name.empty()) {
-            if (!in_name.empty() && !out_name.empty()) {
-                if (in_name == out_name) return "inout:" + in_name;
-                else return "in:" + in_name + " out:" + out_name;
-            }
-            else if (!in_name.empty())  return "in:" + in_name;
-            else if (!out_name.empty()) return "out:" + out_name;
-        }
-    }
-
-    return BaseConnectionLoading::linkStr() +
-           XMLGetConnectablePathFactory::invoke(c);
+    return BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
 }
 
 std::vector<std::string> BaseConnectionLoading::splitLinks(const std::string& input) {

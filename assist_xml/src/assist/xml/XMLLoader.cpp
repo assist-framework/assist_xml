@@ -195,8 +195,7 @@ static void write_element(std::ostream& os, TreeElement* root, int indent = 0)
 
     auto children = root->all_childs(true);
 
-    if (children.size() == 0)
-    {
+    if (children.empty()) {
         os << "/>\n";
         return;
     }

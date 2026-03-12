@@ -25,10 +25,7 @@ namespace XML_BaseDataNode {
         }
     }
 
-    static bool save(core::BaseDataNode * c, TreeElement * parent) {
-        // component->setAttribute(c->getName(), value);
-        TreeElement * data = parent->addChild(c->getClassName());
-
+    static bool save(core::BaseDataNode * c, TreeElement * data) {
         if (! std::string(c->getTemplateName()).empty()) {
             data->addAttribute("template",c->getTemplateName())->bind(c);
         }
@@ -38,9 +35,7 @@ namespace XML_BaseDataNode {
         }
 
         save_value(c,data);
-        // for (auto it=c->getParams().cbegin();it!=c->getParams().cend();it++) {
-        //     xml::XMLSaveFactory::invoke(*it,data);
-        // }
+
         data->bind(c);
 
         return XML_ParamsContainer::save(c,data);

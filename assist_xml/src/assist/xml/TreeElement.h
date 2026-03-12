@@ -26,67 +26,67 @@ class AttributeElement;
 class NewLineTreeElement;
 class CommentTreeElement;
 
-template <typename T>
-struct Range {
-    struct iterator {
-        T* const* ptr = nullptr;     // pointeur courant dans le vecteur
-        T* const* end_ptr = nullptr; // fin
-        bool includeBinded = false;  // doit-on inclure les éléments bindés ?
+//template <typename T>
+//struct Range {
+//    struct iterator {
+//        T* const* ptr = nullptr;     // pointeur courant dans le vecteur
+//        T* const* end_ptr = nullptr; // fin
+//        bool includeBinded = false;  // doit-on inclure les éléments bindés ?
 
-        iterator(T* const* p = nullptr, T* const* e = nullptr, bool include = false)
-            : ptr(p), end_ptr(e), includeBinded(include)
-        {
-            skipBinded();
-        }
+//        iterator(T* const* p = nullptr, T* const* e = nullptr, bool include = false)
+//            : ptr(p), end_ptr(e), includeBinded(include)
+//        {
+//            skipBinded();
+//        }
 
-        void skipBinded() {
-            while(ptr != end_ptr && !includeBinded && (*ptr)->getBind() != NULL) {
-                ++ptr;
-            }
-        }
+//        void skipBinded() {
+//            while(ptr != end_ptr && !includeBinded && (*ptr)->getBind() != NULL) {
+//                ++ptr;
+//            }
+//        }
 
-        bool operator!=(const iterator& other) const { return ptr != other.ptr; }
+//        bool operator!=(const iterator& other) const { return ptr != other.ptr; }
 
-        iterator& operator++() {
-            ++ptr;
-            skipBinded();
-            return *this;
-        }
+//        iterator& operator++() {
+//            ++ptr;
+//            skipBinded();
+//            return *this;
+//        }
 
-        T* operator*() const { return *ptr; }
-    };
+//        T* operator*() const { return *ptr; }
+//    };
 
-    T* const* begin_ptr = nullptr;
-    T* const* end_ptr = nullptr;
+//    T* const* begin_ptr = nullptr;
+//    T* const* end_ptr = nullptr;
 
-    bool includeBinded = false;
+//    bool includeBinded = false;
 
-    Range() = default;
+//    Range() = default;
 
-    Range(std::vector<T*>& vec, bool include = false)
-        : begin_ptr(vec.empty() ? nullptr : vec.data()),
-          end_ptr(vec.empty() ? nullptr : vec.data() + vec.size()),
-          includeBinded(include)
-    {}
+//    Range(std::vector<T*>& vec, bool include = false)
+//        : begin_ptr(vec.empty() ? nullptr : vec.data()),
+//          end_ptr(vec.empty() ? nullptr : vec.data() + vec.size()),
+//          includeBinded(include)
+//    {}
 
-    iterator begin() const { return iterator(begin_ptr, end_ptr, includeBinded); }
-    iterator end() const { return iterator(end_ptr, end_ptr, includeBinded); }
+//    iterator begin() const { return iterator(begin_ptr, end_ptr, includeBinded); }
+//    iterator end() const { return iterator(end_ptr, end_ptr, includeBinded); }
 
-    size_t size() const {
-       size_t count = 0;
-       for (auto it = begin(); it != end(); ++it) ++count;
-       return count;
-    }
+//    size_t size() const {
+//       size_t count = 0;
+//       for (auto it = begin(); it != end(); ++it) ++count;
+//       return count;
+//    }
 
-    T* operator[](size_t index) const {
-       size_t i = 0;
-       for (auto it = begin(); it != end(); ++it) {
-           if (i == index) return *it;
-           ++i;
-       }
-       return nullptr; // out-of-range → retourne nullptr
-    }
-};
+//    T* operator[](size_t index) const {
+//       size_t i = 0;
+//       for (auto it = begin(); it != end(); ++it) {
+//           if (i == index) return *it;
+//           ++i;
+//       }
+//       return nullptr; // out-of-range → retourne nullptr
+//    }
+//};
 
 
 
@@ -202,6 +202,22 @@ public:
         return attr;
     }
 
+    void delAttribute(AttributeElement* attr) {
+        if (!attr) return;
+
+        auto it = std::find_if(m_attributes.begin(), m_attributes.end(),
+             [attr](AttributeElement * a) { return a == attr; });
+
+        if (it != m_attributes.end()) {
+            m_attributes.erase(it);
+            delete *it;
+        }
+    }
+
+    void delAttribute(const std::string& key) {
+        delAttribute(Attribute(key));
+    }
+
     TreeElement * addChild(const std::string & name) {
         TreeElement * child = new TreeElement(name,this,m_root);
         m_childs.push_back(child);
@@ -221,11 +237,30 @@ public:
         return elmt;
     }
 
-    Range<AttributeElement> attributes(bool includeBinded = false) { return Range<AttributeElement>(m_attributes, includeBinded); }
+    Iterable<AttributeElement> attributes(bool includeBinded = false) {
+        return core::makeFilterIterable<AttributeElement>(m_attributes, [includeBinded](AttributeElement * attr) -> AttributeElement *{
+            if (includeBinded) return attr;
+            if (! attr->getBind()) return attr;
+            return NULL;
+        });
+    }
 
-    Range<TreeElement> childs(bool includeBinded = false) { return Range<TreeElement>(m_childs, includeBinded); }
+    Iterable<TreeElement> childs(bool includeBinded = false) {
+        return core::makeFilterIterable<TreeElement>(m_childs, [includeBinded](TreeElement * c) -> TreeElement *{
+            if (includeBinded) return c;
+            if (! c->getBind()) return c;
+            return NULL;
+        });
+    }
 
-    Range<BaseTreeElement> all_childs(bool includeBinded = false) { return Range<BaseTreeElement>(m_all_childs, includeBinded); }
+    Iterable<BaseTreeElement> all_childs(bool includeBinded = false) {
+        return core::makeFilterIterable<BaseTreeElement>(m_all_childs, [includeBinded](BaseTreeElement * c) -> BaseTreeElement *{
+            if (includeBinded) return c;
+            if (! c->getBind()) return c;
+            return NULL;
+        });
+
+    }
 
     TreeElement * getParent() { return m_parent; }
 
@@ -339,7 +374,7 @@ public:
     }
 
 protected:
-    std::vector<AttributeElement*> m_attributes;
+    std::vector<AttributeElement* > m_attributes;
     std::vector<TreeElement*> m_childs;
     std::vector<BaseTreeElement*> m_all_childs;
 

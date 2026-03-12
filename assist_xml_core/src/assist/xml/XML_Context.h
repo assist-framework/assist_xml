@@ -29,13 +29,12 @@ namespace XML_Context {
 
         //data
         if (c->getDatas().cbegin() != c->getDatas().cend()) {
-//            root->addNewLine();
             TreeElement * datanode = root->addChild("DataNode");
             for (auto d : c->getDatas()) {
-                xml::XMLSaveFactory::invoke(d,datanode);
+                TreeElement * child = datanode->addChild(d->getClassName());
+                xml::XMLSaveFactory::invoke(d,child);
             }
             datanode->bind(c);
-//            root->addNewLine();
         }
 
         //other
@@ -46,7 +45,6 @@ namespace XML_Context {
             xml::XMLSaveFactory::invoke(n,child);
         }
 
-    //    parent->insertEndChild(root);
 
         root->bind(c);
         return true;

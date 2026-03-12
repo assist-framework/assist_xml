@@ -9,22 +9,66 @@ namespace assist::xml {
 
 namespace XML_GroupNode {
 
+    void steal_attribute(TreeElement * parent,TreeElement * child,core::BaseConnectable * c, const std::string & export_name) {
+        auto attr = child->Attribute(c->getName());
+
+        //copy value of attribute in group node
+        if (attr) {
+            auto ga = parent->addAttribute(c->getName(),attr->get());
+            ga->bind(c);
+            attr->set(export_name);
+        }
+
+    }
+
+    void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,core::BaseNode* node,TreeElement * child) {
+        for (auto c : node->getConnectable()) {
+            core::BaseNodeContext::InputProxy * in_prox = NULL;
+            core::BaseNodeContext::OutputProxy * out_prox = NULL;
+
+            for (auto prox : group->inputProxies()) {
+                if (prox->getInput() == c) {
+                    in_prox = prox;
+                    break;
+                }
+            }
+
+            for (auto prox : group->outputProxies()) {
+                if (prox->getOutput() == c) {
+                    out_prox = prox;
+                    break;
+                }
+            }
+
+            if (in_prox || out_prox) {
+                if (in_prox && out_prox) {
+                    if (in_prox->getName() == out_prox->getName()) steal_attribute(parent,child,c,std::string("inout:") + in_prox->getName());
+                    else steal_attribute(parent,child,c,std::string("in:") + in_prox->getName() + " out:" + out_prox->getName());
+                }
+                else if (in_prox)  steal_attribute(parent,child,c,std::string("in:") + in_prox->getName());
+                else if (out_prox) steal_attribute(parent,child,c,std::string("out:") + out_prox->getName());
+            }
+        }
+    }
+
+
+
     static bool save(core::GroupNode * group, TreeElement * parent) {
         XML_ParamsContainer::save(group,parent);
 
         std::unordered_set<core::BaseDataNode*> data;
         std::unordered_set<core::BaseNode*> nodes;
         for (auto c : group->getNodes()) {
-            if (auto d = dynamic_cast<core::BaseDataNode*>(c))
-                data.insert(d);
-            else
-                nodes.insert(c);
+            if (auto d = dynamic_cast<core::BaseDataNode*>(c)) data.insert(d);
+            else nodes.insert(c);
         }
 
         if (data.size()) {
             TreeElement * datanode = parent->addChild("DataNode");
             for (auto d : data) {
-                xml::XMLSaveFactory::invoke(d,datanode);
+                TreeElement * child = datanode->addChild(d->getClassName());
+                xml::XMLSaveFactory::invoke(d,child);
+                steal_exported_attributes(group,parent,d,child);
             }
             datanode->bind(group);
        }
@@ -33,6 +77,7 @@ namespace XML_GroupNode {
         for (auto n : nodes) {
             TreeElement * child = parent->addChild(n->getClassName());
             xml::XMLSaveFactory::invoke(n,child);
+            steal_exported_attributes(group,parent,n,child);
         }
 
         parent->bind(group);
