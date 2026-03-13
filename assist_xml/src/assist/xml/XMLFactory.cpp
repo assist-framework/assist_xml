@@ -9,15 +9,22 @@ std::string compute_path_from_context(core::Context * ) {
 }
 
 std::string compute_path_from_node(core::BaseNode * node) {
-    // if (node->getContainerContext() == NULL || node->getContainerContext() == core::Context::getRootContext())
-        return node->getName();
-    // else
-        // return XMLGetConnectablePathFactory::invoke(node->getContainerContext()) + "." + node->getName();
+    return node->getName();
 }
 
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
         std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
+}
+
+std::string compute_path_from_proxy_input(core::BaseNodeContext::InputProxy * c) {
+    return (c->getNodeContext()) ?
+        std::string(c->getNodeContext()->getName()) + "." + c->getName() : c->getName();
+}
+
+std::string compute_path_from_proxy_output(core::BaseNodeContext::OutputProxy * c) {
+    return (c->getNodeContext()) ?
+        std::string(c->getNodeContext()->getName()) + "." + c->getName() : c->getName();
 }
 
 static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * node,const std::string & name) {
@@ -152,6 +159,9 @@ static void initPlugin(void) {
     XMLGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);
     XMLGetConnectablePathFactory::add<core::BaseNode>(&compute_path_from_node);
     XMLGetConnectablePathFactory::add<core::BaseConnectable>(&compute_path_from_connectable);
+
+    XMLGetConnectablePathFactory::add<core::BaseNodeContext::InputProxy>(&compute_path_from_proxy_input);
+    XMLGetConnectablePathFactory::add<core::BaseNodeContext::OutputProxy>(&compute_path_from_proxy_output);
 }
 
 
