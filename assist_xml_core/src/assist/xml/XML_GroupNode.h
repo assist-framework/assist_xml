@@ -9,7 +9,7 @@ namespace assist::xml {
 
 namespace XML_GroupNode {
 
-void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::BaseNodeContext::InputProxy * p) {
+void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::InputProxy * p) {
     std::string connection_path;
     for (auto c : p->getConnectable()->connectedTo()) {
         auto dest_ctx = c->getConnectableOwner()->getContainerContext();
@@ -37,7 +37,7 @@ void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::B
     }
 }
 
-void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::BaseNodeContext::OutputProxy * p) {
+void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::OutputProxy * p) {
     std::string connection_path;
     for (auto c : p->getConnectable()->connectedTo()) {
         auto dest_ctx = c->getConnectableOwner()->getContainerContext();
@@ -73,8 +73,6 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
         }
     }
 
-    std::cout << "EXPORT " << group->getName() << " " << c->getName() << " export " << export_name << std::endl;
-
     //replace data attribute by export name
     if (dynamic_cast<core::BaseDataSignal*>(c)) {
         if (auto attr = child->Attribute("value")) {
@@ -93,8 +91,8 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
 
 void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,core::BaseNode* node,TreeElement * child) {
     for (auto c : node->getConnectable()) {
-        core::BaseNodeContext::InputProxy * in_prox = group->isExportedAsInput(c);
-        core::BaseNodeContext::OutputProxy * out_prox = group->isExportedAsOutput(c);
+        core::InputProxy * in_prox = group->isExportedAsInput(c);
+        core::OutputProxy * out_prox = group->isExportedAsOutput(c);
 
         if (in_prox || out_prox) {
             if (in_prox && out_prox) {

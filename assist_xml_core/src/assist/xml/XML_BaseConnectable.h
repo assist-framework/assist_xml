@@ -195,42 +195,42 @@ namespace XML_BaseDataOut {
 
 namespace XML_InputProxy {
 
-    static bool save(core::BaseNodeContext::InputProxy * /*c*/, TreeElement * /*component*/) {
+    static bool save(core::InputProxy * /*c*/, TreeElement * /*component*/) {
         // component->addAttribute(c->getName(),)
         // return XML_BaseData::save(c,component);
         return true;
     }
 
-    static bool load(core::BaseNodeContext::InputProxy * /*c*/, TreeElement * /*component*/) {
+    static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
         // return XML_BaseData::load(c,component);
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseNodeContext::InputProxy>(&load);
-        XMLSaveFactory::add<core::BaseNodeContext::InputProxy>(&save);
+        XMLLoadFactory::add<core::InputProxy>(&load);
+        XMLSaveFactory::add<core::InputProxy>(&save);
     }
 
 }
 
 namespace XML_OutputProxy {
 
-    static bool save(core::BaseNodeContext::OutputProxy * /*c*/, TreeElement * /*component*/) {
+    static bool save(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
         // component->addAttribute(c->getName(),)
         // return XML_BaseData::save(c,component);
         return true;
     }
 
-    static bool load(core::BaseNodeContext::OutputProxy * /*c*/, TreeElement * /*component*/) {
+    static bool load(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
         // return XML_BaseData::load(c,component);
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseNodeContext::OutputProxy>(&load);
-        XMLSaveFactory::add<core::BaseNodeContext::OutputProxy>(&save);
+        XMLLoadFactory::add<core::OutputProxy>(&load);
+        XMLSaveFactory::add<core::OutputProxy>(&save);
     }
 
 }

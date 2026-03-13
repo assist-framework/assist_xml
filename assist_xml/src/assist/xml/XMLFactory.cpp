@@ -17,12 +17,12 @@ std::string compute_path_from_connectable(core::BaseConnectable * c) {
         std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
 }
 
-std::string compute_path_from_proxy_input(core::BaseNodeContext::InputProxy * c) {
+std::string compute_path_from_proxy_input(core::InputProxy * c) {
     return (c->getNodeContext()) ?
         std::string(c->getNodeContext()->getName()) + "." + c->getName() : c->getName();
 }
 
-std::string compute_path_from_proxy_output(core::BaseNodeContext::OutputProxy * c) {
+std::string compute_path_from_proxy_output(core::OutputProxy * c) {
     return (c->getNodeContext()) ?
         std::string(c->getNodeContext()->getName()) + "." + c->getName() : c->getName();
 }
@@ -160,8 +160,8 @@ static void initPlugin(void) {
     XMLGetConnectablePathFactory::add<core::BaseNode>(&compute_path_from_node);
     XMLGetConnectablePathFactory::add<core::BaseConnectable>(&compute_path_from_connectable);
 
-    XMLGetConnectablePathFactory::add<core::BaseNodeContext::InputProxy>(&compute_path_from_proxy_input);
-    XMLGetConnectablePathFactory::add<core::BaseNodeContext::OutputProxy>(&compute_path_from_proxy_output);
+    XMLGetConnectablePathFactory::add<core::InputProxy>(&compute_path_from_proxy_input);
+    XMLGetConnectablePathFactory::add<core::OutputProxy>(&compute_path_from_proxy_output);
 }
 
 
