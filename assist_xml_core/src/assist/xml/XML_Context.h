@@ -63,7 +63,7 @@ namespace XML_Context {
            return ;
        }
 
-       c->addNode(dataNode);
+       c->moveNode(dataNode);
 
        xml::XMLLoadFactory::invoke(dataNode,e);
     }
@@ -82,7 +82,7 @@ namespace XML_Context {
            return;
        }
 
-       c->addNode(obj);
+       c->moveNode(obj);
 
        xml::XMLLoadFactory::invoke(obj,e);
     }

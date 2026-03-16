@@ -23,7 +23,7 @@ void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::I
             while (dest_ctx && dest_ctx->getParent() !=  lca) dest_ctx = dest_ctx->getParent();
 
             if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
-                auto p_out = node_ctx->isExportedAsOutput(c);
+                auto p_out = node_ctx->findExportedAsOutput(c);
                 if (! p_out) continue;
 
                 if (! connection_path.empty()) connection_path+=';';
@@ -51,7 +51,7 @@ void write_proxy_connection(core::GroupNode * group, TreeElement * child,core::O
             while (dest_ctx && dest_ctx->getParent() !=  lca) dest_ctx = dest_ctx->getParent();
 
             if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
-                auto p_in = node_ctx->isExportedAsInput(c);
+                auto p_in = node_ctx->findExportedAsInput(c);
                 if (! p_in) continue;
 
                 if (! connection_path.empty()) connection_path+=';';
@@ -91,8 +91,8 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
 
 void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,core::BaseNode* node,TreeElement * child) {
     for (auto c : node->getConnectable()) {
-        core::InputProxy * in_prox = group->isExportedAsInput(c);
-        core::OutputProxy * out_prox = group->isExportedAsOutput(c);
+        core::InputProxy * in_prox = group->findExportedAsInput(c);
+        core::OutputProxy * out_prox = group->findExportedAsOutput(c);
 
         if (in_prox || out_prox) {
             if (in_prox && out_prox) {
