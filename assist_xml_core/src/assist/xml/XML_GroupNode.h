@@ -96,16 +96,27 @@ void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,cor
 
         if (in_prox || out_prox) {
             if (in_prox && out_prox) {
-                if (in_prox->getName() == out_prox->getName()) set_attribute_export_name(group,child,c,std::string("#inout:") + in_prox->getName());
-                else set_attribute_export_name(group,child,c,std::string("#in:") + in_prox->getName() + ";#out:" + out_prox->getName());
+                std::string export_value = (in_prox->getName() == out_prox->getName()) ?
+                                           std::string("-inout:") + in_prox->getName() :
+                                           std::string("-in:") + in_prox->getName() + ";-out:" + out_prox->getName();
 
+                if (in_prox->isMultiplex()) export_value += std::string(";#in:") + in_prox->getMultiplex()->getName();
+                if (out_prox->isMultiplex()) export_value += std::string(";#out:") + in_prox->getMultiplex()->getName();
+
+                set_attribute_export_name(group,child,c,export_value);
                 write_proxy_connection(group,parent,in_prox);
                 write_proxy_connection(group,parent,out_prox);
             } else if (in_prox)  {
-                set_attribute_export_name(group,child,c,std::string("#in:") + in_prox->getName());
+                std::string export_value = std::string("-in:") + in_prox->getName();
+                if (in_prox->isMultiplex()) export_value += std::string(";#in:") + in_prox->getMultiplex()->getName();
+
+                set_attribute_export_name(group,child,c,export_value);
                 write_proxy_connection(group,parent,in_prox);
             } else if (out_prox) {
-                set_attribute_export_name(group,child,c,std::string("#out:") + out_prox->getName());
+                std::string export_value = std::string("-out:") + out_prox->getName();
+                if (out_prox->isMultiplex()) export_value += std::string(";#out:") + in_prox->getMultiplex()->getName();
+
+                set_attribute_export_name(group,child,c,export_value);
                 write_proxy_connection(group,parent,out_prox);
             }
         }
@@ -146,14 +157,70 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
 }
 
 
+static void group_load_data(core::ContainerContext * c, TreeElement * e, std::vector<AttributeElement *>& exports) {
+   assist::core::BaseObjectDescription arg;
+
+   arg.className = e->Value();
+   e->readAttribute("template",arg.templateName);
+   e->readAttribute("namespace",arg.namespaceName);
+
+   core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
+   if (! dataNode) {
+       std::cerr << "Error cannot create Data with type " << arg.className << std::endl;
+       return ;
+   }
+
+   c->moveNode(dataNode);
+
+   for (auto e : e->childs(true)) { // IMPORTANT includeBinded=true
+       for (auto attr : e->attributes(true)) {
+           std::string v = attr->get();
+
+           if (v.find("-in:") != std::string::npos ||
+                   v.find("-out:") != std::string::npos ||
+                   v.find("-inout:") != std::string::npos ||
+                   v.find("#in:") != std::string::npos ||
+                   v.find("#out:") != std::string::npos)
+           {
+               attr->bind(dataNode.get());
+//               exports.push_back({e, attr->Value(), v});
+           }
+       }
+   }
+
+   xml::XMLLoadFactory::invoke(dataNode,e);
+}
+
+static void group_load_node(core::ContainerContext * c, TreeElement * e, std::vector<AttributeElement *>& exports) {
+   assist::core::BaseObjectDescription arg;
+
+   arg.className = e->Value();
+   e->readAttribute("template",arg.templateName );
+   e->readAttribute("namespace",arg.namespaceName);
+
+   core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
+
+   if (obj == NULL) {
+       std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
+       return;
+   }
+
+   c->moveNode(obj);
+
+   xml::XMLLoadFactory::invoke(obj,e);
+}
+
 static bool load(core::GroupNode * group, TreeElement * parent) {
     XML_ParamsContainer::load(group,parent);
+
+    std::vector<AttributeElement *> exports;
+
 
     //Second pass (creation of data)
     for (auto e : parent->childs()) {
         if(std::string(e->Value()) == std::string("DataNode")) {
             for (auto ej : e->childs()) {
-                XML_Context::load_data(group,ej);
+                group_load_data(group,ej,exports);
             }
             e->bind(group);
         }
@@ -161,8 +228,9 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
 
     //Last pass (creation of every node)
     for (auto e : parent->childs()) {
-        XML_Context::load_node(group,e);
+        group_load_node(group,e,exports);
     }
+
     parent->bind(group);
     return true;
 }

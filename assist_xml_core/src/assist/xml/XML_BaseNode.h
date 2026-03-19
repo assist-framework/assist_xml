@@ -154,6 +154,7 @@ namespace XML_BaseNode {
 
 
 namespace XML_BlockNode {
+
     static bool save(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::save(node, parent);
         
@@ -167,6 +168,7 @@ namespace XML_BlockNode {
 
         return true;
     }
+
     static bool load(core::BlockNode * node, TreeElement * parent) {
         XML_BaseNode::load(node, parent);
 
