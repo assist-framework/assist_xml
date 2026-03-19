@@ -8,6 +8,34 @@
 
 namespace assist::xml {
 
+template<class T>
+std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::vector<std::string> & tokens) {
+    const std::string inPrefix = "-in:";
+    const std::string outPrefix = "-out:";
+
+    std::vector<std::string> res;
+
+    for (auto str : tokens) {
+        if (str.starts_with(BaseConnectionLoading::linkStr())) {
+            attr->getParent()->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading<T>(c,str)));
+        } else if (str.starts_with(inPrefix)) {
+            if (! c->exportInput(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),
+                                 str.substr(inPrefix.size()))) {
+                res.push_back(str);
+            }
+        } else if (str.starts_with(outPrefix)) {
+            if (! c->exportOutput(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),
+                                  str.substr(outPrefix.size()))) {
+                res.push_back(str);
+            }
+        } else {
+            res.push_back(str);
+        }
+    }
+
+    return res;
+}
+
 namespace XML_BaseDataLinkIn {
 
     static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
@@ -24,16 +52,14 @@ namespace XML_BaseDataLinkIn {
 
         std::string value = attr->get();
 
-        auto connections=BaseConnectionLoading::splitLinks(value);
-        if (!connections.empty()) {
-            for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
-            }
-            attr->bind(c);
-            return true;
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
-        return false;
+        attr->bind(c);
+        return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
@@ -60,16 +86,14 @@ namespace XML_BaseDataLinkOut {
 
         std::string value = attr->get();
 
-        auto connections=BaseConnectionLoading::splitLinks(value);
-        if (!connections.empty()) {
-            for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
-            }
-            attr->bind(c);
-            return true;
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
-        return false;
+        attr->bind(c);
+        return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
@@ -97,16 +121,22 @@ namespace XML_BaseDataLinkInOut {
 
         std::string value = attr->get();
 
-        auto connections=BaseConnectionLoading::splitLinks(value);
-        if (!connections.empty()) {
-            for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
-            }
-            attr->bind(c);
-            return true;
-        } else {
-            return XML_BaseData::load(c,component);
-        }
+        // auto connections=BaseConnectionLoading::splitLinks(value);
+        // if (!connections.empty()) {
+        //     for (unsigned i=0;i<connections.size();i++) {
+        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+        //     }
+        //     attr->bind(c);
+        //     return true;
+        // } else {
+        //     return
+        // }
+
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        for (auto t : tokens) c->setValueString(t.c_str());
+
+        attr->bind(c);
+        return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
@@ -142,7 +172,7 @@ namespace XML_BaseDataListInput {
 
         std::string link;
         for (unsigned i=0;i<c->getLinked().size();i++) {
-            if (i != 0) link+=" ";
+            if (i != 0) link+=";";
             link += BaseConnectionLoading::getPath(c->getLinked()[i]);
         }
         component->addAttribute(c->getName(),link)->bind(c);
@@ -156,16 +186,24 @@ namespace XML_BaseDataListInput {
 
         std::string value = attr->get();
 
-        auto connections=BaseConnectionLoading::splitLinks(value);
-        if (!connections.empty()) {
-            for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
-            }
-            attr->bind(c);
-            return true;
+        // auto connections=BaseConnectionLoading::splitLinks(value);
+        // if (!connections.empty()) {
+        //     for (unsigned i=0;i<connections.size();i++) {
+        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+        //     }
+        //     attr->bind(c);
+        //     return true;
+        // }
+
+        // return false;
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " - " << t << std::endl;
         }
 
-        return false;
+        attr->bind(c);
+        return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
