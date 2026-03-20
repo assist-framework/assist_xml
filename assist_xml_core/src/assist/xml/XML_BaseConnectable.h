@@ -8,26 +8,87 @@
 
 namespace assist::xml {
 
+static bool addToMultiplex(core::InputProxy * proxy,const std::string & name) {
+    if (auto c = dynamic_cast<core::TaskInput_BaseConnectable*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findSignalInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createSignalInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        }
+    } else if (auto c = dynamic_cast<core::BaseDataLinkIn*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        }
+    } else if (auto c = dynamic_cast<core::BaseDataSignal*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        }
+    } else if (auto c = dynamic_cast<core::BaseDataListInput*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createLinkInputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        }
+    }
+    return false;
+}
+
+static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
+    if (auto c = dynamic_cast<core::BaseSignalOut*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findSignalOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createSignalOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else return false;
+    } else if (auto c = dynamic_cast<core::BaseDataLinkOut*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findLinkOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createLinkOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else return false;
+    }
+    return false;
+}
+
 template<class T>
 std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::vector<std::string> & tokens) {
-    const std::string inPrefix = "-in:";
-    const std::string outPrefix = "-out:";
+    const std::string inProx = "-in:";
+    const std::string outProx = "-out:";
+    const std::string inoutProx = "-inout:";
+    const std::string inMPlex = "}in:";
+    const std::string outMPlex = "}out:";
 
     std::vector<std::string> res;
 
     for (auto str : tokens) {
         if (str.starts_with(BaseConnectionLoading::linkStr())) {
             attr->getParent()->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading<T>(c,str)));
-        } else if (str.starts_with(inPrefix)) {
-            if (! c->exportInput(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),
-                                 str.substr(inPrefix.size()))) {
-                res.push_back(str);
-            }
-        } else if (str.starts_with(outPrefix)) {
-            if (! c->exportOutput(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),
-                                  str.substr(outPrefix.size()))) {
-                res.push_back(str);
-            }
+        } else if (str.starts_with(inProx)) {
+            auto name = str.substr(inProx.size());
+            if (! c->exportInputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+        } else if (str.starts_with(outProx)) {
+            auto name = str.substr(inoutProx.size());
+            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+        } else if (str.starts_with(inoutProx)) {
+            auto name = str.substr(inoutProx.size());
+            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+        } else if (str.starts_with(inMPlex)) {
+            auto name = str.substr(inMPlex.size());
+
+            if (auto prox = c->exportInput()) {
+                if (! addToMultiplex(prox,name)) res.push_back(str);;
+            } else res.push_back(str);
+        } else if (str.starts_with(outMPlex)) {
+            auto name = str.substr(outMPlex.size());
+
+            if (auto prox = c->exportOutput()) {
+                if (! addToMultiplex(prox,name)) res.push_back(str);;
+            } else res.push_back(str);
         } else {
             res.push_back(str);
         }
