@@ -58,7 +58,7 @@ namespace XML_BaseDataNode {
         for (auto attr : parent->attributes()) {
             if (attr->Value() == "value") {
                 if (attr->get()[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
-                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,attr->get())));
+                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(data,attr->get())));
                 } else {
                     std::string value(attr->get());
                     data->internalData().get_or_create<SaveStatus>(value, SaveStatus::MODE_NORMAL);
@@ -78,10 +78,23 @@ namespace XML_BaseDataNode {
         return true;
     }
 
+    static bool connect(core::BaseDataNode * data, core::BaseConnectable * c, std::stringstream  & error) {
+        if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
+            data->connect(node);//->connect(&node->signal_modification);
+            if (data->isConnected(node)) return true;
+
+            error << "Cannot connect " << data->getName() << " with " << node->getName();
+        } else {
+            error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
+        }
+        return false;
+    }
+
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataNode>(&load);
         XMLSaveFactory::add<core::BaseDataNode>(&save);
+        XMLConnectFactory::add<core::BaseDataNode>(&connect);
     }
 }
 

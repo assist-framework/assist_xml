@@ -84,9 +84,25 @@ struct XMLGetConnectableTag{
                                                >;
 };
 
+struct XMLConnectFactoryTag{
+    static bool defaultHandler(void * /*data*/, const std::type_info & runtime_type,core::BaseConnectable * c,std::stringstream  & error) {
+        error << "[XMLConnectFactoryTag] : Cannot find BaseConnectable for type "
+                  << core::helper::NameDecoder::decodeFullName(runtime_type) << " with name " << c->getName()
+                  << std::endl;
+        return false;
+    }
+
+    using Factory = assist::core::TreeFactory<XMLConnectFactoryTag,
+                                                bool, //return
+                                                core::BaseConnectable * , //params connect to
+                                                std::stringstream  &  //error param
+                                               >;
+};
 
 using XMLSaveFactory = XMLSaveTag::Factory;
 using XMLLoadFactory = XMLLoadTag::Factory;
+
+using XMLConnectFactory = XMLConnectFactoryTag::Factory;
 using XMLGetConnectablePathFactory = XMLGetConnectablePathTag::Factory;
 using XMLGetConnectableFactory = XMLGetConnectableTag::Factory;
 

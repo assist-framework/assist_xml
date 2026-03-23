@@ -66,7 +66,7 @@ std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::v
 
     for (auto str : tokens) {
         if (str.starts_with(BaseConnectionLoading::linkStr())) {
-            attr->getParent()->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading<T>(c,str)));
+            attr->getParent()->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,str)));
         } else if (str.starts_with(inProx)) {
             auto name = str.substr(inProx.size());
             if (! c->exportInputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
@@ -95,6 +95,19 @@ std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::v
     }
 
     return res;
+}
+
+template<class T>
+static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream  & error) {
+    if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
+        link->connect(node);//->connect(&node->signal_modification);
+        if (link->isConnected(node)) return true;
+
+        error << "Cannot connect " << link->getName() << " with " << node->getName();
+    } else {
+        error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
+    }
+    return false;
 }
 
 namespace XML_BaseDataLinkIn {
@@ -127,6 +140,7 @@ namespace XML_BaseDataLinkIn {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataLinkIn>(&load);
         XMLSaveFactory::add<core::BaseDataLinkIn>(&save);
+        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
     }
 
 }
@@ -161,6 +175,7 @@ namespace XML_BaseDataLinkOut {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataLinkOut>(&load);
         XMLSaveFactory::add<core::BaseDataLinkOut>(&save);
+        XMLConnectFactory::add<core::BaseDataLinkOut>(&connect_link<core::BaseDataLinkOut>);
     }
 
 }
@@ -204,6 +219,7 @@ namespace XML_BaseDataLinkInOut {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataLinkInOut>(&load);
         XMLSaveFactory::add<core::BaseDataLinkInOut>(&save);
+        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
     }
 
 }
@@ -271,6 +287,7 @@ namespace XML_BaseDataListInput {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataListInput>(&load);
         XMLSaveFactory::add<core::BaseDataListInput>(&save);
+        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
     }
 }
 
@@ -294,42 +311,42 @@ namespace XML_BaseDataOut {
 
 namespace XML_InputProxy {
 
-    static bool save(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-        // component->addAttribute(c->getName(),)
-        // return XML_BaseData::save(c,component);
-        return true;
-    }
+//    static bool save(core::InputProxy * /*c*/, TreeElement * /*component*/) {
+//        // component->addAttribute(c->getName(),)
+//        // return XML_BaseData::save(c,component);
+//        return true;
+//    }
 
-    static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-        // return XML_BaseData::load(c,component);
-        return true;
-    }
+//    static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
+//        // return XML_BaseData::load(c,component);
+//        return true;
+//    }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::InputProxy>(&load);
-        XMLSaveFactory::add<core::InputProxy>(&save);
+//        XMLLoadFactory::add<core::InputProxy>(&load);
+//        XMLSaveFactory::add<core::InputProxy>(&save);
     }
 
 }
 
 namespace XML_OutputProxy {
 
-    static bool save(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
-        // component->addAttribute(c->getName(),)
-        // return XML_BaseData::save(c,component);
-        return true;
-    }
+//    static bool save(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
+//        // component->addAttribute(c->getName(),)
+//        // return XML_BaseData::save(c,component);
+//        return true;
+//    }
 
-    static bool load(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
-        // return XML_BaseData::load(c,component);
-        return true;
-    }
+//    static bool load(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
+//        // return XML_BaseData::load(c,component);
+//        return true;
+//    }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::OutputProxy>(&load);
-        XMLSaveFactory::add<core::OutputProxy>(&save);
+//        XMLLoadFactory::add<core::OutputProxy>(&load);
+//        XMLSaveFactory::add<core::OutputProxy>(&save);
     }
 
 }

@@ -264,6 +264,18 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
     return true;
 }
 
+static void read_connection_attribute(core::BaseProxy * p, AttributeElement * attr) {
+    if (attr == NULL) return;
+
+    std::string value = attr->get();
+    auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
+    if (! tokens.empty()) {
+        std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+        for (auto t : tokens) std::cerr << " " << t << std::endl;
+    }
+    attr->bind(p);
+}
+
 static bool load(core::GroupNode * group, TreeElement * parent) {
     //Second pass (creation of data)
     for (auto e : parent->childs()) {
@@ -281,31 +293,15 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
     }
 
     //Here we need to read exports (proxy and multiplex)
-//    for (auto p : group->inputProxies()) {
-//        if (p->isMultiplex()) continue;
-//        if (auto attr = parent->Attribute(p->getName())) {
-//            std::string value = attr->get();
-//            auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
-//            if (! tokens.empty()) {
-//                std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
-//                for (auto t : tokens) std::cerr << " " << t << std::endl;
-//            }
-//            attr->bind(p);
-//        }
-//    }
+    for (auto p : group->inputProxies()) {
+        if (!p->isMultiplex()) read_connection_attribute(p, parent->Attribute(p->getName()));
+        else read_connection_attribute(p, parent->Attribute(p->getMultiplex()->getName()));
+    }
 
-//    for (auto p : group->outputProxies()) {
-//        if (p->isMultiplex()) continue;
-//        if (auto attr = parent->Attribute(p->getName())) {
-//            std::string value = attr->get();
-//            auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
-//            if (! tokens.empty()) {
-//                std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
-//                for (auto t : tokens) std::cerr << " " << t << std::endl;
-//            }
-//            attr->bind(p);
-//        }
-//    }
+    for (auto p : group->outputProxies()) {
+        if (!p->isMultiplex()) read_connection_attribute(p, parent->Attribute(p->getName()));
+        else read_connection_attribute(p, parent->Attribute(p->getMultiplex()->getName()));
+    }
 
     //Read params at end
     XML_ParamsContainer::load(group,parent);

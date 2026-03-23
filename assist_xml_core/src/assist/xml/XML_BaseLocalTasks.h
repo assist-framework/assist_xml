@@ -78,10 +78,43 @@ namespace XML_TaskInput_BaseConnectable {
         auto connections=BaseConnectionLoading::splitLinks(value);
         if (!connections.empty()) {
             for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new SignalConnectionLoading(c,connections[i])));
+                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,connections[i])));
             }
             attr->bind(c);
             return true;
+        }
+
+        return false;
+    }
+
+
+    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseDataSignal * node) {
+        auto & c = link->getConnectectedSignals();
+        if (c.find(&node->signal_modification) != c.cend()) return true;
+        if (c.find(&node->signal_validation) != c.cend()) return true;
+        if (c.find(&node->signal_invalidation) != c.cend()) return true;
+        return false;
+    }
+
+    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseSignalOut* signal) {
+        auto & c = link->getConnectectedSignals();
+        if (c.find(signal->getSignal()) != c.cend()) return true;
+        return false;
+    }
+
+    static bool connect_signal(core::TaskInput_BaseConnectable * link, core::BaseConnectable * c, std::stringstream  & error) {
+        if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
+            node->connect(link);//->connect(&node->signal_modification);
+            if (isConnected(link,node)) return true;
+
+            error << "Cannot connect " << link->getName() << " with " << node->getName();
+        } else if (auto * pin = dynamic_cast<core::BaseSignalOut*>(c)) {
+            pin->connect(link);
+            if (isConnected(link,pin)) return true;
+
+            error << "Cannot connect " << link->getName() << " with " << pin->getName();
+        } else {
+            error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
         }
 
         return false;
@@ -91,6 +124,7 @@ namespace XML_TaskInput_BaseConnectable {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
         XMLSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
+        XMLConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
     }
 }
 
