@@ -9,6 +9,9 @@ namespace assist::xml {
 namespace XML_BaseData {
 
     bool save(core::BaseData * c, TreeElement * component) {
+        std::string value = c->getValueString();
+        if (value == c->getDefaultValueString()) return true;
+
         if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
             std::ostringstream is;
             if (s->save(c,is)) {
@@ -18,9 +21,6 @@ namespace XML_BaseData {
         }
 
         if (c->getNbModification() == 0) return true;
-        std::string value = c->getValueString();
-        if (value == c->getDefaultValueString()) return true;
-
         component->addAttribute(c->getName(), value)->bind(c);
 
         return true;
@@ -34,7 +34,7 @@ namespace XML_BaseData {
         }
 
         std::string value = attr->get();
-        c->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
+        c->internalData().get_or_create<SaveStatus>(value, SaveStatus::MODE_NORMAL);
         c->setValueString(value.c_str());
         attr->bind(c);
         return true;

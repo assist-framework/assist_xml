@@ -56,11 +56,11 @@ static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
 
 template<class T>
 std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::vector<std::string> & tokens) {
-    const std::string inProx = "-in:";
-    const std::string outProx = "-out:";
-    const std::string inoutProx = "-inout:";
-    const std::string inMPlex = "}in:";
-    const std::string outMPlex = "}out:";
+    const std::string inProx = "prox_in:";
+    const std::string outProx = "prox_out:";
+    const std::string inoutProx = "prox_inout:";
+    const std::string inMPlex = "mux_in:";
+    const std::string outMPlex = "mux_out:";
 
     std::vector<std::string> res;
 

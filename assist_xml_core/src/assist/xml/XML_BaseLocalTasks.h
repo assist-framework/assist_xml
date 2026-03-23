@@ -56,6 +56,8 @@ namespace XML_TaskInput_BaseConnectable {
             }
         }
 
+        if (connected.empty()) return true;
+
         for (auto it = connected.cbegin();it!=connected.cend();it++) {
             // path += xml::BaseConnectionLoading::linkStr() + c->get_linked_signals()[i]->getOwnerPath() + "." + c->get_linked_signals()[i]->getName();
             path += BaseConnectionLoading::getPath(*it);

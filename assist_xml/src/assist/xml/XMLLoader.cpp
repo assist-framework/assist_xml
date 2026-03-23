@@ -313,6 +313,7 @@ static TreeElement* findEquivalentChild(TreeElement* parentSaved,TreeElement* ch
 
 static void mergeAttributs(TreeElement* loaded,TreeElement* saved) {
     for (auto attrLoaded : loaded->attributes(true)) {
+        if (attrLoaded->getBind()) continue; //do not resave attributes that was binded (may have been deleted)
         if (saved->Attribute(attrLoaded->Value())) continue;
 
         saved->addAttribute(attrLoaded->Value(),attrLoaded->get())->bind(attrLoaded->getBind());

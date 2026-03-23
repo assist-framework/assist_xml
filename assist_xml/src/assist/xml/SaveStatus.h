@@ -18,16 +18,17 @@ public:
         MODE_XML_LOADED,
     } Save_Mode;
 
-    SaveStatus()
-    : m_loaded_from_xml(false) {
-        m_mode = MODE_NORMAL;
-    }
+    SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)
+    : m_loaded_from_xml(true)
+    , m_mode(MODE_NORMAL)
+    , m_loaded(l)
+    {}
 
-    void set_xml(const std::string & l,Save_Mode m) {
-        m_loaded = l;
-        m_loaded_from_xml = true;
-        m_mode = m;
-    }
+//    void set_xml() {
+//        m_loaded = l;
+//        m_loaded_from_xml = true;
+//        m_mode = m;
+//    }
 
     void change_mode() {
         if (m_loaded_from_xml) {
@@ -69,7 +70,7 @@ public:
 
     const std::string & getLoadedStringValue() { return m_loaded; }
 
-    void setLoaded(const std::string & s) { m_loaded = s; }
+//    void setLoaded(const std::string & s) { m_loaded = s; }
 
 private:
     std::string m_loaded;

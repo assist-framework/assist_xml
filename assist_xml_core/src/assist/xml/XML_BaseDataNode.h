@@ -61,7 +61,7 @@ namespace XML_BaseDataNode {
                     parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(data,attr->get())));
                 } else {
                     std::string value(attr->get());
-                    data->internalData().get_or_create<SaveStatus>()->set_xml(value, SaveStatus::MODE_NORMAL);
+                    data->internalData().get_or_create<SaveStatus>(value, SaveStatus::MODE_NORMAL);
                     data->setValueString(value.c_str());
                 }
                 attr->bind(data);
