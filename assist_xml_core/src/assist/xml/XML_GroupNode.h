@@ -4,6 +4,7 @@
 #include <assist/core/model/nodes/GroupNode.h>
 #include <assist/xml/XML_Context.h>
 #include <assist/xml/XML_Container.h>
+#include <assist/xml/XML_BaseConnectable.h>
 
 namespace assist::xml {
 
@@ -280,10 +281,31 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
     }
 
     //Here we need to read exports (proxy and multiplex)
-    for (auto p : group->inputProxies()) {
-        if (p->isMultiplex()) continue;
-//        XMLLoadFactory::invoke(p->getConnectable(),parent);
-    }
+//    for (auto p : group->inputProxies()) {
+//        if (p->isMultiplex()) continue;
+//        if (auto attr = parent->Attribute(p->getName())) {
+//            std::string value = attr->get();
+//            auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
+//            if (! tokens.empty()) {
+//                std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+//                for (auto t : tokens) std::cerr << " " << t << std::endl;
+//            }
+//            attr->bind(p);
+//        }
+//    }
+
+//    for (auto p : group->outputProxies()) {
+//        if (p->isMultiplex()) continue;
+//        if (auto attr = parent->Attribute(p->getName())) {
+//            std::string value = attr->get();
+//            auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
+//            if (! tokens.empty()) {
+//                std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+//                for (auto t : tokens) std::cerr << " " << t << std::endl;
+//            }
+//            attr->bind(p);
+//        }
+//    }
 
     //Read params at end
     XML_ParamsContainer::load(group,parent);
