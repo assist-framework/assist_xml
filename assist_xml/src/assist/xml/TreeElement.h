@@ -97,16 +97,7 @@ class BaseTreeElement {
 public:
     virtual ~BaseTreeElement() {}
 
-    void bind(void * b) {
-        if (m_binded != NULL) {
-            if (m_binded == b) return;
-
-            std::cerr << "[XML] Warning : " << Value() << " is already binded" << std::endl;
-            core::helper::BackTrace::dump();
-        }
-
-        m_binded = b;
-    }
+    void bind(void * b);
 
     const std::string & Value() const { return m_value; }
 
@@ -486,5 +477,14 @@ inline void BaseTreeElement::delete_in_root(RootTreeElement * root,BaseTreeEleme
     root->del_in_root(elmt);
 }
 
+inline void BaseTreeElement::bind(void * b) {
+    if (m_binded != NULL) {
+        if (m_binded == b) return;
 
+        std::cerr << "[XML] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
+        core::helper::BackTrace::dump();
+    }
+
+    m_binded = b;
+}
 }

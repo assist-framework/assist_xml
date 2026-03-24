@@ -174,7 +174,7 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
     if (dynamic_cast<core::BaseDataSignal*>(c)) {
         if (auto attr = child->Attribute("value")) {
             attr->set(export_name);
-            attr->bind(c);
+            // attr->bind(c);
         } else {
             auto new_attr = child->writeAttribute(c->getName(),export_name);
             new_attr->bind(c);
@@ -182,7 +182,7 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
     } else {
         if (auto attr = child->Attribute(c->getName())) {
             attr->set(export_name);
-            attr->bind(c);
+            // attr->bind(c);
         } else {
             auto new_attr = child->writeAttribute(c->getName(),export_name);
             new_attr->bind(c);
