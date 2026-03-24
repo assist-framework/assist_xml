@@ -216,7 +216,7 @@ void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,cor
                 write_proxy_connection(group,parent,in_prox);
             } else if (out_prox) {
                 std::string export_value = std::string("prox_out:") + out_prox->getName();
-                if (out_prox->isMultiplex()) export_value += std::string(";mux_out:") + in_prox->getMultiplex()->getName();
+                if (out_prox->isMultiplex()) export_value += std::string(";mux_out:") + out_prox->getMultiplex()->getName();
 
                 set_attribute_export_name(group,child,c,export_value);
                 write_proxy_connection(group,parent,out_prox);
