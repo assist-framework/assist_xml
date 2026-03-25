@@ -1,427 +1,369 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/SaveStatus.h": {
-        "classes": {
-            "SaveStatus": {
-                "bases": [
-                    "core::InternalData"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_loaded_from_xml(true)",
-                            "m_mode(MODE_NORMAL)",
-                            "m_loaded(l)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_loaded": {
-                        "type": "std::string"
+    "dependencies": "assist_core;tinyXML",
+    "module": "assist_xml",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/SaveStatus.h": {
+            "classes": {
+                "SaveStatus": {
+                    "bases": [
+                        "core::InternalData"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_loaded_from_xml(true)",
+                                "m_mode(MODE_NORMAL)",
+                                "m_loaded(l)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_loaded": "std::string",
+                        "m_loaded_from_xml": "bool",
+                        "m_mode": "Save_Mode"
                     },
-                    "m_loaded_from_xml": {
-                        "type": "bool"
-                    },
-                    "m_mode": {
-                        "type": "Save_Mode"
-                    }
-                },
-                "methods": [
-                    "SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)",
-                    "void change_mode()",
-                    "bool save(core::BaseData * c, std::ostream & os)",
-                    "Save_Mode getMode()",
-                    "void setMode(Save_Mode m)",
-                    "std::string & getLoadedStringValue()"
-                ],
-                "namespace": "assist::xml"
-            }
+                    "methods": [
+                        "SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)",
+                        "void change_mode()",
+                        "bool save(core::BaseData * c, std::ostream & os)",
+                        "Save_Mode getMode()",
+                        "void setMode(Save_Mode m)",
+                        "std::string & getLoadedStringValue()"
+                    ],
+                    "namespace": "assist::xml"
+                }
+            },
+            "file_timestamp": 1774274094,
+            "include_path": "assist/xml/SaveStatus.h"
         },
-        "file_timestamp": 1774274094,
-        "include_path": "assist/xml/SaveStatus.h",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.cpp": {
-        "file_timestamp": 1773997204,
-        "include_path": "assist/xml/TreeElement.cpp",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.h": {
-        "classes": {
-            "AttributeElement": {
-                "bases": [
-                    "BaseTreeElement"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseTreeElement(txt,p,r)"
-                        ],
-                        "initializers": [
-                            "m_attribute(a)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_attribute": {
-                        "type": "std::string"
-                    }
-                },
-                "methods": [
-                    "AttributeElement(const std::string& txt,const std::string & a, TreeElement * p, RootTreeElement * r)",
-                    "void set(const std::string & attr)",
-                    "std::string & get() const"
-                ],
-                "namespace": "assist::xml"
-            },
-            "BaseConnectionLoading": {
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_loaded(false)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "error": {
-                        "type": "std::stringstream"
-                    },
-                    "m_loaded": {
-                        "type": "bool"
-                    }
-                },
-                "methods": [
-                    "BaseConnectionLoading()",
-                    "bool load_connection()",
-                    "bool isLoaded()",
-                    "std::string linkStr()",
-                    "std::string exportStr()",
-                    "std::string getError()"
-                ],
-                "namespace": "assist::xml"
-            },
-            "BaseTextElement": {
-                "bases": [
-                    "BaseTreeElement"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseTreeElement(s,p,r)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "methods": [
-                    "BaseTextElement(const std::string & s, TreeElement * p, RootTreeElement * r)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "BaseTreeElement": {
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "m_value(v)",
-                            "m_root(r)",
-                            "m_parent(p)",
-                            "m_binded(NULL)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_value": {
-                        "type": "std::string"
-                    }
-                },
-                "methods": [
-                    "~BaseTreeElement()",
-                    "std::string & Value() const",
-                    "void * getBind()",
-                    "TreeElement * getParent()",
-                    "BaseTreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "CommentTreeElement": {
-                "bases": [
-                    "BaseTextElement"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseTextElement(s,p,r)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "methods": [
-                    "CommentTreeElement(const std::string & s, TreeElement * p, RootTreeElement * r)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "NewLineTreeElement": {
-                "bases": [
-                    "BaseTextElement"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseTextElement(\"\\n\",p,r)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "methods": [
-                    "NewLineTreeElement(TreeElement * p, RootTreeElement * r)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "RootTreeElement": {
-                "bases": [
-                    "TreeElement",
-                    "core::InternalData"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "TreeElement(s,NULL,this)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "members": {
-                    "m_connections": {
-                        "type": "std::vector<BaseConnectionLoading::SPtr>"
-                    },
-                    "m_sptr": {
-                        "type": "std::vector<std::shared_ptr<BaseTreeElement> >"
-                    }
-                },
-                "methods": [
-                    "std::shared_ptr<RootTreeElement> create(const std::string & name)",
-                    "std::vector<BaseConnectionLoading::SPtr> & getConnections()",
-                    "void add_connection(BaseConnectionLoading::SPtr l)",
-                    "void store_in_root(BaseTreeElement * e)",
-                    "void del_in_root(BaseTreeElement* e)",
-                    "RootTreeElement(const std::string & s)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "TreeElement": {
-                "bases": [
-                    "BaseTreeElement"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseTreeElement(v,p,r)"
-                        ],
-                        "initializers": []
-                    }
-                ],
-                "members": {
-                    "m_all_childs": {
-                        "type": "std::vector<BaseTreeElement*>"
-                    },
-                    "m_attributes": {
-                        "type": "std::vector<AttributeElement* >"
-                    },
-                    "m_childs": {
-                        "type": "std::vector<TreeElement*>"
-                    }
-                },
-                "methods": [
-                    "~TreeElement()",
-                    "AttributeElement * Attribute(const std::string & n) const",
-                    "RootTreeElement * getRoot()",
-                    "AttributeElement * addAttribute(const std::string & key, const std::string & val)",
-                    "void delAttribute(AttributeElement* attr)",
-                    "void delAttribute(const std::string& key)",
-                    "TreeElement * addChild(const std::string & name)",
-                    "NewLineTreeElement * addNewLine()",
-                    "CommentTreeElement * addComment(const std::string & str)",
-                    "Iterable<AttributeElement> attributes(bool includeBinded = false)",
-                    "Iterable<TreeElement> childs(bool includeBinded = false)",
-                    "Iterable<BaseTreeElement> all_childs(bool includeBinded = false)",
-                    "TreeElement * getParent()",
-                    "bool hasChilds()",
-                    "AttributeElement * writeAttribute(const std::string & key,const T & v)",
-                    "void readAttribute(const std::string & key,T & v)",
-                    "void removeChild(BaseTreeElement* c)",
-                    "TreeElement * insertAfter(TreeElement* nodeToMove, TreeElement* after)",
-                    "CommentTreeElement * addCommentAfter(const std::string& commentText, BaseTreeElement* after)",
-                    "NewLineTreeElement * addTextAfter(BaseTreeElement* after)",
-                    "TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)",
-                    "AttributeElement * createAttribute(const std::string & name)"
-                ],
-                "namespace": "assist::xml"
-            }
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.cpp": {
+            "file_timestamp": 1773997204,
+            "include_path": "assist/xml/TreeElement.cpp"
         },
-        "file_timestamp": 1774427712,
-        "include_path": "assist/xml/TreeElement.h",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.cpp": {
-        "file_timestamp": 1773664381,
-        "include_path": "assist/xml/XMLFactory.cpp",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.h": {
-        "classes": {
-            "XMLConnectFactoryTag": {
-                "methods": [
-                    "bool defaultHandler(void * , const std::type_info & runtime_type,core::BaseConnectable * c,std::stringstream  & error)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "XMLGetConnectablePathTag": {
-                "methods": [
-                    "std::string defaultHandler(void * , const std::type_info & runtime_type)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "XMLGetConnectableTag": {
-                "methods": [
-                    "core::BaseConnectable * defaultHandler(void * , const std::type_info & runtime_type,const std::string & name)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "XMLLoadTag": {
-                "methods": [
-                    "bool defaultHandler(void * , const std::type_info & runtime_type, TreeElement*)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "XMLSaveTag": {
-                "methods": [
-                    "bool defaultHandler(void * , const std::type_info & runtime_type, TreeElement*)"
-                ],
-                "namespace": "assist::xml"
-            }
-        },
-        "file_timestamp": 1774280575,
-        "include_path": "assist/xml/XMLFactory.h",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLLoader.cpp": {
-        "file_timestamp": 1774255915,
-        "include_path": "assist/xml/XMLLoader.cpp",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XmlLoader.h": {
-        "classes": {
-            "Loader": {
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "name(n)",
-                            "load_func(l)",
-                            "save_func(s)",
-                            "sufix(suf)",
-                            "hide_file(hide)",
-                            "loaded_root(NULL)",
-                            "m_incremental_save(i)"
-                        ]
-                    }
-                ],
-                "internal-class": "XmlLoader",
-                "members": {
-                    "hide_file": {
-                        "type": "bool"
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.h": {
+            "classes": {
+                "AttributeElement": {
+                    "bases": [
+                        "BaseTreeElement"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseTreeElement(txt,p,r)"
+                            ],
+                            "initializers": [
+                                "m_attribute(a)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_attribute": "std::string"
                     },
-                    "load_func": {
-                        "type": "LoadFunction"
-                    },
-                    "loaded_root": {
-                        "type": "RootTreeElement::SPtr"
-                    },
-                    "m_incremental_save": {
-                        "type": "bool"
-                    },
-                    "name": {
-                        "type": "std::string"
-                    },
-                    "save_func": {
-                        "type": "SaveFunction"
-                    },
-                    "sufix": {
-                        "type": "std::string"
-                    }
+                    "methods": [
+                        "AttributeElement(const std::string& txt,const std::string & a, TreeElement * p, RootTreeElement * r)",
+                        "void set(const std::string & attr)",
+                        "std::string & get() const"
+                    ],
+                    "namespace": "assist::xml"
                 },
-                "methods": [
-                    "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
-                    "RootTreeElement::SPtr internal_load(const std::string & scene)",
-                    "RootTreeElement::SPtr internal_save() const",
-                    "bool load(const std::string & scene)",
-                    "bool save(const std::string & scene)",
-                    "std::string normalize(const std::string& fn) const",
-                    "RootTreeElement::SPtr getLoaded() const",
-                    "std::string & getName() const",
-                    "bool & get_incremental_save() const",
-                    "bool store_in_assist(RootTreeElement::SPtr root)"
-                ],
-                "namespace": "assist::xml"
-            },
-            "XmlLoader": {
-                "bases": [
-                    "core::InternalData"
-                ],
-                "members": {
-                    "hide_file": {
-                        "type": "bool"
+                "BaseConnectionLoading": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_loaded(false)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "error": "std::stringstream",
+                        "m_loaded": "bool"
                     },
-                    "load_func": {
-                        "type": "LoadFunction"
-                    },
-                    "loaded_root": {
-                        "type": "RootTreeElement::SPtr"
-                    },
-                    "m_incremental_save": {
-                        "type": "bool"
-                    },
-                    "m_loaders": {
-                        "type": "std::vector<Loader>"
-                    },
-                    "name": {
-                        "type": "std::string"
-                    },
-                    "save_func": {
-                        "type": "SaveFunction"
-                    },
-                    "sufix": {
-                        "type": "std::string"
-                    }
+                    "methods": [
+                        "BaseConnectionLoading()",
+                        "bool load_connection()",
+                        "bool isLoaded()",
+                        "std::string linkStr()",
+                        "std::string exportStr()",
+                        "std::string getError()"
+                    ],
+                    "namespace": "assist::xml"
                 },
-                "methods": [
-                    "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
-                    "RootTreeElement::SPtr internal_load(const std::string & scene)",
-                    "RootTreeElement::SPtr internal_save() const",
-                    "bool load(const std::string & scene)",
-                    "bool save(const std::string & scene)",
-                    "std::string normalize(const std::string& fn) const",
-                    "RootTreeElement::SPtr getLoaded() const",
-                    "std::string & getName() const",
-                    "bool & get_incremental_save() const",
-                    "bool store_in_assist(RootTreeElement::SPtr root)",
-                    "bool load_document(const std::string & scene)",
-                    "bool save_document(const std::string & scene)",
-                    "Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide,bool i)",
-                    "std::vector<Loader> & getLoaders()",
-                    "Loader * getLoader(const std::string & name)"
-                ],
-                "namespace": "assist::xml"
-            }
+                "BaseTextElement": {
+                    "bases": [
+                        "BaseTreeElement"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseTreeElement(s,p,r)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "methods": [
+                        "BaseTextElement(const std::string & s, TreeElement * p, RootTreeElement * r)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "BaseTreeElement": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_value(v)",
+                                "m_root(r)",
+                                "m_parent(p)",
+                                "m_binded(NULL)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_value": "std::string"
+                    },
+                    "methods": [
+                        "~BaseTreeElement()",
+                        "std::string & Value() const",
+                        "void * getBind()",
+                        "TreeElement * getParent()",
+                        "BaseTreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "CommentTreeElement": {
+                    "bases": [
+                        "BaseTextElement"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseTextElement(s,p,r)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "methods": [
+                        "CommentTreeElement(const std::string & s, TreeElement * p, RootTreeElement * r)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "NewLineTreeElement": {
+                    "bases": [
+                        "BaseTextElement"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseTextElement(\"\\n\",p,r)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "methods": [
+                        "NewLineTreeElement(TreeElement * p, RootTreeElement * r)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "RootTreeElement": {
+                    "bases": [
+                        "TreeElement",
+                        "core::InternalData"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "TreeElement(s,NULL,this)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "members": {
+                        "m_connections": "std::vector<BaseConnectionLoading::SPtr>",
+                        "m_sptr": "std::vector<std::shared_ptr<BaseTreeElement> >"
+                    },
+                    "methods": [
+                        "std::shared_ptr<RootTreeElement> create(const std::string & name)",
+                        "std::vector<BaseConnectionLoading::SPtr> & getConnections()",
+                        "void add_connection(BaseConnectionLoading::SPtr l)",
+                        "void store_in_root(BaseTreeElement * e)",
+                        "void del_in_root(BaseTreeElement* e)",
+                        "RootTreeElement(const std::string & s)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "TreeElement": {
+                    "bases": [
+                        "BaseTreeElement"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseTreeElement(v,p,r)"
+                            ],
+                            "initializers": []
+                        }
+                    ],
+                    "members": {
+                        "m_all_childs": "std::vector<BaseTreeElement*>",
+                        "m_attributes": "std::vector<AttributeElement* >",
+                        "m_childs": "std::vector<TreeElement*>"
+                    },
+                    "methods": [
+                        "~TreeElement()",
+                        "AttributeElement * Attribute(const std::string & n) const",
+                        "RootTreeElement * getRoot()",
+                        "AttributeElement * addAttribute(const std::string & key, const std::string & val)",
+                        "void delAttribute(AttributeElement* attr)",
+                        "void delAttribute(const std::string& key)",
+                        "TreeElement * addChild(const std::string & name)",
+                        "NewLineTreeElement * addNewLine()",
+                        "CommentTreeElement * addComment(const std::string & str)",
+                        "Iterable<AttributeElement> attributes(bool includeBinded = false)",
+                        "Iterable<TreeElement> childs(bool includeBinded = false)",
+                        "Iterable<BaseTreeElement> all_childs(bool includeBinded = false)",
+                        "TreeElement * getParent()",
+                        "bool hasChilds()",
+                        "AttributeElement * writeAttribute(const std::string & key,const T & v)",
+                        "void readAttribute(const std::string & key,T & v)",
+                        "void removeChild(BaseTreeElement* c)",
+                        "TreeElement * insertAfter(TreeElement* nodeToMove, TreeElement* after)",
+                        "CommentTreeElement * addCommentAfter(const std::string& commentText, BaseTreeElement* after)",
+                        "NewLineTreeElement * addTextAfter(BaseTreeElement* after)",
+                        "TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)",
+                        "AttributeElement * createAttribute(const std::string & name)"
+                    ],
+                    "namespace": "assist::xml"
+                }
+            },
+            "file_timestamp": 1774427712,
+            "include_path": "assist/xml/TreeElement.h"
         },
-        "file_timestamp": 1772437432,
-        "include_path": "assist/xml/XmlLoader.h",
-        "module": "assist_xml"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/initPlugin.cpp": {
-        "file_timestamp": 1772437432,
-        "include_path": "initPlugin.cpp",
-        "module": "assist_xml"
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.cpp": {
+            "file_timestamp": 1773664381,
+            "include_path": "assist/xml/XMLFactory.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.h": {
+            "classes": {
+                "XMLConnectFactoryTag": {
+                    "methods": [
+                        "bool defaultHandler(void * , const std::type_info & runtime_type,core::BaseConnectable * c,std::stringstream  & error)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "XMLGetConnectablePathTag": {
+                    "methods": [
+                        "std::string defaultHandler(void * , const std::type_info & runtime_type)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "XMLGetConnectableTag": {
+                    "methods": [
+                        "core::BaseConnectable * defaultHandler(void * , const std::type_info & runtime_type,const std::string & name)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "XMLLoadTag": {
+                    "methods": [
+                        "bool defaultHandler(void * , const std::type_info & runtime_type, TreeElement*)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "XMLSaveTag": {
+                    "methods": [
+                        "bool defaultHandler(void * , const std::type_info & runtime_type, TreeElement*)"
+                    ],
+                    "namespace": "assist::xml"
+                }
+            },
+            "file_timestamp": 1774280575,
+            "include_path": "assist/xml/XMLFactory.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLLoader.cpp": {
+            "file_timestamp": 1774255915,
+            "include_path": "assist/xml/XMLLoader.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XmlLoader.h": {
+            "classes": {
+                "Loader": {
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "name(n)",
+                                "load_func(l)",
+                                "save_func(s)",
+                                "sufix(suf)",
+                                "hide_file(hide)",
+                                "loaded_root(NULL)",
+                                "m_incremental_save(i)"
+                            ]
+                        }
+                    ],
+                    "internal-class": "XmlLoader",
+                    "members": {
+                        "hide_file": "bool",
+                        "load_func": "LoadFunction",
+                        "loaded_root": "RootTreeElement::SPtr",
+                        "m_incremental_save": "bool",
+                        "name": "std::string",
+                        "save_func": "SaveFunction",
+                        "sufix": "std::string"
+                    },
+                    "methods": [
+                        "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
+                        "RootTreeElement::SPtr internal_load(const std::string & scene)",
+                        "RootTreeElement::SPtr internal_save() const",
+                        "bool load(const std::string & scene)",
+                        "bool save(const std::string & scene)",
+                        "std::string normalize(const std::string& fn) const",
+                        "RootTreeElement::SPtr getLoaded() const",
+                        "std::string & getName() const",
+                        "bool & get_incremental_save() const",
+                        "bool store_in_assist(RootTreeElement::SPtr root)"
+                    ],
+                    "namespace": "assist::xml"
+                },
+                "XmlLoader": {
+                    "bases": [
+                        "core::InternalData"
+                    ],
+                    "members": {
+                        "hide_file": "bool",
+                        "load_func": "LoadFunction",
+                        "loaded_root": "RootTreeElement::SPtr",
+                        "m_incremental_save": "bool",
+                        "m_loaders": "std::vector<Loader>",
+                        "name": "std::string",
+                        "save_func": "SaveFunction",
+                        "sufix": "std::string"
+                    },
+                    "methods": [
+                        "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
+                        "RootTreeElement::SPtr internal_load(const std::string & scene)",
+                        "RootTreeElement::SPtr internal_save() const",
+                        "bool load(const std::string & scene)",
+                        "bool save(const std::string & scene)",
+                        "std::string normalize(const std::string& fn) const",
+                        "RootTreeElement::SPtr getLoaded() const",
+                        "std::string & getName() const",
+                        "bool & get_incremental_save() const",
+                        "bool store_in_assist(RootTreeElement::SPtr root)",
+                        "bool load_document(const std::string & scene)",
+                        "bool save_document(const std::string & scene)",
+                        "Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide,bool i)",
+                        "std::vector<Loader> & getLoaders()",
+                        "Loader * getLoader(const std::string & name)"
+                    ],
+                    "namespace": "assist::xml"
+                }
+            },
+            "file_timestamp": 1772437432,
+            "include_path": "assist/xml/XmlLoader.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/initPlugin.cpp": {
+            "file_timestamp": 1772437432,
+            "include_path": "initPlugin.cpp"
+        }
     }
 }
