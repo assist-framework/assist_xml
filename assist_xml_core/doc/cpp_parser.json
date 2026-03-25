@@ -1,0 +1,113 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseConnectable.h": {
+        "file_timestamp": 1774280930,
+        "include_path": "assist/xml/XML_BaseConnectable.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseDataNode.h": {
+        "file_timestamp": 1774280742,
+        "include_path": "assist/xml/XML_BaseDataNode.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseLocalTasks.h": {
+        "file_timestamp": 1774281121,
+        "include_path": "assist/xml/XML_BaseLocalTasks.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseNode.h": {
+        "file_timestamp": 1773909678,
+        "include_path": "assist/xml/XML_BaseNode.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseParams.h": {
+        "file_timestamp": 1774274225,
+        "include_path": "assist/xml/XML_BaseParams.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_ConnectionLoading.h": {
+        "classes": {
+            "ConnectionLoading": {
+                "bases": [
+                    "BaseConnectionLoading"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_link(l)",
+                            "m_xml(x)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_xml": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "ConnectionLoading(core::BaseConnectable * l,const std::string & x)",
+                    "bool load() override"
+                ],
+                "namespace": "assist::xml"
+            }
+        },
+        "file_timestamp": 1774281244,
+        "include_path": "assist/xml/XML_ConnectionLoading.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_Container.h": {
+        "file_timestamp": 1773217240,
+        "include_path": "assist/xml/XML_Container.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_Context.h": {
+        "file_timestamp": 1773664381,
+        "include_path": "assist/xml/XML_Context.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_GroupNode.h": {
+        "file_timestamp": 1774427712,
+        "include_path": "assist/xml/XML_GroupNode.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_InternalData.h": {
+        "file_timestamp": 1773217240,
+        "include_path": "assist/xml/XML_InternalData.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_InternalDataContainer.h": {
+        "classes": {
+            "XmlInternalDataCallback": {
+                "bases": [
+                    "assist::core::CreationCallback"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_loadedXMLElements(xml)",
+                            "m_container(c)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement * xml)",
+                    "bool empty() override",
+                    "bool has(const std::string & type) override",
+                    "void clear(const std::string & type)",
+                    "void componentCreated(void * po,const std::type_info & t) override",
+                    "SPtr create(core::InternalDataContainer * c,TreeElement * e)"
+                ],
+                "namespace": "XML_InternalDataContainer"
+            }
+        },
+        "file_timestamp": 1772437432,
+        "include_path": "assist/xml/XML_InternalDataContainer.h",
+        "module": "assist_xml_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/initPlugin.cpp": {
+        "file_timestamp": 1772437432,
+        "include_path": "assist/xml/initPlugin.cpp",
+        "module": "assist_xml_core"
+    }
+}
