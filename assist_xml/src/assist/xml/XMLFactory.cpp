@@ -84,46 +84,22 @@ static inline void splitFirst(const std::string& path,std::string& head,std::str
     }
 }
 
-static core::BaseConnectable * getConnectableInBlock(core::BlockNode * block, const std::string & path) {
-    if (!block || path.empty())
+static core::BaseConnectable * getConnectableInBaseNodeContext(core::BaseNodeContext * context, const std::string & path) {
+    if (!context || path.empty())
         return nullptr;
 
     std::string head, tail;
     splitFirst(path, head, tail);
 
-    for (auto input : block->inputProxies())
+    for (auto input : context->inputProxies())
         if (input->getName() == head)
             return input->getConnectable();
 
-    for (auto output : block->outputProxies())
+    for (auto output : context->outputProxies())
         if (output->getName() == head)
             return output->getConnectable();
 
-    if (auto child = block->getNode(head)) {
-        if (tail.empty())
-            return dynamic_cast<core::BaseConnectable*>(child);
-        return xml::XMLGetConnectableFactory::invoke(child, tail);
-    }
-
-    return nullptr;
-}
-
-static core::BaseConnectable * getConnectableInGroup(core::GroupNode * group, const std::string & path) {
-    if (!group || path.empty())
-        return nullptr;
-
-    std::string head, tail;
-    splitFirst(path, head, tail);
-
-    for (auto input : group->inputProxies())
-        if (input->getName() == head)
-            return input->getConnectable();
-
-    for (auto output : group->outputProxies())
-        if (output->getName() == head)
-            return output->getConnectable();
-
-    if (auto child = group->getNode(head)) {
+    if (auto child = context->getNode(head)) {
         if (tail.empty())
             return dynamic_cast<core::BaseConnectable*>(child);
         return XMLGetConnectableFactory::invoke(child, tail);
@@ -152,8 +128,7 @@ static void initPlugin(void) {
     XMLGetConnectableFactory::add<core::Context>(&getConnectableInContext);
     XMLGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
     XMLGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
-    XMLGetConnectableFactory::add<core::BlockNode>(&getConnectableInBlock);
-    XMLGetConnectableFactory::add<core::GroupNode>(&getConnectableInGroup);
+    XMLGetConnectableFactory::add<core::BaseNodeContext>(&getConnectableInBaseNodeContext);
 
 
     XMLGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);

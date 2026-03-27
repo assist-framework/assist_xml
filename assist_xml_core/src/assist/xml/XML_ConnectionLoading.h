@@ -22,7 +22,7 @@ public:
         std::string xml = m_xml.substr(1);
         core::BaseConnectable * c = XMLGetConnectableFactory::invoke(core::Context::getRootContext(),xml);
         if (c == NULL) {
-            error << "no connectable found with path : " << m_xml;
+            error << "no connectable found with path : " << xml;
             return false;
         }
 
