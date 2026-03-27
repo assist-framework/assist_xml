@@ -12,16 +12,16 @@ void RootTreeElement::load_connections() {
    bool new_connection = true;
    while (new_connection) {
        new_connection = false;
-       for (unsigned i=0;i<getConnections().size();i++) {
-            if (getConnections()[i]->isLoaded()) continue;
-            getConnections()[i]->m_loaded = getConnections()[i]->load_connection();
-            new_connection |= getConnections()[i]->isLoaded();
+       for(auto connection : getConnections()) {
+            if (connection->isLoaded()) continue;
+            connection->m_loaded = connection->load_connection();
+            new_connection |= connection->isLoaded();
        }
    }
 
-   for (unsigned i=0;i<getConnections().size();i++) {
-       if (! getConnections()[i]->isLoaded()) {
-           std::cerr << getConnections()[i]->getError() << std::endl;
+   for (auto connection : getConnections()) {
+       if (! connection->isLoaded()) {
+           std::cerr << connection->getError() << std::endl;
        }
    }
 }

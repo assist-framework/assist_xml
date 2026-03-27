@@ -219,7 +219,7 @@ namespace XML_BaseDataLinkInOut {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataLinkInOut>(&load);
         XMLSaveFactory::add<core::BaseDataLinkInOut>(&save);
-        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
+        XMLConnectFactory::add<core::BaseDataLinkInOut>(&connect_link<core::BaseDataLinkInOut>);
     }
 
 }
@@ -287,7 +287,7 @@ namespace XML_BaseDataListInput {
     static void initPlugin(void) {
         XMLLoadFactory::add<core::BaseDataListInput>(&load);
         XMLSaveFactory::add<core::BaseDataListInput>(&save);
-        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
+        XMLConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
     }
 }
 

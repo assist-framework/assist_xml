@@ -54,7 +54,7 @@ static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknod
         auto task = tasknode->getTasks()[i];
         for (auto p : task->get_inputs()) {
             if (auto c = dynamic_cast<core::BaseConnectable*>(p)) {
-                if (c->getName()) return c;
+                if (c->getName() == name) return c;
             }
         }
 
