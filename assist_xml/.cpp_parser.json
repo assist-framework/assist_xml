@@ -2,7 +2,7 @@
     "dependencies": "assist_core;tinyXML",
     "module": "assist_xml",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/SaveStatus.h": {
+        "src/assist/xml/SaveStatus.h": {
             "classes": {
                 "SaveStatus": {
                     "bases": [
@@ -37,11 +37,11 @@
             "file_timestamp": 1774274094,
             "include_path": "assist/xml/SaveStatus.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.cpp": {
+        "src/assist/xml/TreeElement.cpp": {
             "file_timestamp": 1773997204,
             "include_path": "assist/xml/TreeElement.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/TreeElement.h": {
+        "src/assist/xml/TreeElement.h": {
             "classes": {
                 "AttributeElement": {
                     "bases": [
@@ -239,11 +239,11 @@
             "file_timestamp": 1774427712,
             "include_path": "assist/xml/TreeElement.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.cpp": {
+        "src/assist/xml/XMLFactory.cpp": {
             "file_timestamp": 1773664381,
             "include_path": "assist/xml/XMLFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLFactory.h": {
+        "src/assist/xml/XMLFactory.h": {
             "classes": {
                 "XMLConnectFactoryTag": {
                     "methods": [
@@ -279,11 +279,11 @@
             "file_timestamp": 1774280575,
             "include_path": "assist/xml/XMLFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XMLLoader.cpp": {
+        "src/assist/xml/XMLLoader.cpp": {
             "file_timestamp": 1774255915,
             "include_path": "assist/xml/XMLLoader.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/assist/xml/XmlLoader.h": {
+        "src/assist/xml/XmlLoader.h": {
             "classes": {
                 "Loader": {
                     "constructors": [
@@ -361,7 +361,7 @@
             "file_timestamp": 1772437432,
             "include_path": "assist/xml/XmlLoader.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml/src/initPlugin.cpp": {
+        "src/initPlugin.cpp": {
             "file_timestamp": 1772437432,
             "include_path": "initPlugin.cpp"
         }

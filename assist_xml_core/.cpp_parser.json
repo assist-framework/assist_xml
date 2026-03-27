@@ -2,27 +2,27 @@
     "dependencies": "assist_core;assist_xml",
     "module": "assist_xml_core",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseConnectable.h": {
+        "src/assist/xml/XML_BaseConnectable.h": {
             "file_timestamp": 1774280930,
             "include_path": "assist/xml/XML_BaseConnectable.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseDataNode.h": {
+        "src/assist/xml/XML_BaseDataNode.h": {
             "file_timestamp": 1774280742,
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseLocalTasks.h": {
+        "src/assist/xml/XML_BaseLocalTasks.h": {
             "file_timestamp": 1774281121,
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseNode.h": {
+        "src/assist/xml/XML_BaseNode.h": {
             "file_timestamp": 1773909678,
             "include_path": "assist/xml/XML_BaseNode.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_BaseParams.h": {
+        "src/assist/xml/XML_BaseParams.h": {
             "file_timestamp": 1774274225,
             "include_path": "assist/xml/XML_BaseParams.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_ConnectionLoading.h": {
+        "src/assist/xml/XML_ConnectionLoading.h": {
             "classes": {
                 "ConnectionLoading": {
                     "bases": [
@@ -50,23 +50,23 @@
             "file_timestamp": 1774281244,
             "include_path": "assist/xml/XML_ConnectionLoading.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_Container.h": {
+        "src/assist/xml/XML_Container.h": {
             "file_timestamp": 1773217240,
             "include_path": "assist/xml/XML_Container.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_Context.h": {
+        "src/assist/xml/XML_Context.h": {
             "file_timestamp": 1773664381,
             "include_path": "assist/xml/XML_Context.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_GroupNode.h": {
+        "src/assist/xml/XML_GroupNode.h": {
             "file_timestamp": 1774427712,
             "include_path": "assist/xml/XML_GroupNode.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_InternalData.h": {
+        "src/assist/xml/XML_InternalData.h": {
             "file_timestamp": 1773217240,
             "include_path": "assist/xml/XML_InternalData.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/XML_InternalDataContainer.h": {
+        "src/assist/xml/XML_InternalDataContainer.h": {
             "classes": {
                 "XmlInternalDataCallback": {
                     "bases": [
@@ -95,7 +95,7 @@
             "file_timestamp": 1772437432,
             "include_path": "assist/xml/XML_InternalDataContainer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_xml/assist_xml_core/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "file_timestamp": 1772437432,
             "include_path": "assist/xml/initPlugin.cpp"
         }
