@@ -34,11 +34,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1774274094,
+            "file_timestamp": 1774288568,
             "include_path": "assist/xml/SaveStatus.h"
         },
         "src/assist/xml/TreeElement.cpp": {
-            "file_timestamp": 1773997204,
+            "file_timestamp": 1774631046,
             "include_path": "assist/xml/TreeElement.cpp"
         },
         "src/assist/xml/TreeElement.h": {
@@ -236,11 +236,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1774427712,
+            "file_timestamp": 1774354512,
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
-            "file_timestamp": 1773664381,
+            "file_timestamp": 1774631046,
             "include_path": "assist/xml/XMLFactory.cpp"
         },
         "src/assist/xml/XMLFactory.h": {
@@ -276,11 +276,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1774280575,
+            "file_timestamp": 1774288568,
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_timestamp": 1774255915,
+            "file_timestamp": 1774288568,
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
@@ -358,11 +358,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1772437432,
+            "file_timestamp": 1772048625,
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1772437432,
+            "file_timestamp": 1772048597,
             "include_path": "initPlugin.cpp"
         }
     }
