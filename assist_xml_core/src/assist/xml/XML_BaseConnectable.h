@@ -71,7 +71,7 @@ std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::v
             auto name = str.substr(inProx.size());
             if (! c->exportInputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
         } else if (str.starts_with(outProx)) {
-            auto name = str.substr(inoutProx.size());
+            auto name = str.substr(outProx.size());
             if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
         } else if (str.starts_with(inoutProx)) {
             auto name = str.substr(inoutProx.size());
@@ -230,7 +230,19 @@ namespace XML_BaseSignalOut {
         return true;
     }
 
-    static bool load(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
+    static bool load(core::BaseSignalOut* c, TreeElement * component) {
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
+
+        std::string value = attr->get();
+
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " " << t << std::endl;
+        }
+
+        attr->bind(c);
         return true;
     }
 
