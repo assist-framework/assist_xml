@@ -13,7 +13,7 @@
                             "base_calls": [],
                             "initializers": [
                                 "m_loaded_from_xml(true)",
-                                "m_mode(MODE_NORMAL)",
+                                "m_mode(m)",
                                 "m_loaded(l)"
                             ]
                         }
@@ -34,7 +34,7 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1774288568,
+            "file_timestamp": 1774897494,
             "include_path": "assist/xml/SaveStatus.h"
         },
         "src/assist/xml/TreeElement.cpp": {

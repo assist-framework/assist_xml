@@ -20,7 +20,7 @@ public:
 
     SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)
     : m_loaded_from_xml(true)
-    , m_mode(MODE_NORMAL)
+    , m_mode(m)
     , m_loaded(l)
     {}
 
@@ -73,9 +73,9 @@ public:
 //    void setLoaded(const std::string & s) { m_loaded = s; }
 
 private:
-    std::string m_loaded;
-    Save_Mode m_mode;
     bool m_loaded_from_xml;
+    Save_Mode m_mode;
+    std::string m_loaded;
 };
 
 // /// Small Internal to change saving status of data
