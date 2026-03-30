@@ -9,6 +9,7 @@
 #include <assist/xml/XML_BaseNode.h>
 #include <assist/xml/XML_BaseParams.h>
 #include <assist/xml/XML_ConnectionLoading.h>
+#include <assist/xml/XML_BaseConnectable.h>
 
 
 namespace assist::xml {
@@ -69,23 +70,37 @@ namespace XML_TaskInput_BaseConnectable {
     }
 
     bool load(core::TaskInput_BaseConnectable * c, TreeElement * component) {
-        if (c == NULL) return false;
+        // if (c == NULL) return false;
+
+        // auto attr = component->Attribute(c->getName());
+        // if (! attr) return true;
+
+        // std::string value = attr->get();
+
+        // auto connections=BaseConnectionLoading::splitLinks(value);
+        // if (!connections.empty()) {
+        //     for (unsigned i=0;i<connections.size();i++) {
+        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,connections[i])));
+        //     }
+        //     attr->bind(c);
+        //     return true;
+        // }
+
+        // return false;
 
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
         std::string value = attr->get();
 
-        auto connections=BaseConnectionLoading::splitLinks(value);
-        if (!connections.empty()) {
-            for (unsigned i=0;i<connections.size();i++) {
-                component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,connections[i])));
-            }
-            attr->bind(c);
-            return true;
+        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
-        return false;
+        attr->bind(c);
+        return true;
     }
 
 
