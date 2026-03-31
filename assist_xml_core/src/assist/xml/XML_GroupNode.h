@@ -190,36 +190,40 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
     }
 }
 
-void steal_exported_attributes(core::GroupNode * group, TreeElement * parent,core::BaseNode* node,TreeElement * child) {
-    for (auto c : node->getConnectable()) {
-        core::InputProxy * in_prox = group->findExportedAsInput(c);
-        core::OutputProxy * out_prox = group->findExportedAsOutput(c);
+void steal_exported_attributes(core::GroupNode * group, core::BaseNode* node,TreeElement * child) {
 
-        if (in_prox || out_prox) {
-            if (in_prox && out_prox) {
-                std::string export_value = (in_prox->getName() == out_prox->getName()) ?
-                                           std::string("prox_inout:") + in_prox->getName() :
-                                           std::string("prox_in:") + in_prox->getName() + ";prox_out:" + out_prox->getName();
+    if (auto ctx = dynamic_cast<core::BaseNodeContext*>(node)){
+        for (auto in : ctx->inputProxies()) {
+            if (child->Attribute(in->getName())) continue;
+            core::InputProxy * in_prox = group->findExportedAsInput(in->getConnectable());
+            if (! in_prox) continue;
+            auto new_attr = child->writeAttribute(in->getName(),std::string("#in:") + in_prox->getName());
+            new_attr->bind(in);
+        }
 
-                if (in_prox->isMultiplex()) export_value += std::string(";mux_in:") + in_prox->getMultiplex()->getName();
-                if (out_prox->isMultiplex()) export_value += std::string(";mux_out:") + in_prox->getMultiplex()->getName();
+        for (auto out : ctx->outputProxies()) {
+            if (child->Attribute(out->getName())) continue;
+            core::InputProxy * out_prox = group->findExportedAsInput(out->getConnectable());
+            if (! out_prox) continue;
 
+            auto new_attr = child->writeAttribute(out->getName(),std::string("#out:") + out->getName());
+            new_attr->bind(out);
+        }
+    } else {
+        for (auto c : node->getConnectable()) {
+            core::InputProxy * in_prox = group->findExportedAsInput(c);
+            core::OutputProxy * out_prox = group->findExportedAsOutput(c);
+
+            if (in_prox)  {
+                std::string export_value = std::string("#in:") + in_prox->getName();
+                if (in_prox->isMultiplex()) export_value += std::string(";}in:") + in_prox->getMultiplex()->getName();
                 set_attribute_export_name(group,child,c,export_value);
-                write_proxy_connection(group,parent,in_prox);
-                write_proxy_connection(group,parent,out_prox);
-            } else if (in_prox)  {
-                std::string export_value = std::string("prox_in:") + in_prox->getName();
+            }
 
-                if (in_prox->isMultiplex()) export_value += std::string(";mux_in:") + in_prox->getMultiplex()->getName();
-
+            if (out_prox) {
+                std::string export_value = std::string("#out:") + out_prox->getName();
+                if (out_prox->isMultiplex()) export_value += std::string(";}out:") + out_prox->getMultiplex()->getName();
                 set_attribute_export_name(group,child,c,export_value);
-                write_proxy_connection(group,parent,in_prox);
-            } else if (out_prox) {
-                std::string export_value = std::string("prox_out:") + out_prox->getName();
-                if (out_prox->isMultiplex()) export_value += std::string(";mux_out:") + out_prox->getMultiplex()->getName();
-
-                set_attribute_export_name(group,child,c,export_value);
-                write_proxy_connection(group,parent,out_prox);
             }
         }
     }
@@ -242,7 +246,7 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
         for (auto d : data) {
             TreeElement * child = datanode->addChild(d->getClassName());
             xml::XMLSaveFactory::invoke(d,child);
-            steal_exported_attributes(group,parent,d,child);
+            steal_exported_attributes(group,d,child);
         }
         datanode->bind(group);
     }
@@ -251,9 +255,11 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
     for (auto n : nodes) {
         TreeElement * child = parent->addChild(n->getClassName());
         xml::XMLSaveFactory::invoke(n,child);
-        steal_exported_attributes(group,parent,n,child);
+        steal_exported_attributes(group,n,child);
     }
 
+    for (auto p:group->inputProxies()) write_proxy_connection(group,parent,p);
+    for (auto p:group->outputProxies()) write_proxy_connection(group,parent,p);
     for (auto m:group->inputLinkMultiplex()) write_mplex_connection(group,parent,m);
     for (auto m:group->inputSignalMultiplex()) write_mplex_connection(group,parent,m);
     for (auto m:group->outputLinkMultiplex()) write_mplex_connection(group,parent,m);
@@ -264,11 +270,15 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
     return true;
 }
 
-static void read_connection_attribute(core::BaseProxy * p, AttributeElement * attr) {
+static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, AttributeElement * attr) {
     if (attr == NULL) return;
 
     std::string value = attr->get();
-    auto tokens = read_links(p->getConnectable(),attr,BaseConnectionLoading::splitLinks(value));
+    auto tokens = read_links(p->getConnectable(),attr->getParent()->getRoot(),BaseConnectionLoading::splitLinks(value));
+
+    if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c))
+        tokens = export_connectable(p->getConnectable(),ctx,tokens);
+
     if (! tokens.empty()) {
         std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
         for (auto t : tokens) std::cerr << " " << t << std::endl;
@@ -294,13 +304,13 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
 
     //Here we need to read exports (proxy and multiplex)
     for (auto p : group->inputProxies()) {
-        if (!p->isMultiplex()) read_connection_attribute(p, parent->Attribute(p->getName()));
-        else read_connection_attribute(p, parent->Attribute(p->getMultiplex()->getName()));
+        if (!p->isMultiplex()) read_connection_attribute(group->getParent(), p, parent->Attribute(p->getName()));
+        else read_connection_attribute(group->getParent(), p, parent->Attribute(p->getMultiplex()->getName()));
     }
 
     for (auto p : group->outputProxies()) {
-        if (!p->isMultiplex()) read_connection_attribute(p, parent->Attribute(p->getName()));
-        else read_connection_attribute(p, parent->Attribute(p->getMultiplex()->getName()));
+        if (!p->isMultiplex()) read_connection_attribute(group->getParent(), p, parent->Attribute(p->getName()));
+        else read_connection_attribute(group->getParent(), p, parent->Attribute(p->getMultiplex()->getName()));
     }
 
     //Read params at end

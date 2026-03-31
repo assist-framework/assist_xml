@@ -54,29 +54,36 @@ static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
     return false;
 }
 
-template<class T>
-std::vector<std::string> read_links(T * c, AttributeElement * attr, const std::vector<std::string> & tokens) {
-    const std::string inProx = "prox_in:";
-    const std::string outProx = "prox_out:";
-    const std::string inoutProx = "prox_inout:";
-    const std::string inMPlex = "mux_in:";
-    const std::string outMPlex = "mux_out:";
-
+std::vector<std::string> read_links(core::BaseConnectable * c, RootTreeElement * root, const std::vector<std::string> & tokens) {
     std::vector<std::string> res;
 
     for (auto str : tokens) {
         if (str.starts_with(BaseConnectionLoading::linkStr())) {
-            attr->getParent()->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,str)));
-        } else if (str.starts_with(inProx)) {
+            root->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,str)));
+        } else {
+            res.push_back(str);
+        }
+    }
+
+    return res;
+}
+
+template<class T>
+std::vector<std::string> export_connectable(T * c, core::BaseNodeContext* ctx, const std::vector<std::string> & tokens) {
+    const std::string inProx = "#in:";
+    const std::string outProx = "#out:";
+    const std::string inMPlex = "}in:";
+    const std::string outMPlex = "}out:";
+
+    std::vector<std::string> res;
+
+    for (auto str : tokens) {
+        if (str.starts_with(inProx)) {
             auto name = str.substr(inProx.size());
-            if (! c->exportInputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+            if (! c->exportInputToContext(ctx,name)) res.push_back(str);
         } else if (str.starts_with(outProx)) {
             auto name = str.substr(outProx.size());
-            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
-        } else if (str.starts_with(inoutProx)) {
-            auto name = str.substr(inoutProx.size());
-            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
-            if (! c->exportOutputToContext(dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()),name)) res.push_back(str);
+            if (! c->exportOutputToContext(ctx,name)) res.push_back(str);
         } else if (str.starts_with(inMPlex)) {
             auto name = str.substr(inMPlex.size());
 
@@ -126,7 +133,10 @@ namespace XML_BaseDataLinkIn {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
         if (! tokens.empty()) {
             std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
@@ -161,7 +171,10 @@ namespace XML_BaseDataLinkOut {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
         if (! tokens.empty()) {
             std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
@@ -208,7 +221,10 @@ namespace XML_BaseDataLinkInOut {
         //     return
         // }
 
-        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
         for (auto t : tokens) c->setValueString(t.c_str());
 
         attr->bind(c);
@@ -236,7 +252,10 @@ namespace XML_BaseSignalOut {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
         if (! tokens.empty()) {
             std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
@@ -285,7 +304,10 @@ namespace XML_BaseDataListInput {
         // }
 
         // return false;
-        auto tokens = read_links(c,attr,BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
         if (! tokens.empty()) {
             std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " - " << t << std::endl;

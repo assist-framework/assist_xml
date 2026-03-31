@@ -481,8 +481,8 @@ inline void BaseTreeElement::bind(void * b) {
     if (m_binded != NULL) {
         if (m_binded == b) return;
 
-        std::cerr << "[XML] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
-        core::helper::BackTrace::dump();
+        // std::cerr << "[XML] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
+        // core::helper::BackTrace::dump();
     }
 
     m_binded = b;
