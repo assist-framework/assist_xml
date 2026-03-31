@@ -190,44 +190,44 @@ void set_attribute_export_name(core::GroupNode * group, TreeElement * child,core
     }
 }
 
-void steal_exported_attributes(core::GroupNode * group, core::BaseNode* node,TreeElement * child) {
+//void steal_exported_attributes(core::GroupNode * group, core::BaseNode* node,TreeElement * child) {
 
-    if (auto ctx = dynamic_cast<core::BaseNodeContext*>(node)){
-        for (auto in : ctx->inputProxies()) {
-            if (child->Attribute(in->getName())) continue;
-            core::InputProxy * in_prox = group->findExportedAsInput(in->getConnectable());
-            if (! in_prox) continue;
-            auto new_attr = child->writeAttribute(in->getName(),std::string("#in:") + in_prox->getName());
-            new_attr->bind(in);
-        }
+//    if (auto ctx = dynamic_cast<core::BaseNodeContext*>(node)){
+//        for (auto in : ctx->inputProxies()) {
+//            if (child->Attribute(in->getName())) continue;
+//            core::InputProxy * in_prox = group->findExportedAsInput(in->getConnectable());
+//            if (! in_prox) continue;
+//            auto new_attr = child->writeAttribute(in->getName(),std::string("#in:") + in_prox->getName());
+//            new_attr->bind(in);
+//        }
 
-        for (auto out : ctx->outputProxies()) {
-            if (child->Attribute(out->getName())) continue;
-            core::InputProxy * out_prox = group->findExportedAsInput(out->getConnectable());
-            if (! out_prox) continue;
+//        for (auto out : ctx->outputProxies()) {
+//            if (child->Attribute(out->getName())) continue;
+//            core::InputProxy * out_prox = group->findExportedAsInput(out->getConnectable());
+//            if (! out_prox) continue;
 
-            auto new_attr = child->writeAttribute(out->getName(),std::string("#out:") + out->getName());
-            new_attr->bind(out);
-        }
-    } else {
-        for (auto c : node->getConnectable()) {
-            core::InputProxy * in_prox = group->findExportedAsInput(c);
-            core::OutputProxy * out_prox = group->findExportedAsOutput(c);
+//            auto new_attr = child->writeAttribute(out->getName(),std::string("#out:") + out->getName());
+//            new_attr->bind(out);
+//        }
+//    } else {
+//        for (auto c : node->getConnectable()) {
+//            core::InputProxy * in_prox = group->findExportedAsInput(c);
+//            core::OutputProxy * out_prox = group->findExportedAsOutput(c);
 
-            if (in_prox)  {
-                std::string export_value = std::string("#in:") + in_prox->getName();
-                if (in_prox->isMultiplex()) export_value += std::string(";}in:") + in_prox->getMultiplex()->getName();
-                set_attribute_export_name(group,child,c,export_value);
-            }
+//            if (in_prox)  {
+//                std::string export_value = std::string("#in:") + in_prox->getName();
+//                if (in_prox->isMultiplex()) export_value += std::string(";}in:") + in_prox->getMultiplex()->getName();
+//                set_attribute_export_name(group,child,c,export_value);
+//            }
 
-            if (out_prox) {
-                std::string export_value = std::string("#out:") + out_prox->getName();
-                if (out_prox->isMultiplex()) export_value += std::string(";}out:") + out_prox->getMultiplex()->getName();
-                set_attribute_export_name(group,child,c,export_value);
-            }
-        }
-    }
-}
+//            if (out_prox) {
+//                std::string export_value = std::string("#out:") + out_prox->getName();
+//                if (out_prox->isMultiplex()) export_value += std::string(";}out:") + out_prox->getMultiplex()->getName();
+//                set_attribute_export_name(group,child,c,export_value);
+//            }
+//        }
+//    }
+//}
 
 
 
@@ -246,7 +246,7 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
         for (auto d : data) {
             TreeElement * child = datanode->addChild(d->getClassName());
             xml::XMLSaveFactory::invoke(d,child);
-            steal_exported_attributes(group,d,child);
+//            steal_exported_attributes(group,d,child);
         }
         datanode->bind(group);
     }
@@ -255,7 +255,7 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
     for (auto n : nodes) {
         TreeElement * child = parent->addChild(n->getClassName());
         xml::XMLSaveFactory::invoke(n,child);
-        steal_exported_attributes(group,n,child);
+//        steal_exported_attributes(group,n,child);
     }
 
     for (auto p:group->inputProxies()) write_proxy_connection(group,parent,p);

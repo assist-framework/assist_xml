@@ -10,19 +10,52 @@ namespace assist::xml {
 
 namespace XML_BaseDataNode {
 
-    static void save_value(core::BaseDataNode * c, TreeElement * parent) {
-        if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
-            std::string path = BaseConnectionLoading::getPath(link);
-            parent->addAttribute("value",path)->bind(c);
-        } else if (auto s = c->internalData().get<SaveStatus>()) {
-            parent->addAttribute("value",s->getLoadedStringValue())->bind(c);
-        } else {
-            if (c->hasFlag(core::BaseDataNode::NO_SAVE)) return;
-            if (c->getNbModification() == 0) return;
-            std::string value = c->getValueString();
-            if (value == c->getDefaultValueString()) return;
-            parent->addAttribute("value",value)->bind(c);
+
+    std::string save_value(core::BaseData * c) {
+        std::string value = c->getValueString();
+        if (value == c->getDefaultValueString()) return "";
+
+        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+            std::ostringstream is;
+            if (s->save(c,is)) return is.str();
+            else return "";
         }
+
+        if (c->getNbModification() == 0) return "";
+        return value;
+    }
+
+    static void save_value(core::BaseDataNode * c, TreeElement * parent) {
+        std::string link = c->getLinked() ? "" : save_value(c);
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
+            if (auto p = node->findExportedAsOutput(c)) {
+                if (!link.empty()) link+= ";";
+                link = std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
+        }
+
+        if (c->getLinked()) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        }
+
+        if (! link.empty())
+            parent->addAttribute("value",link)->bind(c);
     }
 
     static bool save(core::BaseDataNode * c, TreeElement * data) {

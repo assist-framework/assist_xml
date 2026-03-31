@@ -3,23 +3,23 @@
     "module": "assist_xml_core",
     "sources": {
         "src/assist/xml/XML_BaseConnectable.h": {
-            "file_timestamp": 1774631046,
+            "file_hash": "878b552b18712fa",
             "include_path": "assist/xml/XML_BaseConnectable.h"
         },
         "src/assist/xml/XML_BaseDataNode.h": {
-            "file_timestamp": 1774288568,
+            "file_hash": "bb5ac741878620e8",
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
         "src/assist/xml/XML_BaseLocalTasks.h": {
-            "file_timestamp": 1774631046,
+            "file_hash": "33817a1139f70335",
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
         "src/assist/xml/XML_BaseNode.h": {
-            "file_timestamp": 1773939282,
+            "file_hash": "f88c6da3313052b8",
             "include_path": "assist/xml/XML_BaseNode.h"
         },
         "src/assist/xml/XML_BaseParams.h": {
-            "file_timestamp": 1774288568,
+            "file_hash": "24ecbb7bd539b253",
             "include_path": "assist/xml/XML_BaseParams.h"
         },
         "src/assist/xml/XML_ConnectionLoading.h": {
@@ -47,23 +47,23 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_timestamp": 1774631046,
+            "file_hash": "2fdb3f88cb7d374",
             "include_path": "assist/xml/XML_ConnectionLoading.h"
         },
         "src/assist/xml/XML_Container.h": {
-            "file_timestamp": 1773056188,
+            "file_hash": "9e1dd90409569d48",
             "include_path": "assist/xml/XML_Container.h"
         },
         "src/assist/xml/XML_Context.h": {
-            "file_timestamp": 1773657608,
+            "file_hash": "d2dd7349fa299956",
             "include_path": "assist/xml/XML_Context.h"
         },
         "src/assist/xml/XML_GroupNode.h": {
-            "file_timestamp": 1774382996,
+            "file_hash": "b2697d9e4d8576c4",
             "include_path": "assist/xml/XML_GroupNode.h"
         },
         "src/assist/xml/XML_InternalData.h": {
-            "file_timestamp": 1773056243,
+            "file_hash": "ce2300dd862f786e",
             "include_path": "assist/xml/XML_InternalData.h"
         },
         "src/assist/xml/XML_InternalDataContainer.h": {
@@ -92,11 +92,11 @@
                     "namespace": "XML_InternalDataContainer"
                 }
             },
-            "file_timestamp": 1772048676,
+            "file_hash": "cb29f07fa3b483ba",
             "include_path": "assist/xml/XML_InternalDataContainer.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1772135257,
+            "file_hash": "d0cd6a8be06f8ea1",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

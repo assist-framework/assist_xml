@@ -412,7 +412,9 @@ public:
 
     static inline std::string exportStr() { return "#"; }
 
-    static std::string getPath(core::BaseConnectable * c);
+    static void appendPathToInput(std::string & link, core::ContainerContext *ctx, core::BaseConnectable * c);
+
+    static void appendPathToOutput(std::string & link, core::ContainerContext *ctx, core::BaseConnectable * c);
 
     std::string getError() { return error.str(); }
 

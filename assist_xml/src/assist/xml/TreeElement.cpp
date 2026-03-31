@@ -26,8 +26,42 @@ void RootTreeElement::load_connections() {
    }
 }
 
-std::string BaseConnectionLoading::getPath(core::BaseConnectable * c) {
-    return BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
+void BaseConnectionLoading::appendPathToInput(std::string & link,core::ContainerContext * ctx, core::BaseConnectable * c) {
+    if (ctx == c->getConnectableOwner()->getContainerContext()) { // spectific case the node is directly in the same context as the group
+        if (! link.empty()) link += ";";
+        link += BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
+    } else {
+        auto lca = core::BaseNodeContext::findLCA(ctx,c->getConnectableOwner()->getContainerContext());
+        auto dest_ctx = c->getConnectableOwner()->getContainerContext();
+        while (dest_ctx && dest_ctx->getParent() !=  lca) dest_ctx = dest_ctx->getParent();
+
+        if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
+            auto p_in = node_ctx->findExportedAsInput(c);
+            if (p_in) {
+                if (! link.empty()) link += ";";
+                link += BaseConnectionLoading::linkStr() + node_ctx->getName() + "." + p_in->getName();
+            }
+        }
+    }
+}
+
+void BaseConnectionLoading::appendPathToOutput(std::string & link,core::ContainerContext * ctx, core::BaseConnectable * c) {
+    if (ctx == c->getConnectableOwner()->getContainerContext()) { // spectific case the node is directly in the same context as the group
+        if (! link.empty()) link += ";";
+        link += BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
+    } else {
+        auto lca = core::BaseNodeContext::findLCA(ctx,c->getConnectableOwner()->getContainerContext());
+        auto dest_ctx = c->getConnectableOwner()->getContainerContext();
+        while (dest_ctx && dest_ctx->getParent() !=  lca) dest_ctx = dest_ctx->getParent();
+
+        if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
+            auto p_out = node_ctx->findExportedAsOutput(c);
+            if (p_out) {
+                if (! link.empty()) link += ";";
+                link += BaseConnectionLoading::linkStr() + node_ctx->getName() + "." + p_out->getName();
+            }
+        }
+    }
 }
 
 std::vector<std::string> BaseConnectionLoading::splitLinks(const std::string& input) {

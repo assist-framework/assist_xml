@@ -46,26 +46,36 @@ namespace XML_TaskInput_BaseConnectable {
 
     bool save(core::TaskInput_BaseConnectable* c, TreeElement * xml) {
         if (c == NULL) return false;
-        if (c->getConnectectedSignals().empty()) return true;
 
-        std::string path;
+        std::string link;
 
-        std::set<core::BaseConnectable*> connected;
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
+        }
+
+        std::unordered_set<core::BaseConnectable*> connected;
         for (auto it = c->getConnectectedSignals().cbegin();it!=c->getConnectectedSignals().cend();it++) {
             if (auto owner = dynamic_cast<core::BaseConnectable*>((*it)->getOwner())) {
                 connected.insert(owner);
             }
         }
 
-        if (connected.empty()) return true;
-
-        for (auto it = connected.cbegin();it!=connected.cend();) {
-            path += BaseConnectionLoading::getPath(*it);
-            if(++it != connected.cend())
-                path += ';';
+        for (auto linked : connected) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),linked);
         }
 
-        xml->addAttribute(c->getName(),path)->bind(c);
+        if (! link.empty())
+            xml->addAttribute(c->getName(),link)->bind(c);
+
         return true;
     }
 

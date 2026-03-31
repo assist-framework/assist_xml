@@ -120,10 +120,28 @@ static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream 
 namespace XML_BaseDataLinkIn {
 
     static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
-        if (c->getLinked()) {
-            std::string link = BaseConnectionLoading::getPath(c->getLinked());
-            component->addAttribute(c->getName(),link)->bind(c);
+        std::string link;
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
         }
+
+        if (c->getLinked()) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
         return true;
     }
 
@@ -158,10 +176,28 @@ namespace XML_BaseDataLinkIn {
 namespace XML_BaseDataLinkOut {
 
     static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
-        if (c->getLinked()) {
-            std::string link = BaseConnectionLoading::getPath(c->getLinked());
-            component->addAttribute(c->getName(),link)->bind(c);
+        std::string link;
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsOutput(c)) {
+                link = std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
         }
+
+        if (c->getLinked()) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToInput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
         return true;
     }
 
@@ -195,13 +231,53 @@ namespace XML_BaseDataLinkOut {
 
 namespace XML_BaseDataLinkInOut {
 
-    static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
-        if (auto link = dynamic_cast<core::BaseConnectable*>(c->getLinked())) {
-            std::string str_link = BaseConnectionLoading::getPath(link);
-            component->addAttribute(c->getName(),str_link)->bind(c);
-            return true;
+    std::string save_value(core::BaseData * c) {
+        std::string value = c->getValueString();
+        if (value == c->getDefaultValueString()) return "";
+
+        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+            std::ostringstream is;
+            if (s->save(c,is)) return is.str();
+            else return "";
         }
-        return XML_BaseData::save(c,component);
+
+        if (c->getNbModification() == 0) return "";
+        return value;
+    }
+
+    static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
+        std::string link = c->getLinked() ? "" : save_value(c);
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
+            if (auto p = node->findExportedAsOutput(c)) {
+                if (!link.empty()) link+= ";";
+                link = std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
+        }
+
+        if (c->getLinked()) {
+            //Connection in context
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
+        return true;
     }
 
     static bool load(core::BaseDataLinkInOut* c, TreeElement * component) {
@@ -242,7 +318,24 @@ namespace XML_BaseDataLinkInOut {
 
 namespace XML_BaseSignalOut {
 
-    static bool save(core::BaseSignalOut* /*c*/, TreeElement * /*component*/) {
+    static bool save(core::BaseSignalOut* c, TreeElement * component) {
+        std::string link;
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsOutput(c)) {
+                link = std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
         return true;
     }
 
@@ -276,14 +369,27 @@ namespace XML_BaseSignalOut {
 namespace XML_BaseDataListInput {
 
     static bool save(core::BaseDataListInput* c, TreeElement * component) {
-        if (c->getLinked().empty()) return true;
-
         std::string link;
-        for (unsigned i=0;i<c->getLinked().size();i++) {
-            if (i != 0) link+=";";
-            link += BaseConnectionLoading::getPath(c->getLinked()[i]);
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsInput(c)) {
+                link = std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
         }
-        component->addAttribute(c->getName(),link)->bind(c);
+
+        //connections in context
+        for (unsigned i=0;i<c->getLinked().size();i++) {
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked()[i]);
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }
