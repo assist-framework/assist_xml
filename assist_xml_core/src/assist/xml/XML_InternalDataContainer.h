@@ -47,7 +47,7 @@ namespace XML_InternalDataContainer {
 
             //Delete XML component: avoids saving it twice afterwards
             for (unsigned i=0;i<to_remove.size();i++)
-                 m_loadedXMLElements->removeChild(to_remove[i]);
+                 m_loadedXMLElements->delChild(to_remove[i]);
 
         }
 

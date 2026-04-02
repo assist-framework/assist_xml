@@ -274,29 +274,15 @@ public:
         ss >> v;
     }
 
-    void removeChild(BaseTreeElement* c) {
-        {
-            auto it = std::find(m_childs.begin(), m_childs.end(), c);
-            if (it != m_childs.end()) {
-                m_childs.erase(it);
-                return;
-            }
-        }
-
-        {
-            auto it = std::find(m_all_childs.begin(), m_all_childs.end(), c);
-            if (it != m_all_childs.end()) {
-                m_all_childs.erase(it);
-            }
-        }
-
+    void delChild(TreeElement* c) {
+        c->detach();
         delete_in_root(getRoot(),c);
     }
 
     // ------------------------
     // insertAfter : déplace un node existant après "after"
     // ------------------------
-    TreeElement* insertAfter(TreeElement* nodeToMove, TreeElement* after) {
+    TreeElement* insertAfter(TreeElement* nodeToMove, BaseTreeElement* after) {
         if (!nodeToMove) return nullptr;
 
         // 1️⃣ retirer nodeToMove de m_childs et m_all_childs
@@ -364,6 +350,26 @@ public:
         return txt;
     }
 
+
+    void detach() {
+        {
+            auto it = std::find(m_parent->m_childs.begin(), m_parent->m_childs.end(), this);
+            if (it != m_parent->m_childs.end()) {
+                m_parent->m_childs.erase(it);
+                return;
+            }
+        }
+
+        {
+            auto it = std::find(m_parent->m_all_childs.begin(), m_parent->m_all_childs.end(), this);
+            if (it != m_parent->m_all_childs.end()) {
+                m_parent->m_all_childs.erase(it);
+            }
+        }
+
+        m_parent = NULL;
+    }
+
 protected:
     std::vector<AttributeElement* > m_attributes;
     std::vector<TreeElement*> m_childs;
@@ -384,6 +390,7 @@ protected:
             return nattr;
         }
     }
+
 
 };
 
