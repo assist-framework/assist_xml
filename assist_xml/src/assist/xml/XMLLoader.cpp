@@ -361,12 +361,47 @@ static void mergeNode(TreeElement* loaded,TreeElement* saved) {
             mergeNode(childLoaded, equivalent);
             lastInsertedInSaved = equivalent;
         } else {
-            // n'existe plus → on l’ajoute en commentaire
+            // // n'existe plus → on l’ajoute en commentaire
+            // std::string serialized = serializeNodeToString(childLoaded);
+            // auto inserted = saved->addCommentAfter(serialized, lastInsertedInSaved);
+            // lastInsertedInSaved = inserted;
+
             std::string serialized = serializeNodeToString(childLoaded);
 
-            auto inserted = saved->addCommentAfter(serialized, lastInsertedInSaved);
+            std::istringstream stream(serialized);
+            std::string line;
 
-            lastInsertedInSaved = inserted;
+            while (std::getline(stream, line))
+            {
+                std::string trimmed = line;
+                trimmed.erase(0, trimmed.find_first_not_of(" \t"));
+
+                BaseTreeElement* inserted = nullptr;
+
+                if (trimmed.rfind("<!--", 0) == 0)
+                {
+                    // Extraire le contenu du commentaire
+                    size_t start = trimmed.find("<!--") + 4;
+                    size_t end = trimmed.rfind("-->");
+
+                    std::string content;
+
+                    if (end != std::string::npos && end > start)
+                        content = trimmed.substr(start, end - start);
+                    else
+                        content = trimmed;
+
+                    // garder la trace que c'était déjà un commentaire
+                    inserted = saved->addCommentAfter("[original-comment] " + content,
+                                                      lastInsertedInSaved);
+                }
+                else
+                {
+                    inserted = saved->addCommentAfter(line, lastInsertedInSaved);
+                }
+
+                lastInsertedInSaved = inserted;
+            }
         }
     }
 }
