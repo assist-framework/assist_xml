@@ -11,7 +11,6 @@
 #include <assist/xml/XML_ConnectionLoading.h>
 #include <assist/xml/XML_BaseConnectable.h>
 
-
 namespace assist::xml {
 
 namespace XML_BaseTaskRequirement {
@@ -188,13 +187,12 @@ namespace XML_BaseLocalTask {
        return true;
    }
 
-   // static void initPlugin(void) __attribute__((constructor));
-   // static void initPlugin(void) {
-   //     XMLLoadFactory::add<>(&load);
-   //     XMLSaveFactory::add<>(&save);
-   // }
+   static void initPlugin(void) __attribute__((constructor));
+   static void initPlugin(void) {
+       XMLLoadFactory::add<core::BaseLocalTask>(&load);
+       XMLSaveFactory::add<core::BaseLocalTask>(&save);
+   }
 }
-
 
 }
 

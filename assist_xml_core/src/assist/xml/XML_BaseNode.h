@@ -189,5 +189,24 @@ namespace XML_BlockNode {
     }
 }
 
+
+namespace XML_SimpleTaskNode {
+
+    bool save(core::SimpleTaskNode* c, TreeElement * component) {
+        return xml::XML_BaseNode::save(c,component);
+    }
+
+    bool load(core::SimpleTaskNode * c, TreeElement * component) {
+        return xml::XML_BaseNode::load(c,component);
+    }
+
+   static void initPlugin(void) __attribute__((constructor));
+   static void initPlugin(void) {
+       XMLLoadFactory::add<core::SimpleTaskNode>(&load);
+       XMLSaveFactory::add<core::SimpleTaskNode>(&save);
+   }
+
+}
+
 }
 
