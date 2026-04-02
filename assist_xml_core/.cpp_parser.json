@@ -3,15 +3,15 @@
     "module": "assist_xml_core",
     "sources": {
         "src/assist/xml/XML_BaseConnectable.h": {
-            "file_hash": "878b552b18712fa",
+            "file_hash": "f46a06710d27f743",
             "include_path": "assist/xml/XML_BaseConnectable.h"
         },
         "src/assist/xml/XML_BaseDataNode.h": {
-            "file_hash": "bb5ac741878620e8",
+            "file_hash": "3561da465e5e904e",
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
         "src/assist/xml/XML_BaseLocalTasks.h": {
-            "file_hash": "33817a1139f70335",
+            "file_hash": "3f4c52b585884ca8",
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
         "src/assist/xml/XML_BaseNode.h": {
@@ -59,7 +59,7 @@
             "include_path": "assist/xml/XML_Context.h"
         },
         "src/assist/xml/XML_GroupNode.h": {
-            "file_hash": "b2697d9e4d8576c4",
+            "file_hash": "66c5d10cf8dcaa63",
             "include_path": "assist/xml/XML_GroupNode.h"
         },
         "src/assist/xml/XML_InternalData.h": {

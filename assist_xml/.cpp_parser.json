@@ -38,7 +38,7 @@
             "include_path": "assist/xml/SaveStatus.h"
         },
         "src/assist/xml/TreeElement.cpp": {
-            "file_hash": "6d7b746389ade32d",
+            "file_hash": "cee8e08ca200f6b7",
             "include_path": "assist/xml/TreeElement.cpp"
         },
         "src/assist/xml/TreeElement.h": {
@@ -236,7 +236,7 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "feb276a9d73e7d38",
+            "file_hash": "c6a4fe349fb0197f",
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
