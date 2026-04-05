@@ -187,11 +187,11 @@ namespace XML_BaseLocalTask {
        return true;
    }
 
-   static void initPlugin(void) __attribute__((constructor));
-   static void initPlugin(void) {
-       XMLLoadFactory::add<core::BaseLocalTask>(&load);
-       XMLSaveFactory::add<core::BaseLocalTask>(&save);
-   }
+   // static void initPlugin(void) __attribute__((constructor));
+   // static void initPlugin(void) {
+   //     XMLLoadFactory::add<core::BaseLocalTask>(&load);
+   //     XMLSaveFactory::add<core::BaseLocalTask>(&save);
+   // }
 }
 
 }

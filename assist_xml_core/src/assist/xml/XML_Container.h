@@ -23,10 +23,11 @@ namespace XML_ParamsContainer {
         return true;
     }
 
-//    static void initPlugin(void) __attribute__((constructor));
-//    static void initPlugin(void) {
-//        XMLFactory::add<core::ParamsContainer>(&save,&load);
-//    }
+   static void initPlugin(void) __attribute__((constructor));
+   static void initPlugin(void) {
+       XMLLoadFactory::add<core::ParamsContainer>(&load);
+       XMLSaveFactory::add<core::ParamsContainer>(&save);
+   }
 
 }
 

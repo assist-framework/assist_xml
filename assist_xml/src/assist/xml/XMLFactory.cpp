@@ -14,7 +14,8 @@ std::string compute_path_from_node(core::BaseNode * node) {
 
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
-        std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
+        // std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
+        XMLGetConnectablePathFactory::invoke(c->getConnectableOwner()) + "." + c->getName() : c->getName();
 }
 
 std::string compute_path_from_proxy_input(core::InputProxy * c) {
