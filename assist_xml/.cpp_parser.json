@@ -12,6 +12,13 @@
                         {
                             "base_calls": [],
                             "initializers": [
+                                "m_loaded_from_xml(false)",
+                                "m_mode(m)"
+                            ]
+                        },
+                        {
+                            "base_calls": [],
+                            "initializers": [
                                 "m_loaded_from_xml(true)",
                                 "m_mode(m)",
                                 "m_loaded(l)"
@@ -24,6 +31,7 @@
                         "m_mode": "Save_Mode"
                     },
                     "methods": [
+                        "SaveStatus(Save_Mode m = MODE_FORCE_NOSAVE)",
                         "SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)",
                         "void change_mode()",
                         "bool save(core::BaseData * c, std::ostream & os)",
@@ -34,7 +42,7 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "f4c56c7d67b14201",
+            "file_hash": "3f6a2219cf6776e4",
             "include_path": "assist/xml/SaveStatus.h"
         },
         "src/assist/xml/TreeElement.cpp": {
@@ -226,21 +234,22 @@
                         "bool hasChilds()",
                         "AttributeElement * writeAttribute(const std::string & key,const T & v)",
                         "void readAttribute(const std::string & key,T & v)",
-                        "void removeChild(BaseTreeElement* c)",
-                        "TreeElement * insertAfter(TreeElement* nodeToMove, TreeElement* after)",
+                        "void delChild(TreeElement* c)",
+                        "TreeElement * insertAfter(TreeElement* nodeToMove, BaseTreeElement* after)",
                         "CommentTreeElement * addCommentAfter(const std::string& commentText, BaseTreeElement* after)",
                         "NewLineTreeElement * addTextAfter(BaseTreeElement* after)",
+                        "void detach()",
                         "TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)",
                         "AttributeElement * createAttribute(const std::string & name)"
                     ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "c6a4fe349fb0197f",
+            "file_hash": "f34bd4bfd1d80b11",
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
-            "file_hash": "d219b2ac6ed1e5b",
+            "file_hash": "150c01c1eb276c82",
             "include_path": "assist/xml/XMLFactory.cpp"
         },
         "src/assist/xml/XMLFactory.h": {
@@ -280,7 +289,7 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "5d08783211d203c9",
+            "file_hash": "c630fa524aaf5ee3",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {

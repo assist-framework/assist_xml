@@ -11,11 +11,11 @@
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
         "src/assist/xml/XML_BaseLocalTasks.h": {
-            "file_hash": "3f4c52b585884ca8",
+            "file_hash": "14bdf39bdda03401",
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
         "src/assist/xml/XML_BaseNode.h": {
-            "file_hash": "f88c6da3313052b8",
+            "file_hash": "262ad6af4cfba45d",
             "include_path": "assist/xml/XML_BaseNode.h"
         },
         "src/assist/xml/XML_BaseParams.h": {
@@ -51,7 +51,7 @@
             "include_path": "assist/xml/XML_ConnectionLoading.h"
         },
         "src/assist/xml/XML_Container.h": {
-            "file_hash": "9e1dd90409569d48",
+            "file_hash": "742e57e5a9fe9924",
             "include_path": "assist/xml/XML_Container.h"
         },
         "src/assist/xml/XML_Context.h": {
@@ -92,7 +92,7 @@
                     "namespace": "XML_InternalDataContainer"
                 }
             },
-            "file_hash": "cb29f07fa3b483ba",
+            "file_hash": "5dbc68cbe2e8582f",
             "include_path": "assist/xml/XML_InternalDataContainer.h"
         },
         "src/assist/xml/initPlugin.cpp": {
