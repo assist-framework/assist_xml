@@ -54,12 +54,12 @@ static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
     return false;
 }
 
-std::vector<std::string> read_links(core::BaseConnectable * c, RootTreeElement * root, const std::vector<std::string> & tokens) {
+std::vector<std::string> read_links(core::BaseConnectable * c,core::ContainerContext * ctx, RootTreeElement * root, const std::vector<std::string> & tokens) {
     std::vector<std::string> res;
 
     for (auto str : tokens) {
         if (str.starts_with(BaseConnectionLoading::linkStr())) {
-            root->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,str)));
+            root->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,ctx,str)));
         } else {
             res.push_back(str);
         }
@@ -151,7 +151,7 @@ namespace XML_BaseDataLinkIn {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 
@@ -207,7 +207,7 @@ namespace XML_BaseDataLinkOut {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 
@@ -297,7 +297,7 @@ namespace XML_BaseDataLinkInOut {
         //     return
         // }
 
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 
@@ -345,7 +345,7 @@ namespace XML_BaseSignalOut {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 
@@ -410,7 +410,7 @@ namespace XML_BaseDataListInput {
         // }
 
         // return false;
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 
@@ -451,22 +451,26 @@ namespace XML_BaseDataOut {
 
 namespace XML_InputProxy {
 
-//    static bool save(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-//        // component->addAttribute(c->getName(),)
-//        // return XML_BaseData::save(c,component);
-//        return true;
-//    }
+   // static bool save(core::InputProxy * c, TreeElement * component) {
+   //     std::string link;
 
-//    static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-//        // return XML_BaseData::load(c,component);
-//        return true;
-//    }
+   //     BaseConnectionLoading::appendPathToOutput(c->getConnectable(),c->getNodeContext(),c->getConnectable()->getLinked());
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-//        XMLLoadFactory::add<core::InputProxy>(&load);
-//        XMLSaveFactory::add<core::InputProxy>(&save);
-    }
+   //     // component->addAttribute(c->getName(),)
+   //     // return XML_BaseData::save(c,component);
+   //     return true;
+   // }
+
+   // static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
+   //     // return XML_BaseData::load(c,component);
+   //     return true;
+   // }
+
+   //  static void initPlugin(void) __attribute__((constructor));
+   //  static void initPlugin(void) {
+   //     XMLLoadFactory::add<core::InputProxy>(&load);
+   //     XMLSaveFactory::add<core::InputProxy>(&save);
+   //  }
 
 }
 

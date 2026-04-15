@@ -102,7 +102,7 @@ namespace XML_TaskInput_BaseConnectable {
 
         std::string value = attr->get();
 
-        auto tokens = read_links(c,component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
             tokens = export_connectable(c,ctx,tokens);
 

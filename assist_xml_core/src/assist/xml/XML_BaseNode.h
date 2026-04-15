@@ -153,43 +153,6 @@ namespace XML_BaseNode {
 //}
 
 
-namespace XML_BlockNode {
-
-    static bool save(core::BlockNode * node, TreeElement * parent) {
-        XML_BaseNode::save(node, parent);
-        
-        for(auto input : node->inputProxies()) {
-            XMLSaveFactory::invoke(input, parent);
-        }
-
-         for(auto output : node->outputProxies()) {
-            XMLSaveFactory::invoke(output, parent);
-         }
-
-        return true;
-    }
-
-    static bool load(core::BlockNode * node, TreeElement * parent) {
-        XML_BaseNode::load(node, parent);
-
-        for(auto input : node->inputProxies()) {
-            XMLLoadFactory::invoke(input, parent);
-        }
-        for(auto output : node->outputProxies()) {
-            XMLLoadFactory::invoke(output, parent);
-        }
-
-        return true;
-    }
-
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        XMLLoadFactory::add<core::BlockNode>(&load);
-        XMLSaveFactory::add<core::BlockNode>(&save);
-    }
-}
-
-
 namespace XML_SimpleTaskNode {
 
     bool save(core::SimpleTaskNode* c, TreeElement * component) {

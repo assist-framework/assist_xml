@@ -91,7 +91,7 @@ namespace XML_BaseDataNode {
         for (auto attr : parent->attributes()) {
             if (attr->Value() == "value") {
                 if (attr->get()[0] == BaseConnectionLoading::linkStr()[0]) { //steal_connections
-                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(data,attr->get())));
+                    parent->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(data,data->getContainerContext(), attr->get())));
                 } else {
                     std::string value(attr->get());
                     data->internalData().get_or_create<SaveStatus>(value, SaveStatus::MODE_NORMAL);

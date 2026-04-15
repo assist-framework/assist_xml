@@ -12,6 +12,10 @@ std::string compute_path_from_node(core::BaseNode * node) {
     return node->getName();
 }
 
+std::string compute_path_from_datanode(core::BaseDataNode * node) {
+    return node->getName();
+}
+
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
         // std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
@@ -135,6 +139,8 @@ static void initPlugin(void) {
     XMLGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);
     XMLGetConnectablePathFactory::add<core::BaseNode>(&compute_path_from_node);
     XMLGetConnectablePathFactory::add<core::BaseConnectable>(&compute_path_from_connectable);
+
+    XMLGetConnectablePathFactory::add<core::BaseDataNode>(&compute_path_from_datanode);
 
     XMLGetConnectablePathFactory::add<core::InputProxy>(&compute_path_from_proxy_input);
     XMLGetConnectablePathFactory::add<core::OutputProxy>(&compute_path_from_proxy_output);
