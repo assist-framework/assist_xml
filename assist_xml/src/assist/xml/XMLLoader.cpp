@@ -81,31 +81,37 @@ static std::string preprocess_file(const std::string& filename)
     std::ostringstream out;
     std::string line;
 
-    bool insideText = false;
+    bool inString = false;
+    bool escape = false;
 
     while (std::getline(in, line))
     {
-        std::string trimmed = line;
-        trimmed.erase(0, trimmed.find_first_not_of(" \t"));
+        // ---- Mise à jour de l'état string ----
+        for (char c : line)
+        {
+            if (escape)
+            {
+                escape = false;
+                continue;
+            }
 
-        // Détection simple
-        if (trimmed.find('<') != std::string::npos &&
-            trimmed.find('>') != std::string::npos)
-        {
-            // ligne avec balise → probablement structure
-            insideText = false;
-        }
-        else if (!trimmed.empty())
-        {
-            // texte brut
-            insideText = true;
+            if (c == '\\')
+            {
+                escape = true;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                inString = !inString;
+            }
         }
 
         bool isEmpty = std::all_of(line.begin(), line.end(), [](unsigned char c) {
             return std::isspace(c);
         });
 
-        if (isEmpty && !insideText)
+        if (isEmpty && !inString)
         {
             out << "<?EMPTY_LINE?/>\n";
         }
