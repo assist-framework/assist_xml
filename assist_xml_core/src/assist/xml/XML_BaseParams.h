@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
+#include <assist/core/model/BaseData.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/xml/SaveStatus.h>
 
@@ -34,8 +35,13 @@ namespace XML_BaseData {
         }
 
         std::string value = attr->get();
+
+        //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
+        if (auto str = dynamic_cast<core::TBaseData<std::string>*>(c)) str->setValue(value);
+        else c->setValueString(value.c_str());
+
         c->internalData().get_or_create<SaveStatus>(value, SaveStatus::MODE_NORMAL);
-        c->setValueString(value.c_str());
+
         attr->bind(c);
         return true;
     }
