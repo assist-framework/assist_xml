@@ -3,24 +3,28 @@
     "module": "assist_xml_core",
     "sources": {
         "src/assist/xml/XML_BaseConnectable.h": {
-            "file_hash": "f46a06710d27f743",
+            "file_hash": "5f8c28b6a6e18f7e",
             "include_path": "assist/xml/XML_BaseConnectable.h"
         },
         "src/assist/xml/XML_BaseDataNode.h": {
-            "file_hash": "3561da465e5e904e",
+            "file_hash": "d4dd2ed6d88d6cb",
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
         "src/assist/xml/XML_BaseLocalTasks.h": {
-            "file_hash": "14bdf39bdda03401",
+            "file_hash": "11aec339423a85b",
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
         "src/assist/xml/XML_BaseNode.h": {
-            "file_hash": "262ad6af4cfba45d",
+            "file_hash": "88bbabdd59330de6",
             "include_path": "assist/xml/XML_BaseNode.h"
         },
         "src/assist/xml/XML_BaseParams.h": {
-            "file_hash": "24ecbb7bd539b253",
+            "file_hash": "3e27979655ca8367",
             "include_path": "assist/xml/XML_BaseParams.h"
+        },
+        "src/assist/xml/XML_BlockNode.h": {
+            "file_hash": "8e0a89561d87da8a",
+            "include_path": "assist/xml/XML_BlockNode.h"
         },
         "src/assist/xml/XML_ConnectionLoading.h": {
             "classes": {
@@ -33,7 +37,8 @@
                             "base_calls": [],
                             "initializers": [
                                 "m_link(l)",
-                                "m_xml(x)"
+                                "m_xml(x)",
+                                "m_ctx(c)"
                             ]
                         }
                     ],
@@ -41,13 +46,13 @@
                         "m_xml": "std::string"
                     },
                     "methods": [
-                        "ConnectionLoading(core::BaseConnectable * l,const std::string & x)",
+                        "ConnectionLoading(core::BaseConnectable * l,core::ContainerContext * c,const std::string & x)",
                         "bool load() override"
                     ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "2fdb3f88cb7d374",
+            "file_hash": "ff22f2206f2ecad7",
             "include_path": "assist/xml/XML_ConnectionLoading.h"
         },
         "src/assist/xml/XML_Container.h": {
@@ -55,11 +60,11 @@
             "include_path": "assist/xml/XML_Container.h"
         },
         "src/assist/xml/XML_Context.h": {
-            "file_hash": "d2dd7349fa299956",
+            "file_hash": "22f0ce231487317",
             "include_path": "assist/xml/XML_Context.h"
         },
         "src/assist/xml/XML_GroupNode.h": {
-            "file_hash": "66c5d10cf8dcaa63",
+            "file_hash": "16e129304729c210",
             "include_path": "assist/xml/XML_GroupNode.h"
         },
         "src/assist/xml/XML_InternalData.h": {
@@ -96,7 +101,7 @@
             "include_path": "assist/xml/XML_InternalDataContainer.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_hash": "d0cd6a8be06f8ea1",
+            "file_hash": "dfce0895e9e5048d",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }

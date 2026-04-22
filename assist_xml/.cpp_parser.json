@@ -249,7 +249,7 @@
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
-            "file_hash": "150c01c1eb276c82",
+            "file_hash": "12b5316a167cb904",
             "include_path": "assist/xml/XMLFactory.cpp"
         },
         "src/assist/xml/XMLFactory.h": {
@@ -289,7 +289,7 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "c630fa524aaf5ee3",
+            "file_hash": "f294e59df93178af",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
