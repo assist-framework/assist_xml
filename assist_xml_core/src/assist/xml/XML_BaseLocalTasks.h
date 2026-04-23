@@ -142,7 +142,7 @@ namespace XML_TaskInput_BaseConnectable {
 
             error << "Cannot connect " << link->getName() << " with " << pin->getName();
         } else {
-            error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
+            error << link->getName() << " core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
         }
 
         return false;

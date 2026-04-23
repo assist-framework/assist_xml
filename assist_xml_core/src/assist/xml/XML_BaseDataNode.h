@@ -118,7 +118,7 @@ namespace XML_BaseDataNode {
 
             error << "Cannot connect " << data->getName() << " with " << node->getName();
         } else {
-            error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
+            error << c->getName() << " core::BaseDataNode can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
         }
         return false;
     }

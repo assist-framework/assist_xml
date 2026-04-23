@@ -112,7 +112,7 @@ static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream 
 
         error << "Cannot connect " << link->getName() << " with " << node->getName();
     } else {
-        error << "core::TaskInput_BaseConnectable can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c));
+        error << link->getName()  << " " << core::helper::NameDecoder::decodeFullName(typeid(T)) << " can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
     }
     return false;
 }
