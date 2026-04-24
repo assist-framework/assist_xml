@@ -338,6 +338,7 @@ public:
     BaseConnectionLoading()
     : m_loaded(false){}
 
+    virtual ~BaseConnectionLoading() {}
 
     bool load_connection()  {
         error.str("");

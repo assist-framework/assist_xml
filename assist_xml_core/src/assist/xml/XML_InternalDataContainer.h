@@ -15,12 +15,15 @@ namespace XML_InternalDataContainer {
 
         XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement * xml)
         : m_loadedXMLElements(xml)
-        , m_container(c) {
+        {
             for (auto it=c->cbegin();it!=c->cend();it++) {
                 auto ptr = it->second.get();
-                componentCreated(ptr,typeid(*it->second.get()));
+                const std::type_info & type = typeid(*ptr);
+                componentCreated(ptr,type);
             }
         }
+
+        virtual ~XmlInternalDataCallback() {}
 
         bool empty() override {
             return m_loadedXMLElements == NULL;
@@ -36,7 +39,7 @@ namespace XML_InternalDataContainer {
             return false;
         }
 
-        void clear(const std::string & type) {
+        void clear(const std::string & type) override {
             std::vector<TreeElement *> to_remove;
             for (auto c : m_loadedXMLElements->childs()) {
                 if (c->Value() == type) {
@@ -90,7 +93,7 @@ namespace XML_InternalDataContainer {
 
     private:
         TreeElement * m_loadedXMLElements;
-        core::InternalDataContainer * m_container;
+//        core::InternalDataContainer * m_container;
     };
 
 
