@@ -30,6 +30,10 @@ public:
         if (std::string(m_ctx->getName()).empty()) error << "no connectable found with path : " << xml << " from root context";
         else error << "no connectable found with path : " << xml << " from context " << m_ctx->getName();
 
+
+        const auto & ownertype = typeid(*m_link->getConnectableOwner());
+        error << " (owner:" << m_link->getConnectableOwner()->getName() << ", " << core::helper::NameDecoder::decodeFullName(ownertype) <<  ")";
+
         return false;
     }
 
