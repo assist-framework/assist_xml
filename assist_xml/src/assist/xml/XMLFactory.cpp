@@ -37,7 +37,7 @@ static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * nod
 
     for (auto p : node->getParams()) {
         if (p->getName() == name) {
-            if (auto c = p->getConnectable())
+            if (auto c = p->toConnectable())
                 return c;
         }
     }
@@ -48,7 +48,7 @@ static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * nod
 static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknode,const std::string & name) {
     for (auto p : tasknode->getParams()) {
         if (p->getName() == name) {
-            if (auto c = p->getConnectable())
+            if (auto c = p->toConnectable())
                 return c;
         }
     }

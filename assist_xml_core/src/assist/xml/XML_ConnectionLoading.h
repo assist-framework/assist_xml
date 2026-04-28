@@ -31,7 +31,8 @@ public:
         else error << "no connectable found with path : " << xml << " from context " << m_ctx->getName();
 
 
-        const auto & ownertype = typeid(*m_link->getConnectableOwner());
+        auto owner = m_link->getConnectableOwner();
+        const auto & ownertype = typeid(*owner);
         error << " (owner:" << m_link->getConnectableOwner()->getName() << ", " << core::helper::NameDecoder::decodeFullName(ownertype) <<  ")";
 
         return false;
