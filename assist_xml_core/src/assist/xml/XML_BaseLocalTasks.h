@@ -135,12 +135,12 @@ namespace XML_TaskInput_BaseConnectable {
             node->connect(link);//->connect(&node->signal_modification);
             if (isConnected(link,node)) return true;
 
-            error << "Cannot connect " << link->getName() << " with " << node->getName();
+            error << "Cannot connect task data " << link->getName() << " with " << node->getName();
         } else if (auto * pin = dynamic_cast<core::BaseSignalOut*>(c)) {
             pin->connect(link);
             if (isConnected(link,pin)) return true;
 
-            error << "Cannot connect " << link->getName() << " with " << pin->getName();
+            error << "Cannot connect task signal " << link->getName() << " with " << pin->getName();
         } else {
             error << link->getName() << " core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
         }

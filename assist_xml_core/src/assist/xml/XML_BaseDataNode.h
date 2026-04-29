@@ -15,7 +15,7 @@ namespace XML_BaseDataNode {
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return "";
 
-        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";
@@ -116,7 +116,7 @@ namespace XML_BaseDataNode {
             data->connect(node);//->connect(&node->signal_modification);
             if (data->isConnected(node)) return true;
 
-            error << "Cannot connect " << data->getName() << " with " << node->getName();
+            error << "Cannot connect data " << data->getName() << " with " << node->getName();
         } else {
             error << c->getName() << " core::BaseDataNode can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
         }

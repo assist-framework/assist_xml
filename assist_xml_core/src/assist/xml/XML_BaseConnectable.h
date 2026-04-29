@@ -110,7 +110,7 @@ static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream 
         link->connect(node);//->connect(&node->signal_modification);
         if (link->isConnected(node)) return true;
 
-        error << "Cannot connect " << link->getName() << " with " << node->getName();
+        error << "Cannot connect link " << link->getName() << " with " << node->getName();
     } else {
         error << link->getName()  << " " << core::helper::NameDecoder::decodeFullName(typeid(T)) << " can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
     }
@@ -235,7 +235,7 @@ namespace XML_BaseDataLinkInOut {
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return "";
 
-        if (SaveStatus * s = c->internalData().get<SaveStatus>().get()) {
+        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";
