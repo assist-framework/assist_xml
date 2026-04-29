@@ -36,6 +36,13 @@ namespace XML_BaseData {
 
         std::string value = attr->get();
 
+        if (value.size()) {
+            if (value[0] == '~' && dynamic_cast<core::BaseDataOut*>(c)) {
+                std::cerr << "[XMLLoader] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
+                return false;
+            }
+        }
+
         //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
         if (auto str = dynamic_cast<core::TBaseData<std::string>*>(c)) str->setValue(value);
         else c->setValueString(value.c_str());
