@@ -90,6 +90,7 @@
                     },
                     "methods": [
                         "BaseConnectionLoading()",
+                        "~BaseConnectionLoading()",
                         "bool load_connection()",
                         "bool isLoaded()",
                         "std::string linkStr()",
@@ -245,11 +246,11 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "f34bd4bfd1d80b11",
+            "file_hash": "ef62994297bbb7a0",
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
-            "file_hash": "12b5316a167cb904",
+            "file_hash": "ab35c93902ebd466",
             "include_path": "assist/xml/XMLFactory.cpp"
         },
         "src/assist/xml/XMLFactory.h": {

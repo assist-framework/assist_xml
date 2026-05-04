@@ -3,15 +3,15 @@
     "module": "assist_xml_core",
     "sources": {
         "src/assist/xml/XML_BaseConnectable.h": {
-            "file_hash": "5f8c28b6a6e18f7e",
+            "file_hash": "151a08eab6dbd730",
             "include_path": "assist/xml/XML_BaseConnectable.h"
         },
         "src/assist/xml/XML_BaseDataNode.h": {
-            "file_hash": "d4dd2ed6d88d6cb",
+            "file_hash": "9992a57b0018d388",
             "include_path": "assist/xml/XML_BaseDataNode.h"
         },
         "src/assist/xml/XML_BaseLocalTasks.h": {
-            "file_hash": "11aec339423a85b",
+            "file_hash": "76d92282c34aed52",
             "include_path": "assist/xml/XML_BaseLocalTasks.h"
         },
         "src/assist/xml/XML_BaseNode.h": {
@@ -19,7 +19,7 @@
             "include_path": "assist/xml/XML_BaseNode.h"
         },
         "src/assist/xml/XML_BaseParams.h": {
-            "file_hash": "3e27979655ca8367",
+            "file_hash": "cde1fcece18c0432",
             "include_path": "assist/xml/XML_BaseParams.h"
         },
         "src/assist/xml/XML_BlockNode.h": {
@@ -52,7 +52,7 @@
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "ff22f2206f2ecad7",
+            "file_hash": "53b184bac9b3b859",
             "include_path": "assist/xml/XML_ConnectionLoading.h"
         },
         "src/assist/xml/XML_Container.h": {
@@ -81,23 +81,23 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_loadedXMLElements(xml)",
-                                "m_container(c)"
+                                "m_loadedXMLElements(xml)"
                             ]
                         }
                     ],
                     "methods": [
                         "XmlInternalDataCallback(core::InternalDataContainer * c,TreeElement * xml)",
+                        "~XmlInternalDataCallback()",
                         "bool empty() override",
                         "bool has(const std::string & type) override",
-                        "void clear(const std::string & type)",
+                        "void clear(const std::string & type) override",
                         "void componentCreated(void * po,const std::type_info & t) override",
                         "SPtr create(core::InternalDataContainer * c,TreeElement * e)"
                     ],
                     "namespace": "XML_InternalDataContainer"
                 }
             },
-            "file_hash": "5dbc68cbe2e8582f",
+            "file_hash": "e55678e563d47d11",
             "include_path": "assist/xml/XML_InternalDataContainer.h"
         },
         "src/assist/xml/initPlugin.cpp": {
