@@ -122,6 +122,7 @@ static core::BaseConnectable * getConnectableInContext(core::Context * context, 
     if (auto child = context->getNode(head)) {
         if (tail.empty())
             return dynamic_cast<core::BaseConnectable*>(child);
+
         return XMLGetConnectableFactory::invoke(child, tail);
     }
 
