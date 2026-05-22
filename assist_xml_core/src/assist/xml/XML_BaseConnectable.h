@@ -125,7 +125,7 @@ namespace XML_BaseDataLinkIn {
         //Export in context
         if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
             if (auto p = node->findExportedAsInput(c)) {
-                link = std::string("#in:") + p->getName();
+                link += std::string("#in:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
@@ -181,7 +181,7 @@ namespace XML_BaseDataLinkOut {
         //Export in context
         if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
             if (auto p = node->findExportedAsOutput(c)) {
-                link = std::string("#out:") + p->getName();
+                link += std::string("#out:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
@@ -251,7 +251,7 @@ namespace XML_BaseDataLinkInOut {
         //Export in context
         if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
             if (auto p = node->findExportedAsInput(c)) {
-                link = std::string("#in:") + p->getName();
+                link += std::string("#in:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
@@ -260,7 +260,7 @@ namespace XML_BaseDataLinkInOut {
             }
             if (auto p = node->findExportedAsOutput(c)) {
                 if (!link.empty()) link+= ";";
-                link = std::string("#out:") + p->getName();
+                link += std::string("#out:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
@@ -324,7 +324,7 @@ namespace XML_BaseSignalOut {
         //Export in context
         if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
             if (auto p = node->findExportedAsOutput(c)) {
-                link = std::string("#out:") + p->getName();
+                link += std::string("#out:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
@@ -374,7 +374,7 @@ namespace XML_BaseDataListInput {
         //Export in context
         if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
             if (auto p = node->findExportedAsInput(c)) {
-                link = std::string("#in:") + p->getName();
+                link += std::string("#in:") + p->getName();
 
                 if (auto m = p->getMultiplex()) {
                     if (!link.empty()) link+= ";";
