@@ -250,7 +250,7 @@
             "include_path": "assist/xml/TreeElement.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
-            "file_hash": "ab35c93902ebd466",
+            "file_hash": "4a6d68789022b17f",
             "include_path": "assist/xml/XMLFactory.cpp"
         },
         "src/assist/xml/XMLFactory.h": {
