@@ -106,14 +106,18 @@ std::vector<std::string> export_connectable(T * c, core::BaseNodeContext* ctx, c
 
 template<class T>
 static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream  & error) {
-    if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
-        link->connect(node);//->connect(&node->signal_modification);
-        if (link->isConnected(node)) return true;
-
-        error << "Cannot connect link " << link->getName() << " with " << node->getName();
-    } else {
-        error << link->getName()  << " " << core::helper::NameDecoder::decodeFullName(typeid(T)) << " can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
+    if (auto * data = dynamic_cast<core::DataForceCast*>(c)) {
+        data->setForceCast(&link->getDataTypeInfo());
+        link->connect(data);
+        data->clearForceCast();
+        if (link->isConnected(data)) return true;
+    } else if (auto * data = dynamic_cast<core::BaseDataSignal*>(c)) {
+        link->connect(data);
+        if (link->isConnected(data)) return true;
     }
+
+    error << link->getName()  << " " << core::helper::NameDecoder::decodeFullName(typeid(T)) << " can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
+
     return false;
 }
 
