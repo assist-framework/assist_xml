@@ -2,16 +2,14 @@
 
 #include <string>
 #include <vector>
-#include <set>
 #include <memory>
-#include <map>
 #include <iostream>
 #include <ostream>
-#include <sstream>
 #include <assist/xml/TreeElement.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/xml/XMLFactory.h>
 #include <assist/core/model/Context.h>
+#include <filesystem>
 
 namespace assist::xml {
 
