@@ -1,5 +1,4 @@
 #include <assist/xml/XMLFactory.h>
-#include <iostream>
 #include <assist/core/model/Context.h>
 
 namespace assist::xml {
@@ -18,7 +17,6 @@ std::string compute_path_from_datanode(core::BaseDataNode * node) {
 
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
-        // std::string(c->getConnectableOwner()->getName()) + "." + c->getName() : c->getName();
         XMLGetConnectablePathFactory::invoke(c->getConnectableOwner()) + "." + c->getName() : c->getName();
 }
 
@@ -52,8 +50,9 @@ static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknod
                 return c;
         }
     }
-    for (auto it=tasknode->getLinks().cbegin();it!=tasknode->getLinks().cend();it++) if ((*it)->getName() == name) return *it;
-    for (auto it=tasknode->getDataOuts().cbegin();it!=tasknode->getDataOuts().cend();it++) if ((*it)->getName() == name) return *it;
+
+    for (auto c : tasknode->getLinks()) if (c->getName() == name) return c;
+    for (auto d : tasknode->getDataOuts()) if (d->getName() == name) return d;
 
     for (unsigned i=0;i<tasknode->getTasks().size();i++) {
         auto task = tasknode->getTasks()[i];

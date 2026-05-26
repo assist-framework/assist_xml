@@ -36,7 +36,10 @@ namespace XML_BaseLinkContainer {
 
 
     bool save(core::BaseLinkContainer * l, TreeElement * data) {
-        for (unsigned i=0;i<l->getLinks().size();i++) xml::XMLSaveFactory::invoke(l->getLinks()[i],data);
+        for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getListInputs().size();i++) xml::XMLSaveFactory::invoke(l->getListInputs()[i],data);
         for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLSaveFactory::invoke(l->getDataOuts()[i],data);
 //        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLSaveFactory::invoke(l->getOutputSignals()[i],data);
 

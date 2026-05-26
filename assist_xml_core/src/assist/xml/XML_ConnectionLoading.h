@@ -2,7 +2,6 @@
 
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/xml/XMLFactory.h>
-#include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/Context.h>
