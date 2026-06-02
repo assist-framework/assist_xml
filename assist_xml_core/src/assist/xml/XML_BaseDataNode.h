@@ -113,9 +113,16 @@ namespace XML_BaseDataNode {
 
     static bool connect(core::BaseDataNode * data, core::BaseConnectable * c, std::stringstream  & error) {
         if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
-            data->connect(node);//->connect(&node->signal_modification);
-            if (data->isConnected(node)) return true;
 
+            if (auto * fc = dynamic_cast<core::DataForceCast*>(c)) {
+                fc->setForceCast(data->getDataTypeInfo());
+                data->connect(fc);
+                fc->clearForceCast();
+            } else {
+                data->connect(node);//->connect(&node->signal_modification);
+            }
+
+            if (data->isConnected(node)) return true;
             error << "Cannot connect data " << data->getName() << " with " << node->getName();
         } else {
             error << c->getName() << " core::BaseDataNode can only be connected to BaseDataSignal. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();

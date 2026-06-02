@@ -107,7 +107,7 @@ std::vector<std::string> export_connectable(T * c, core::BaseNodeContext* ctx, c
 template<class T>
 static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream  & error) {
     if (auto * data = dynamic_cast<core::DataForceCast*>(c)) {
-        data->setForceCast(&link->getDataTypeInfo());
+        data->setForceCast(link->getDataTypeInfo());
         link->connect(data);
         data->clearForceCast();
         if (link->isConnected(data)) return true;
