@@ -451,10 +451,16 @@ namespace XML_BaseDataOut {
             }
         }
 
-        if (! link.empty())
-            component->addAttribute(c->getName(),link)->bind(c);
+        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
+            if (s->getMode() == SaveStatus::MODE_FORCE_SAVE) {
+                std::ostringstream is;
+                is << c->getValueString();
+                component->addAttribute(c->getName(), is.str())->bind(c);
+                return true;
+            } else return false;
+        }
 
-        return true; //XML_BaseData::save(c,component);
+        return true;
     }
 
     static bool load(core::BaseDataOut * c, TreeElement * component) {
