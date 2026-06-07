@@ -1,9 +1,5 @@
 #pragma once
 
-#include <unordered_map>
-#include <typeindex>
-#include <functional>
-#include <memory>
 #include <iostream>
 #include <assist/xml/TreeElement.h>
 #include <assist/core/model/BaseData.h>

@@ -76,7 +76,6 @@ std::vector<std::string> export_connectable(T * c, core::BaseNodeContext* ctx, c
     const std::string outMPlex = "}out:";
 
     std::vector<std::string> res;
-
     for (auto str : tokens) {
         if (str.starts_with(inProx)) {
             auto name = str.substr(inProx.size());
@@ -438,10 +437,41 @@ namespace XML_BaseDataListInput {
 namespace XML_BaseDataOut {
 
     static bool save(core::BaseDataOut * c, TreeElement * component) {
-        return XML_BaseData::save(c,component);
+        std::string link;
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsOutput(c)) {
+                link += std::string("#out:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}out:") + m->getName();
+                }
+            }
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
+        return true; //XML_BaseData::save(c,component);
     }
 
     static bool load(core::BaseDataOut * c, TreeElement * component) {
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
+
+        std::string value = attr->get();
+
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " " << t << std::endl;
+        }
+
         return XML_BaseData::load(c,component);
     }
 
