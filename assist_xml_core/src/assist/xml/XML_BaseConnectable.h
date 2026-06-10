@@ -50,6 +50,12 @@ static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
         } else if (auto * mplex = proxy->getNodeContext()->createLinkOutputMultiplex(name)) {
             return mplex->addMultiplex(c);
         } else return false;
+    } else if (auto c = dynamic_cast<core::BaseDataListOutput*>(proxy->getConnectable())) {
+        if (auto * mplex = proxy->getNodeContext()->findLinkOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        } else if (auto * mplex = proxy->getNodeContext()->createLinkOutputMultiplex(name)) {
+            return mplex->addMultiplex(c);
+        }
     }
     return false;
 }
@@ -431,6 +437,71 @@ namespace XML_BaseDataListInput {
         XMLLoadFactory::add<core::BaseDataListInput>(&load);
         XMLSaveFactory::add<core::BaseDataListInput>(&save);
         XMLConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
+    }
+}
+
+namespace XML_BaseDataListOutput {
+
+    static bool save(core::BaseDataListOutput* c, TreeElement * component) {
+        std::string link;
+
+        //Export in context
+        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+            if (auto p = node->findExportedAsOutput(c)) {
+                link += std::string("#in:") + p->getName();
+
+                if (auto m = p->getMultiplex()) {
+                    if (!link.empty()) link+= ";";
+                    link += std::string("}in:") + m->getName();
+                }
+            }
+        }
+
+        //connections in context
+        for (unsigned i=0;i<c->getLinked().size();i++) {
+            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked()[i]);
+        }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
+
+        return true;
+    }
+
+    static bool load(core::BaseDataListOutput* c, TreeElement * component) {
+        auto attr = component->Attribute(c->getName());
+        if (! attr) return true;
+
+        std::string value = attr->get();
+
+        // auto connections=BaseConnectionLoading::splitLinks(value);
+        // if (!connections.empty()) {
+        //     for (unsigned i=0;i<connections.size();i++) {
+        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
+        //     }
+        //     attr->bind(c);
+        //     return true;
+        // }
+
+        // return false;
+        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
+        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+            tokens = export_connectable(c,ctx,tokens);
+
+        if (! tokens.empty()) {
+            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            for (auto t : tokens) std::cerr << " - " << t << std::endl;
+        }
+
+        attr->bind(c);
+        return true;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        XMLLoadFactory::add<core::BaseDataListOutput>(&load);
+        XMLSaveFactory::add<core::BaseDataListOutput>(&save);
+        XMLConnectFactory::add<core::BaseDataListOutput>(&connect_link<core::BaseDataListOutput>);
     }
 }
 

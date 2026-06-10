@@ -52,7 +52,8 @@ static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknod
     }
 
     for (auto c : tasknode->getLinks()) if (c->getName() == name) return c;
-    for (auto d : tasknode->getDataOuts()) if (d->getName() == name) return d;
+    for (auto d : tasknode->getDataIn()) if (d->getName() == name) return d;
+    for (auto d : tasknode->getDataOut()) if (d->getName() == name) return d;
 
     for (unsigned i=0;i<tasknode->getTasks().size();i++) {
         auto task = tasknode->getTasks()[i];

@@ -40,7 +40,9 @@ namespace XML_BaseLinkContainer {
         for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getOutputLinks()[i],data);
         for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInOutputLinks()[i],data);
         for (unsigned i=0;i<l->getListInputs().size();i++) xml::XMLSaveFactory::invoke(l->getListInputs()[i],data);
-        for (unsigned i=0;i<l->getDataOuts().size();i++) xml::XMLSaveFactory::invoke(l->getDataOuts()[i],data);
+        for (unsigned i=0;i<l->getListOutputs().size();i++) xml::XMLSaveFactory::invoke(l->getListOutputs()[i],data);
+        for (unsigned i=0;i<l->getDataIn().size();i++) xml::XMLSaveFactory::invoke(l->getDataIn()[i],data);
+        for (unsigned i=0;i<l->getDataOut().size();i++) xml::XMLSaveFactory::invoke(l->getDataOut()[i],data);
 //        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLSaveFactory::invoke(l->getOutputSignals()[i],data);
 
         return true;
@@ -50,11 +52,16 @@ namespace XML_BaseLinkContainer {
         for (auto attr : parent->attributes()) {
             if(auto res = link->getLink(attr->Value())) {
                 xml::XMLLoadFactory::invoke(res,parent);
-            } else if (auto res = link->getDataOut(attr->Value())) {
+            } else if (auto res = link->findDataOut(attr->Value())) {
                 xml::XMLLoadFactory::invoke(res,parent);
 //            } else if (auto res = link->getOutputSignal(it->first)) {
 //                xml::XMLLoadFactory::invoke(res,parent);
 //                it = parent->delAttribute(it);
+            } else if (auto res = link->findDataIn(attr->Value())) {
+                xml::XMLLoadFactory::invoke(res,parent);
+                //            } else if (auto res = link->getOutputSignal(it->first)) {
+                //                xml::XMLLoadFactory::invoke(res,parent);
+                //                it = parent->delAttribute(it);
             }
         }
 
