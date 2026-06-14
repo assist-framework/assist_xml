@@ -524,12 +524,12 @@ namespace XML_BaseDataOut {
 
         if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
             if (s->getMode() == SaveStatus::MODE_FORCE_SAVE) {
-                std::ostringstream is;
-                is << c->getValueString();
-                component->addAttribute(c->getName(), is.str())->bind(c);
-                return true;
-            } else return false;
+                link += c->getValueString();
+            }
         }
+
+        if (! link.empty())
+            component->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }
