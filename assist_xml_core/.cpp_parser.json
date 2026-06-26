@@ -23,7 +23,7 @@
             "include_path": "assist/xml/XML_BaseParams.h"
         },
         "src/assist/xml/XML_BlockNode.h": {
-            "file_hash": "8e0a89561d87da8a",
+            "file_hash": "dd31b2ddd5a07afe",
             "include_path": "assist/xml/XML_BlockNode.h"
         },
         "src/assist/xml/XML_ConnectionLoading.h": {

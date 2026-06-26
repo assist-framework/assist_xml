@@ -5,6 +5,7 @@
 #include <assist/xml/XML_Context.h>
 #include <assist/xml/XML_Container.h>
 #include <assist/xml/XML_BaseConnectable.h>
+#include <assist/xml/XML_BaseNode.h>
 
 namespace assist::xml {
 
@@ -12,7 +13,10 @@ namespace XML_BlockNode {
 
 
 static bool save(core::BlockNode * group, TreeElement * parent) {
-    XML_ParamsContainer::save(group,parent);
+    // XML_ParamsContainer::save(group,parent);
+
+    XML_BaseNode::save(group,parent);
+
 
     for (auto p:group->inputProxies()) XML_Context::write_proxy_connection(group,parent,p);
     for (auto p:group->outputProxies()) XML_Context::write_proxy_connection(group,parent,p);
@@ -39,7 +43,10 @@ static bool load(core::BlockNode * group, TreeElement * parent) {
     }
 
     //Read params at end
-    XML_ParamsContainer::load(group,parent);
+    // XML_ParamsContainer::load(group,parent);
+
+    XML_BaseNode::load(group,parent);
+
 
     parent->bind(group);
     return true;

@@ -30,44 +30,52 @@ std::string compute_path_from_proxy_output(core::OutputProxy * c) {
         std::string(c->getNodeContext()->getName()) + "." + c->getName() : c->getName();
 }
 
-static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * node,const std::string & name) {
-    if (name.empty()) return node;
+// static core::BaseConnectable * getConnectableInDataNode(core::BaseDataNode * node,const std::string & name) {
+//     if (name.empty()) return node;
 
-    for (auto p : node->getParams()) {
-        if (p->getName() == name) {
-            if (auto c = p->toConnectable())
-                return c;
-        }
-    }
+//     for (auto p : node->getParams()) {
+//         if (p->getName() == name) {
+//             if (auto c = p->toConnectable())
+//                 return c;
+//         }
+//     }
 
-    return NULL;
-}
+//     return NULL;
+// }
 
-static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknode,const std::string & name) {
-    for (auto p : tasknode->getParams()) {
-        if (p->getName() == name) {
-            if (auto c = p->toConnectable())
-                return c;
-        }
-    }
-
-    for (auto c : tasknode->getLinks()) if (c->getName() == name) return c;
-    for (auto d : tasknode->getDataIn()) if (d->getName() == name) return d;
-    for (auto d : tasknode->getDataOut()) if (d->getName() == name) return d;
-
-    for (unsigned i=0;i<tasknode->getTasks().size();i++) {
-        auto task = tasknode->getTasks()[i];
-        for (auto p : task->get_inputs()) {
-            if (auto c = dynamic_cast<core::BaseConnectable*>(p)) {
-                if (c->getName() == name) return c;
-            }
-        }
-
-        for (auto it=task->getOutputSignals().begin();it!=task->getOutputSignals().end();++it) if ((*it)->getName() == name) return *it;
-    }
+static core::BaseConnectable * getConnectableInBaseNode(core::BaseNode * node,const std::string & name) {
+    for (auto c : node->getConnectable())
+        if (c->getName() == name) return c;
 
     return NULL;
 }
+
+
+// static core::BaseConnectable * getConnectableInTaskNode(core::TaskNode * tasknode,const std::string & name) {
+//     for (auto p : tasknode->getParams()) {
+//         if (p->getName() == name) {
+//             if (auto c = p->toConnectable())
+//                 return c;
+//         }
+//     }
+
+//     for (auto c : tasknode->getLinks()) if (c->getName() == name) return c;
+//     for (auto d : tasknode->getDataIn()) if (d->getName() == name) return d;
+//     for (auto d : tasknode->getDataOut()) if (d->getName() == name) return d;
+
+//     for (unsigned i=0;i<tasknode->getTasks().size();i++) {
+//         auto task = tasknode->getTasks()[i];
+//         for (auto p : task->get_inputs()) {
+//             if (auto c = dynamic_cast<core::BaseConnectable*>(p)) {
+//                 if (c->getName() == name) return c;
+//             }
+//         }
+
+//         for (auto it=task->getOutputSignals().begin();it!=task->getOutputSignals().end();++it) if ((*it)->getName() == name) return *it;
+//     }
+
+//     return NULL;
+// }
 
 static inline void splitFirst(const std::string& path,std::string& head,std::string& tail)
 {
@@ -92,6 +100,9 @@ static inline void splitFirst(const std::string& path,std::string& head,std::str
 static core::BaseConnectable * getConnectableInBaseNodeContext(core::BaseNodeContext * context, const std::string & path) {
     if (!context || path.empty())
         return nullptr;
+
+    for (auto c : context->getConnectable())
+        if (c->getName() == path) return c;
 
     std::string head, tail;
     splitFirst(path, head, tail);
@@ -132,9 +143,11 @@ static core::BaseConnectable * getConnectableInContext(core::Context * context, 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     XMLGetConnectableFactory::add<core::Context>(&getConnectableInContext);
-    XMLGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
-    XMLGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
+    // XMLGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
+    // XMLGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
     XMLGetConnectableFactory::add<core::BaseNodeContext>(&getConnectableInBaseNodeContext);
+    XMLGetConnectableFactory::add<core::BaseNode>(&getConnectableInBaseNode);
+
 
 
     XMLGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);
