@@ -39,21 +39,6 @@ namespace TreeIO_InternalDataContainer {
             return false;
         }
 
-        void clear(const std::string & type) override {
-            std::vector<TreeElement *> to_remove;
-            for (auto c : m_loadedElements->childs()) {
-                if (c->Value() == type) {
-                     to_remove.push_back(c);
-//                    c->bind(m_container->getOwner());
-                }
-            }
-
-            //Delete TreeIO component: avoids saving it twice afterwards
-            for (unsigned i=0;i<to_remove.size();i++)
-                m_loadedElements->delChild(to_remove[i]);
-
-        }
-
         void componentCreated(void * po,const std::type_info & t) override {
             if (m_loadedElements==NULL) return;
 

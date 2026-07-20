@@ -162,11 +162,14 @@ namespace TreeIO_Context {
     }
 
 
-    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, AttributeElement * attr) {
+    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, RootTreeElement * root, AttributeElement * attr) {
         if (attr == NULL) return;
 
         std::string value = attr->get();
-        auto tokens = read_links(p->getConnectable(),p->getNodeContext()->getParent(), attr->getParent()->getRoot(),BaseConnectionLoading::splitLinks(value));
+        auto tokens = read_links(p->getConnectable(),
+                                 p->getNodeContext()->getParent(),
+                                 root,
+                                 BaseConnectionLoading::splitLinks(value));
 
         if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c))
             tokens = export_connectable(p->getConnectable(),ctx,tokens);

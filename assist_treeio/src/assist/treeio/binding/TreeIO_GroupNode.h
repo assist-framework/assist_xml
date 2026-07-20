@@ -66,13 +66,13 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
 
     //Here we need to read exports (proxy and multiplex)
     for (auto p : group->inputProxies()) {
-        if (!p->isMultiplex()) TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->Attribute(p->getName()));
-        else TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->Attribute(p->getMultiplex()->getName()));
+        if (!p->isMultiplex()) TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->getRoot(), parent->Attribute(p->getName()));
+        else TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->getRoot(), parent->Attribute(p->getMultiplex()->getName()));
     }
 
     for (auto p : group->outputProxies()) {
-        if (!p->isMultiplex()) TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->Attribute(p->getName()));
-        else TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->Attribute(p->getMultiplex()->getName()));
+        if (!p->isMultiplex()) TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->getRoot(), parent->Attribute(p->getName()));
+        else TreeIO_Context::read_connection_attribute(group->getParent(), p, parent->getRoot(), parent->Attribute(p->getMultiplex()->getName()));
     }
 
     //Read params at end

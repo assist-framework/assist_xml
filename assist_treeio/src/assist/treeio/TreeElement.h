@@ -31,22 +31,18 @@ public:
 
     void * getBind() { return m_binded; }
 
-    TreeElement * getParent() { return m_parent; }
-
 protected:
     std::string m_value;
     RootTreeElement * m_root;
-    TreeElement * m_parent;
     void * m_binded;
 
     inline void store_in_root(RootTreeElement * root);
 
     inline void delete_in_root(RootTreeElement * root,BaseTreeElement * elmt);
 
-    BaseTreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
+    BaseTreeElement(const std::string & v, RootTreeElement * r)
     : m_value(v)
     , m_root(r)
-    , m_parent(p)
     , m_binded(NULL)
     {
         store_in_root(m_root);
@@ -57,8 +53,8 @@ class AttributeElement : public BaseTreeElement {
     friend class TreeElement;
     friend class NodeTreeElement;
 private:
-    AttributeElement(const std::string& txt,const std::string & a, TreeElement * p, RootTreeElement * r)
-    : BaseTreeElement(txt,p,r)
+    AttributeElement(const std::string& txt,const std::string & a, RootTreeElement * r)
+    : BaseTreeElement(txt,r)
     , m_attribute(a){}
 
 protected:
@@ -73,8 +69,8 @@ public:
 
 class BaseTextElement : public BaseTreeElement {
 protected:
-    BaseTextElement(const std::string & s, TreeElement * p, RootTreeElement * r)
-    : BaseTreeElement(s,p,r) {
+    BaseTextElement(const std::string & s, RootTreeElement * r)
+    : BaseTreeElement(s,r) {
         m_binded = this;
     }
 };
@@ -82,15 +78,15 @@ protected:
 class CommentTreeElement : public BaseTextElement {
     friend class TreeElement;
 private:
-    CommentTreeElement(const std::string & s, TreeElement * p, RootTreeElement * r)
-    : BaseTextElement(s,p,r) {}
+    CommentTreeElement(const std::string & s, RootTreeElement * r)
+    : BaseTextElement(s,r) {}
 };
 
 class NewLineTreeElement : public BaseTextElement {
     friend class TreeElement;
 private:
-    NewLineTreeElement(TreeElement * p, RootTreeElement * r)
-    : BaseTextElement("\n",p,r) {}
+    NewLineTreeElement(RootTreeElement * r)
+    : BaseTextElement("\n",r) {}
 };
 
 
@@ -138,20 +134,20 @@ public:
     }
 
     TreeElement * addChild(const std::string & name) {
-        TreeElement * child = new TreeElement(name,this,m_root);
+        TreeElement * child = new TreeElement(name,m_root);
         m_childs.push_back(child);
         m_all_childs.push_back(child);
         return child;
     }
 
     NewLineTreeElement * addNewLine() {
-        NewLineTreeElement * elmt = new NewLineTreeElement(this,m_root);
+        NewLineTreeElement * elmt = new NewLineTreeElement(m_root);
         m_all_childs.push_back(elmt);
         return elmt;
     }
 
     CommentTreeElement * addComment(const std::string & str) {
-        CommentTreeElement * elmt = new CommentTreeElement(str,this, m_root);
+        CommentTreeElement * elmt = new CommentTreeElement(str, m_root);
         m_all_childs.push_back(elmt);
         return elmt;
     }
@@ -181,8 +177,6 @@ public:
 
     }
 
-    TreeElement * getParent() { return m_parent; }
-
     bool hasChilds() { return m_childs.size(); }
 
     template<class T>
@@ -200,11 +194,6 @@ public:
         std::string line = attr->get();
         std::stringstream ss(line);
         ss >> v;
-    }
-
-    void delChild(TreeElement* c) {
-        c->detach();
-        delete_in_root(getRoot(),c);
     }
 
     // ------------------------
@@ -249,7 +238,7 @@ public:
     // addCommentAfter : ajoute un commentaire après "after"
     // ------------------------
     CommentTreeElement* addCommentAfter(const std::string& commentText, BaseTreeElement* after) {
-        CommentTreeElement* comment = new CommentTreeElement(commentText, this, m_root);
+        CommentTreeElement* comment = new CommentTreeElement(commentText, m_root);
 
         auto insertIt = m_all_childs.end();
         if (after) {
@@ -266,7 +255,7 @@ public:
     // addTextAfter : ajoute un texte simple après "after" (si besoin)
     // ------------------------
     NewLineTreeElement* addTextAfter(BaseTreeElement* after) {
-        NewLineTreeElement* txt = new NewLineTreeElement(this, m_root);
+        NewLineTreeElement* txt = new NewLineTreeElement(m_root);
 
         auto insertIt = m_all_childs.end();
         if (after) {
@@ -278,33 +267,13 @@ public:
         return txt;
     }
 
-
-    void detach() {
-        {
-            auto it = std::find(m_parent->m_childs.begin(), m_parent->m_childs.end(), this);
-            if (it != m_parent->m_childs.end()) {
-                m_parent->m_childs.erase(it);
-                return;
-            }
-        }
-
-        {
-            auto it = std::find(m_parent->m_all_childs.begin(), m_parent->m_all_childs.end(), this);
-            if (it != m_parent->m_all_childs.end()) {
-                m_parent->m_all_childs.erase(it);
-            }
-        }
-
-        m_parent = NULL;
-    }
-
 protected:
     std::vector<AttributeElement* > m_attributes;
     std::vector<TreeElement*> m_childs;
     std::vector<BaseTreeElement*> m_all_childs;
 
-    TreeElement(const std::string & v, TreeElement * p, RootTreeElement * r)
-    : BaseTreeElement(v,p,r)
+    TreeElement(const std::string & v, RootTreeElement * r)
+    : BaseTreeElement(v,r)
     {}
 
     AttributeElement * createAttribute(const std::string & name) {
@@ -313,7 +282,7 @@ protected:
             core::helper::BackTrace::dump(5);
             return attr;
         } else {
-            auto nattr = new AttributeElement(name, "", this, m_root);
+            auto nattr = new AttributeElement(name, "", m_root);
             m_attributes.push_back(nattr);
             return nattr;
         }
@@ -370,7 +339,6 @@ public:
         RootTreeElement * res = new RootTreeElement(name);
         std::shared_ptr<RootTreeElement> sptr(res);
         res->m_root = res;
-        res->m_parent = NULL;
         return sptr;
     }
 
@@ -401,7 +369,7 @@ protected:
 
 private:
     RootTreeElement(const std::string & s)
-    : TreeElement(s,NULL,this) {}
+    : TreeElement(s,this) {}
 
     std::vector<BaseConnectionLoading::SPtr> m_connections;
     std::vector<std::shared_ptr<BaseTreeElement> > m_sptr; // keep all elements in memory until root is alive (always except in reload)
