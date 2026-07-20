@@ -1,15 +1,15 @@
 #pragma once
 
 #include <assist/core/model/links/Params.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_ParamsContainer {
+namespace TreeIO_ParamsContainer {
 
     bool save(core::ParamsContainer * c, TreeElement * component) {
         for (auto p : c->getParams())
-            xml::XMLSaveFactory::invoke(p,component);
+            TreeIOSaveFactory::invoke(p,component);
 
         return true;
     }
@@ -17,7 +17,7 @@ namespace XML_ParamsContainer {
     bool load(core::ParamsContainer * container, TreeElement * parent) {
         for (auto attr : parent->attributes()) {
             if (auto res = container->getParam(attr->Value())) {
-                xml::XMLLoadFactory::invoke(res,parent);
+                TreeIOLoadFactory::invoke(res,parent);
             }
         }
         return true;
@@ -25,25 +25,25 @@ namespace XML_ParamsContainer {
 
    static void initPlugin(void) __attribute__((constructor));
    static void initPlugin(void) {
-       XMLLoadFactory::add<core::ParamsContainer>(&load);
-       XMLSaveFactory::add<core::ParamsContainer>(&save);
+       TreeIOLoadFactory::add<core::ParamsContainer>(&load);
+       TreeIOSaveFactory::add<core::ParamsContainer>(&save);
    }
 
 }
 
 
-namespace XML_BaseLinkContainer {
+namespace TreeIO_BaseLinkContainer {
 
 
     bool save(core::BaseLinkContainer * l, TreeElement * data) {
-        for (unsigned i=0;i<l->getInputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInputLinks()[i],data);
-        for (unsigned i=0;i<l->getOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getOutputLinks()[i],data);
-        for (unsigned i=0;i<l->getInOutputLinks().size();i++) xml::XMLSaveFactory::invoke(l->getInOutputLinks()[i],data);
-        for (unsigned i=0;i<l->getListInputs().size();i++) xml::XMLSaveFactory::invoke(l->getListInputs()[i],data);
-        for (unsigned i=0;i<l->getListOutputs().size();i++) xml::XMLSaveFactory::invoke(l->getListOutputs()[i],data);
-        for (unsigned i=0;i<l->getDataIn().size();i++) xml::XMLSaveFactory::invoke(l->getDataIn()[i],data);
-        for (unsigned i=0;i<l->getDataOut().size();i++) xml::XMLSaveFactory::invoke(l->getDataOut()[i],data);
-//        for (unsigned i=0;i<l->getOutputSignals().size();i++) xml::XMLSaveFactory::invoke(l->getOutputSignals()[i],data);
+        for (unsigned i=0;i<l->getInputLinks().size();i++) TreeIOSaveFactory::invoke(l->getInputLinks()[i],data);
+        for (unsigned i=0;i<l->getOutputLinks().size();i++) TreeIOSaveFactory::invoke(l->getOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getInOutputLinks().size();i++) TreeIOSaveFactory::invoke(l->getInOutputLinks()[i],data);
+        for (unsigned i=0;i<l->getListInputs().size();i++) TreeIOSaveFactory::invoke(l->getListInputs()[i],data);
+        for (unsigned i=0;i<l->getListOutputs().size();i++) TreeIOSaveFactory::invoke(l->getListOutputs()[i],data);
+        for (unsigned i=0;i<l->getDataIn().size();i++) TreeIOSaveFactory::invoke(l->getDataIn()[i],data);
+        for (unsigned i=0;i<l->getDataOut().size();i++) TreeIOSaveFactory::invoke(l->getDataOut()[i],data);
+//        for (unsigned i=0;i<l->getOutputSignals().size();i++) TreeIOSaveFactory::invoke(l->getOutputSignals()[i],data);
 
         return true;
     }
@@ -51,16 +51,16 @@ namespace XML_BaseLinkContainer {
     bool load(core::BaseLinkContainer * link, TreeElement * parent) {
         for (auto attr : parent->attributes()) {
             if(auto res = link->getLink(attr->Value())) {
-                xml::XMLLoadFactory::invoke(res,parent);
+                TreeIOLoadFactory::invoke(res,parent);
             } else if (auto res = link->findDataOut(attr->Value())) {
-                xml::XMLLoadFactory::invoke(res,parent);
+                TreeIOLoadFactory::invoke(res,parent);
 //            } else if (auto res = link->getOutputSignal(it->first)) {
-//                xml::XMLLoadFactory::invoke(res,parent);
+//                TreeIOLoadFactory::invoke(res,parent);
 //                it = parent->delAttribute(it);
             } else if (auto res = link->findDataIn(attr->Value())) {
-                xml::XMLLoadFactory::invoke(res,parent);
+                TreeIOLoadFactory::invoke(res,parent);
                 //            } else if (auto res = link->getOutputSignal(it->first)) {
-                //                xml::XMLLoadFactory::invoke(res,parent);
+                //                TreeIOLoadFactory::invoke(res,parent);
                 //                it = parent->delAttribute(it);
             }
         }
@@ -70,12 +70,12 @@ namespace XML_BaseLinkContainer {
 
 //    static void initPlugin(void) __attribute__((constructor));
 //    static void initPlugin(void) {
-//        XMLFactory::add<core::BaseLinkContainer>(&save,&load);
+//        TreeIOFactory::add<core::BaseLinkContainer>(&save,&load);
 //    }
 }
 
 
-namespace XML_TaskContainer {
+namespace TreeIO_TaskContainer {
 
     bool save(core::TaskContainer * node, TreeElement * parent) {
         for (unsigned i=0;i<node->getTasks().size();i++) {
@@ -83,15 +83,15 @@ namespace XML_TaskContainer {
 
 
             // for (unsigned j=0;j<task->get_requirements().size();j++) {
-            //     xml::XMLSaveFactory::invoke(task->get_requirements()[j],parent);
+            //     TreeIOSaveFactory::invoke(task->get_requirements()[j],parent);
             // }
 
             for (auto in : task->get_inputs()) {
-                xml::XMLSaveFactory::invoke(in,parent);
+                TreeIOSaveFactory::invoke(in,parent);
             }
 
             for (auto out : task->getOutputSignals()) {
-                xml::XMLSaveFactory::invoke(out,parent);
+                TreeIOSaveFactory::invoke(out,parent);
             }
         }
         return true;
@@ -101,15 +101,15 @@ namespace XML_TaskContainer {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
             // for (unsigned j=0;j<task->get_requirements().size();j++) {
-            //     if (! xml::XMLLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
+            //     if (! TreeIOLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
             // }
 
             for (auto in : task->get_inputs()) {
-                if (! xml::XMLLoadFactory::invoke(in,parent)) return false;
+                if (! TreeIOLoadFactory::invoke(in,parent)) return false;
             }
 
             for (auto out : task->getOutputSignals()) {
-                if (! xml::XMLLoadFactory::invoke(out,parent)) return false;
+                if (! TreeIOLoadFactory::invoke(out,parent)) return false;
             }
         }
         return true;

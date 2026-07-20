@@ -2,7 +2,7 @@
 
 #include <assist/core/model/InternalData.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
 class SaveStatus : public core::InternalData {
 public:
@@ -13,25 +13,25 @@ public:
         MODE_NORMAL,
         MODE_FORCE_NOSAVE,
         MODE_FORCE_SAVE,
-        MODE_XML_LOADED,
+        MODE_LOADED,
     } Save_Mode;
 
     SaveStatus(Save_Mode m = MODE_FORCE_NOSAVE)
-    : m_loaded_from_xml(false)
+    : m_loaded_raw(false)
     , m_mode(m)
     {}
 
-    SaveStatus(const std::string & l,Save_Mode m = MODE_XML_LOADED)
-    : m_loaded_from_xml(true)
+    SaveStatus(const std::string & l,Save_Mode m = MODE_LOADED)
+    : m_loaded_raw(true)
     , m_mode(m)
     , m_loaded(l)
     {}
 
     void change_mode() {
-        if (m_loaded_from_xml) {
+        if (m_loaded_raw) {
             if (getMode() == SaveStatus::MODE_NORMAL) m_mode = MODE_FORCE_SAVE;
             else if (getMode() == SaveStatus::MODE_FORCE_SAVE) m_mode = MODE_FORCE_NOSAVE;
-            else if (getMode() == SaveStatus::MODE_FORCE_NOSAVE) m_mode = MODE_XML_LOADED;
+            else if (getMode() == SaveStatus::MODE_FORCE_NOSAVE) m_mode = MODE_LOADED;
             else m_mode = MODE_NORMAL;
         } else {
             if (getMode() == SaveStatus::MODE_NORMAL) m_mode = MODE_FORCE_SAVE;
@@ -53,7 +53,7 @@ public:
 
             os << c->getValueString();
             return true;
-        } else if (m_mode == MODE_XML_LOADED) {
+        } else if (m_mode == MODE_LOADED) {
             os << m_loaded;
             return true;
         }
@@ -68,7 +68,7 @@ public:
     const std::string & getLoadedStringValue() { return m_loaded; }
 
 private:
-    bool m_loaded_from_xml;
+    bool m_loaded_raw;
     Save_Mode m_mode;
     std::string m_loaded;
 };

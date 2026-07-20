@@ -2,17 +2,17 @@
 
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/BlockNode.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/Context.h>
-#include <assist/xml/XML_BaseLocalTasks.h>
-#include <assist/xml/XML_Container.h>
+#include <assist/treeio/binding/TreeIO_BaseLocalTasks.h>
+#include <assist/treeio/binding/TreeIO_Container.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseNode {
+namespace TreeIO_BaseNode {
 
     static std::map<std::string,std::set<std::string> > get_avail_template_namespace(const std::string & classname) {
         std::map<std::string,std::set<std::string> > res;
@@ -76,15 +76,15 @@ namespace XML_BaseNode {
         save_template_namespace(node,parent);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
-            XML_ParamsContainer::save(pc,parent);
+            TreeIO_ParamsContainer::save(pc,parent);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            XML_BaseLinkContainer::save(lc,parent);
+            TreeIO_BaseLinkContainer::save(lc,parent);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(node)) {
-            XML_TaskContainer::save(tc,parent);
+            TreeIO_TaskContainer::save(tc,parent);
         }
 
         parent->bind(node);
@@ -97,19 +97,19 @@ namespace XML_BaseNode {
         if (auto a = parent->Attribute("template")) a->bind(node);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
-            XML_ParamsContainer::load(pc,parent);
+            TreeIO_ParamsContainer::load(pc,parent);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            XML_BaseLinkContainer::load(lc,parent);
+            TreeIO_BaseLinkContainer::load(lc,parent);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(node)) {
-            XML_TaskContainer::load(tc,parent);
+            TreeIO_TaskContainer::load(tc,parent);
         }
 
         for (auto attr : parent->attributes()) {
-            std::cerr << "[XMLLoader] " << node->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << node->getName() << std::endl;
+            std::cerr << "[TreeIOLoader] " << node->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << node->getName() << std::endl;
         }
 
         parent->bind(node);
@@ -118,55 +118,55 @@ namespace XML_BaseNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseNode>(&load);
-        XMLSaveFactory::add<core::BaseNode>(&save);
+        TreeIOLoadFactory::add<core::BaseNode>(&load);
+        TreeIOSaveFactory::add<core::BaseNode>(&save);
     }
 }
 
 
 
 
-//namespace XML_TaskNode {
+//namespace TreeIO_TaskNode {
 
 //   static bool save(core::TaskNode * node, TreeElement * parent) {
-//       XML_BaseNode::save(node,parent);
+//       TreeIO_BaseNode::save(node,parent);
 //       for (unsigned i=0;i<node->getTasks().size();i++) {
-//           XML_BaseLocalTask::save(node->getTasks()[i],parent);
+//           TreeIO_BaseLocalTask::save(node->getTasks()[i],parent);
 //       }
 //       return true;
 //   }
 
 //   static bool load(core::TaskNode * node, TreeElement * parent) {
-//       XML_BaseNode::load(node,parent);
+//       TreeIO_BaseNode::load(node,parent);
 
 ////       for (unsigned i=0;i<node->getTasks().size();i++) {
-////           XML_BaseLocalTask::load(node->getTasks()[i],parent);
+////           TreeIO_BaseLocalTask::load(node->getTasks()[i],parent);
 ////       }
 //       return true;
 //   }
 
 //   static void initPlugin(void) __attribute__((constructor));
 //   static void initPlugin(void) {
-//       XMLLoadFactory::add<core::TaskNode>(&load);
-//       XMLSaveFactory::add<core::TaskNode>(&save);
+//       TreeIOLoadFactory::add<core::TaskNode>(&load);
+//       TreeIOSaveFactory::add<core::TaskNode>(&save);
 //   }
 //}
 
 
-namespace XML_SimpleTaskNode {
+namespace TreeIO_SimpleTaskNode {
 
     bool save(core::SimpleTaskNode* c, TreeElement * component) {
-        return xml::XML_BaseNode::save(c,component);
+        return TreeIO_BaseNode::save(c,component);
     }
 
     bool load(core::SimpleTaskNode * c, TreeElement * component) {
-        return xml::XML_BaseNode::load(c,component);
+        return TreeIO_BaseNode::load(c,component);
     }
 
    static void initPlugin(void) __attribute__((constructor));
    static void initPlugin(void) {
-       XMLLoadFactory::add<core::SimpleTaskNode>(&load);
-       XMLSaveFactory::add<core::SimpleTaskNode>(&save);
+       TreeIOLoadFactory::add<core::SimpleTaskNode>(&load);
+       TreeIOSaveFactory::add<core::SimpleTaskNode>(&save);
    }
 
 }

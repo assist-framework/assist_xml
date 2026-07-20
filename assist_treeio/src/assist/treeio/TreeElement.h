@@ -2,9 +2,7 @@
 
 #include <string>
 #include <vector>
-#include <set>
 #include <memory>
-#include <map>
 #include <iostream>
 #include <ostream>
 #include <sstream>
@@ -12,13 +10,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/helper/BackTrace.h>
 
-namespace assist::core {
-
-class BaseConnectable;
-
-}
-
-namespace assist::xml {
+namespace assist::treeio {
 
 class RootTreeElement;
 class TreeElement;
@@ -164,7 +156,7 @@ public:
         return elmt;
     }
 
-    Iterable<AttributeElement> attributes(bool includeBinded = false) {
+    Iterable<AttributeElement> attributes(bool includeBinded = false) const {
         return core::makeFilterIterable<AttributeElement>(m_attributes, [includeBinded](AttributeElement * attr) -> AttributeElement *{
             if (includeBinded) return attr;
             if (! attr->getBind()) return attr;
@@ -180,7 +172,7 @@ public:
         });
     }
 
-    Iterable<BaseTreeElement> all_childs(bool includeBinded = false) {
+    Iterable<BaseTreeElement> all_childs(bool includeBinded = false) const {
         return core::makeFilterIterable<BaseTreeElement>(m_all_childs, [includeBinded](BaseTreeElement * c) -> BaseTreeElement *{
             if (includeBinded) return c;
             if (! c->getBind()) return c;
@@ -317,7 +309,7 @@ protected:
 
     AttributeElement * createAttribute(const std::string & name) {
         if (auto attr = Attribute(name)) {
-            std::cerr << "[XML] Warning : attribute " << name << " is already set in " << Value() << std::endl;
+            std::cerr << "[TreeIO] Warning : attribute " << name << " is already set in " << Value() << std::endl;
             core::helper::BackTrace::dump(5);
             return attr;
         } else {
@@ -427,7 +419,7 @@ inline void BaseTreeElement::bind(void * b) {
     if (m_binded != NULL) {
         if (m_binded == b) return;
 
-        // std::cerr << "[XML] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
+        // std::cerr << "[TreeIO] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
         // core::helper::BackTrace::dump();
     }
 

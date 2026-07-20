@@ -1,11 +1,11 @@
-#include <assist/xml/TreeElement.h>
+#include <assist/treeio/TreeElement.h>
 #include <assist/core/model/BaseData.h>
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/model/Context.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
 void RootTreeElement::load_connections() {
    // //load connection untile at least a new one is loaded
@@ -29,7 +29,7 @@ void RootTreeElement::load_connections() {
 void BaseConnectionLoading::appendPathToInput(std::string & link,core::ContainerContext * ctx, core::BaseConnectable * c) {
     if (ctx == c->getConnectableOwner()->getContainerContext()) { // spectific case the node is directly in the same context as the group
         if (! link.empty()) link += ";";
-        link += BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
+        link += BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(c);
     } else {
         auto lca = core::BaseNodeContext::findLCA(ctx,c->getConnectableOwner()->getContainerContext());
         auto dest_ctx = c->getConnectableOwner()->getContainerContext();
@@ -48,7 +48,7 @@ void BaseConnectionLoading::appendPathToInput(std::string & link,core::Container
 void BaseConnectionLoading::appendPathToOutput(std::string & link,core::ContainerContext * ctx, core::BaseConnectable * c) {
     if (ctx == c->getConnectableOwner()->getContainerContext()) { // spectific case the node is directly in the same context as the group
         if (! link.empty()) link += ";";
-        link += BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c);
+        link += BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(c);
     } else {
         auto lca = core::BaseNodeContext::findLCA(ctx,c->getConnectableOwner()->getContainerContext());
         auto dest_ctx = c->getConnectableOwner()->getContainerContext();

@@ -1,34 +1,33 @@
 #pragma once
 
 #include <assist/core/model/nodes/BaseNode.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/Context.h>
-#include <assist/xml/XML_Container.h>
+#include <assist/treeio/binding/TreeIO_Container.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
 class ConnectionLoading : public BaseConnectionLoading {
 public:
 
     ConnectionLoading(core::BaseConnectable * l,core::ContainerContext * c,const std::string & x)
     : m_link(l)
-    , m_xml(x)
+    , m_path(x)
     , m_ctx(c)
     {}
 
     bool load() override {
-        std::string xml = m_xml.substr(1);
-        core::BaseConnectable * c = XMLGetConnectableFactory::invoke(core::Context::getRootContext(),xml);
-        if (c != NULL) return XMLConnectFactory::invoke(m_link,c,error);
+        std::string path = m_path.substr(1);
+        core::BaseConnectable * c = TreeIOGetConnectableFactory::invoke(core::Context::getRootContext(),path);
+        if (c != NULL) return TreeIOConnectFactory::invoke(m_link,c,error);
 
-        c = XMLGetConnectableFactory::invoke(m_ctx,xml);
-        if (c != NULL) return XMLConnectFactory::invoke(m_link,c,error);
+        c = TreeIOGetConnectableFactory::invoke(m_ctx,path);
+        if (c != NULL) return TreeIOConnectFactory::invoke(m_link,c,error);
 
-        if (std::string(m_ctx->getName()).empty()) error << "no connectable found with path : " << xml << " from root context";
-        else error << "no connectable found with path : " << xml << " from context " << m_ctx->getName();
-
+        if (std::string(m_ctx->getName()).empty()) error << "no connectable found with path : " << path << " from root context";
+        else error << "no connectable found with path : " << path << " from context " << m_ctx->getName();
 
         auto owner = m_link->getConnectableOwner();
         const auto & ownertype = typeid(*owner);
@@ -39,7 +38,7 @@ public:
 
 private:
     core::BaseConnectable * m_link;
-    const std::string m_xml;
+    const std::string m_path;
     core::ContainerContext * m_ctx;
 };
 

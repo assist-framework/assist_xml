@@ -1,19 +1,19 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
-#include <assist/xml/XML_BaseNode.h>
-#include <assist/xml/XML_BaseParams.h>
-#include <assist/xml/XML_ConnectionLoading.h>
-#include <assist/xml/XML_BaseConnectable.h>
+#include <assist/treeio/binding/TreeIO_BaseNode.h>
+#include <assist/treeio/binding/TreeIO_BaseParams.h>
+#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
+#include <assist/treeio/binding/TreeIO_BaseConnectable.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseTaskRequirement {
+namespace TreeIO_BaseTaskRequirement {
 
     //default nothing to do...
     static bool save(core::BaseTaskRequirement * /*c*/, TreeElement * ) { return true; }
@@ -21,14 +21,14 @@ namespace XML_BaseTaskRequirement {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseTaskRequirement>(&load);
-        XMLSaveFactory::add<core::BaseTaskRequirement>(&save);
+        TreeIOLoadFactory::add<core::BaseTaskRequirement>(&load);
+        TreeIOSaveFactory::add<core::BaseTaskRequirement>(&save);
     }
 }
 
 
 
-namespace XML_BaseTaskInput {
+namespace TreeIO_BaseTaskInput {
 
     //default nothing to do
     static bool save(core::BaseTaskInput* /*c*/, TreeElement * ) { return true; }
@@ -36,14 +36,14 @@ namespace XML_BaseTaskInput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseTaskInput>(&load);
-        XMLSaveFactory::add<core::BaseTaskInput>(&save);
+        TreeIOLoadFactory::add<core::BaseTaskInput>(&load);
+        TreeIOSaveFactory::add<core::BaseTaskInput>(&save);
     }
 }
 
-namespace XML_TaskInput_BaseConnectable {
+namespace TreeIO_TaskInput_BaseConnectable {
 
-    bool save(core::TaskInput_BaseConnectable* c, TreeElement * xml) {
+    bool save(core::TaskInput_BaseConnectable* c, TreeElement * elmt) {
         if (c == NULL) return false;
 
         std::string link;
@@ -73,7 +73,7 @@ namespace XML_TaskInput_BaseConnectable {
         }
 
         if (! link.empty())
-            xml->addAttribute(c->getName(),link)->bind(c);
+            elmt->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }
@@ -107,7 +107,7 @@ namespace XML_TaskInput_BaseConnectable {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -150,26 +150,26 @@ namespace XML_TaskInput_BaseConnectable {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
-        XMLSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
-        XMLConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
+        TreeIOLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
+        TreeIOSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
+        TreeIOConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
     }
 }
 
-namespace XML_BaseLocalTask {
+namespace TreeIO_BaseLocalTask {
 
    bool save(core::BaseLocalTask* c, TreeElement * component) {
        // if (auto n = dynamic_cast<core::SimpleTaskNode*>(c)) {
-       //     XML_BaseNode::save(c,component);
+       //     TreeIO_BaseNode::save(c,component);
        //     return;
        // }
 
        for (unsigned i=0;i<c->get_requirements().size();i++) {
-           xml::XMLSaveFactory::invoke(c->get_requirements()[i],component);
+           TreeIOSaveFactory::invoke(c->get_requirements()[i],component);
        }
 
        for (auto in : c->get_inputs()) {
-           xml::XMLSaveFactory::invoke(in,component);
+           TreeIOSaveFactory::invoke(in,component);
        }
 
        return true;
@@ -177,11 +177,11 @@ namespace XML_BaseLocalTask {
 
    bool load(core::BaseLocalTask * c, TreeElement * component) {
        // for (unsigned i=0;i<c->get_requirements().size();i++) {
-       //     xml::XMLLoadFactory::invoke(c->get_requirements()[i],component);
+       //     TreeIOLoadFactory::invoke(c->get_requirements()[i],component);
        // }
 
        for (auto in : c->get_inputs()) {
-           xml::XMLLoadFactory::invoke(in,component);
+           TreeIOLoadFactory::invoke(in,component);
        }
 
        return true;
@@ -189,8 +189,8 @@ namespace XML_BaseLocalTask {
 
    // static void initPlugin(void) __attribute__((constructor));
    // static void initPlugin(void) {
-   //     XMLLoadFactory::add<core::BaseLocalTask>(&load);
-   //     XMLSaveFactory::add<core::BaseLocalTask>(&save);
+   //     TreeIOLoadFactory::add<core::BaseLocalTask>(&load);
+   //     TreeIOSaveFactory::add<core::BaseLocalTask>(&save);
    // }
 }
 

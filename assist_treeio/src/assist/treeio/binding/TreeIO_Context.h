@@ -1,23 +1,21 @@
 #pragma once
 
 #include <assist/core/model/Context.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/model/nodes/BlockNode.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-
-namespace XML_Context {
-
+namespace TreeIO_Context {
 
     void write_proxy_connection_set(core::BaseNodeContext * group, core::InputProxy * p, std::unordered_set<std::string> & connections) {
         for (auto c : p->getConnectable()->connectedTo()) {
             auto dest_ctx = c->getConnectableOwner()->getContainerContext();
 
             if (dest_ctx == group->getParent()) { // spectific case the node is directly in the same context as the group
-                connections.insert(BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(c));
+                connections.insert(BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(c));
             } else {
                 auto lca = core::BaseNodeContext::findLCA(group,dest_ctx);
                 if (lca != group->getParent()) continue;
@@ -26,7 +24,7 @@ namespace XML_Context {
                 if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
                     auto p_out = node_ctx->findExportedAsOutput(c);
                     if (! p_out) continue;
-                    connections.insert(BaseConnectionLoading::linkStr() + XMLGetConnectablePathFactory::invoke(p_out));
+                    connections.insert(BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(p_out));
                 }
             }
         }
@@ -174,7 +172,7 @@ namespace XML_Context {
             tokens = export_connectable(p->getConnectable(),ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
         attr->bind(p);
@@ -188,7 +186,7 @@ namespace XML_Context {
 
         //plugins
         for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
-            if ((*it) == "assist_xml") continue;
+            if ((*it) == "assist_treeio") continue;
 
             TreeElement * plugin=root->addChild("RequiredPlugin");
             plugin->bind(assist::core::helper::PluginRepository::getHandle(*it));
@@ -201,7 +199,7 @@ namespace XML_Context {
             TreeElement * datanode = root->addChild("DataNode");
             for (auto d : c->getDatas()) {
                 TreeElement * child = datanode->addChild(d->getClassName());
-                xml::XMLSaveFactory::invoke(d,child);
+                TreeIOSaveFactory::invoke(d,child);
             }
             datanode->bind(c);
         }
@@ -211,7 +209,7 @@ namespace XML_Context {
             if (dynamic_cast<core::BaseDataNode*>(n)) continue;
 
             TreeElement * child = root->addChild(n->getClassName());
-            xml::XMLSaveFactory::invoke(n,child);
+            TreeIOSaveFactory::invoke(n,child);
         }
 
 
@@ -234,7 +232,7 @@ namespace XML_Context {
 
        c->moveNode(dataNode);
 
-       xml::XMLLoadFactory::invoke(dataNode,e);
+       TreeIOLoadFactory::invoke(dataNode,e);
     }
 
     static void load_node(core::ContainerContext * c, TreeElement * e) {
@@ -253,7 +251,7 @@ namespace XML_Context {
 
        c->moveNode(obj);
 
-       xml::XMLLoadFactory::invoke(obj,e);
+       TreeIOLoadFactory::invoke(obj,e);
     }
 
     static bool load(core::Context * c, TreeElement * rootElement) {
@@ -294,10 +292,8 @@ namespace XML_Context {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::Context>(&load);
-        XMLSaveFactory::add<core::Context>(&save);
-    ;
-
+        TreeIOLoadFactory::add<core::Context>(&load);
+        TreeIOSaveFactory::add<core::Context>(&save);
     }
 }
 

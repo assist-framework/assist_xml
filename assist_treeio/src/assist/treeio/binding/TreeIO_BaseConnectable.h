@@ -1,12 +1,12 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/core/model/BaseLinks.h>
-#include <assist/xml/XML_BaseParams.h>
-#include <assist/xml/XML_ConnectionLoading.h>
+#include <assist/treeio/binding/TreeIO_BaseParams.h>
+#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
 static bool addToMultiplex(core::InputProxy * proxy,const std::string & name) {
     if (auto c = dynamic_cast<core::TaskInput_BaseConnectable*>(proxy->getConnectable())) {
@@ -126,7 +126,7 @@ static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream 
     return false;
 }
 
-namespace XML_BaseDataLinkIn {
+namespace TreeIO_BaseDataLinkIn {
 
     static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
         std::string link;
@@ -165,7 +165,7 @@ namespace XML_BaseDataLinkIn {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -175,14 +175,14 @@ namespace XML_BaseDataLinkIn {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataLinkIn>(&load);
-        XMLSaveFactory::add<core::BaseDataLinkIn>(&save);
-        XMLConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
+        TreeIOLoadFactory::add<core::BaseDataLinkIn>(&load);
+        TreeIOSaveFactory::add<core::BaseDataLinkIn>(&save);
+        TreeIOConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
     }
 
 }
 
-namespace XML_BaseDataLinkOut {
+namespace TreeIO_BaseDataLinkOut {
 
     static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
         std::string link;
@@ -221,7 +221,7 @@ namespace XML_BaseDataLinkOut {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -231,14 +231,14 @@ namespace XML_BaseDataLinkOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataLinkOut>(&load);
-        XMLSaveFactory::add<core::BaseDataLinkOut>(&save);
-        XMLConnectFactory::add<core::BaseDataLinkOut>(&connect_link<core::BaseDataLinkOut>);
+        TreeIOLoadFactory::add<core::BaseDataLinkOut>(&load);
+        TreeIOSaveFactory::add<core::BaseDataLinkOut>(&save);
+        TreeIOConnectFactory::add<core::BaseDataLinkOut>(&connect_link<core::BaseDataLinkOut>);
     }
 
 }
 
-namespace XML_BaseDataLinkInOut {
+namespace TreeIO_BaseDataLinkInOut {
 
     std::string save_value(core::BaseData * c) {
         std::string value = c->getValueString();
@@ -318,14 +318,14 @@ namespace XML_BaseDataLinkInOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataLinkInOut>(&load);
-        XMLSaveFactory::add<core::BaseDataLinkInOut>(&save);
-        XMLConnectFactory::add<core::BaseDataLinkInOut>(&connect_link<core::BaseDataLinkInOut>);
+        TreeIOLoadFactory::add<core::BaseDataLinkInOut>(&load);
+        TreeIOSaveFactory::add<core::BaseDataLinkInOut>(&save);
+        TreeIOConnectFactory::add<core::BaseDataLinkInOut>(&connect_link<core::BaseDataLinkInOut>);
     }
 
 }
 
-namespace XML_BaseSignalOut {
+namespace TreeIO_BaseSignalOut {
 
     static bool save(core::BaseSignalOut* c, TreeElement * component) {
         std::string link;
@@ -359,7 +359,7 @@ namespace XML_BaseSignalOut {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -369,13 +369,13 @@ namespace XML_BaseSignalOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseSignalOut>(&load);
-        XMLSaveFactory::add<core::BaseSignalOut>(&save);
+        TreeIOLoadFactory::add<core::BaseSignalOut>(&load);
+        TreeIOSaveFactory::add<core::BaseSignalOut>(&save);
     }
 
 }
 
-namespace XML_BaseDataListInput {
+namespace TreeIO_BaseDataListInput {
 
     static bool save(core::BaseDataListInput* c, TreeElement * component) {
         std::string link;
@@ -424,7 +424,7 @@ namespace XML_BaseDataListInput {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " - " << t << std::endl;
         }
 
@@ -434,13 +434,13 @@ namespace XML_BaseDataListInput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataListInput>(&load);
-        XMLSaveFactory::add<core::BaseDataListInput>(&save);
-        XMLConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
+        TreeIOLoadFactory::add<core::BaseDataListInput>(&load);
+        TreeIOSaveFactory::add<core::BaseDataListInput>(&save);
+        TreeIOConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
     }
 }
 
-namespace XML_BaseDataListOutput {
+namespace TreeIO_BaseDataListOutput {
 
     static bool save(core::BaseDataListOutput* c, TreeElement * component) {
         std::string link;
@@ -489,7 +489,7 @@ namespace XML_BaseDataListOutput {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " - " << t << std::endl;
         }
 
@@ -499,13 +499,13 @@ namespace XML_BaseDataListOutput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataListOutput>(&load);
-        XMLSaveFactory::add<core::BaseDataListOutput>(&save);
-        XMLConnectFactory::add<core::BaseDataListOutput>(&connect_link<core::BaseDataListOutput>);
+        TreeIOLoadFactory::add<core::BaseDataListOutput>(&load);
+        TreeIOSaveFactory::add<core::BaseDataListOutput>(&save);
+        TreeIOConnectFactory::add<core::BaseDataListOutput>(&connect_link<core::BaseDataListOutput>);
     }
 }
 
-namespace XML_BaseDataOut {
+namespace TreeIO_BaseDataOut {
 
     static bool save(core::BaseDataOut * c, TreeElement * component) {
         std::string link;
@@ -545,22 +545,22 @@ namespace XML_BaseDataOut {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[XMLLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
-        return XML_BaseData::load(c,component);
+        return TreeIO_BaseData::load(c,component);
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataOut>(&load);
-        XMLSaveFactory::add<core::BaseDataOut>(&save);
+        TreeIOLoadFactory::add<core::BaseDataOut>(&load);
+        TreeIOSaveFactory::add<core::BaseDataOut>(&save);
     }
 
 }
 
-namespace XML_InputProxy {
+namespace TreeIO_InputProxy {
 
    // static bool save(core::InputProxy * c, TreeElement * component) {
    //     std::string link;
@@ -568,40 +568,40 @@ namespace XML_InputProxy {
    //     BaseConnectionLoading::appendPathToOutput(c->getConnectable(),c->getNodeContext(),c->getConnectable()->getLinked());
 
    //     // component->addAttribute(c->getName(),)
-   //     // return XML_BaseData::save(c,component);
+   //     // return TreeIO_BaseData::save(c,component);
    //     return true;
    // }
 
    // static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-   //     // return XML_BaseData::load(c,component);
+   //     // return TreeIO_BaseData::load(c,component);
    //     return true;
    // }
 
    //  static void initPlugin(void) __attribute__((constructor));
    //  static void initPlugin(void) {
-   //     XMLLoadFactory::add<core::InputProxy>(&load);
-   //     XMLSaveFactory::add<core::InputProxy>(&save);
+   //     TreeIOLoadFactory::add<core::InputProxy>(&load);
+   //     TreeIOSaveFactory::add<core::InputProxy>(&save);
    //  }
 
 }
 
-namespace XML_OutputProxy {
+namespace TreeIO_OutputProxy {
 
 //    static bool save(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
 //        // component->addAttribute(c->getName(),)
-//        // return XML_BaseData::save(c,component);
+//        // return TreeIO_BaseData::save(c,component);
 //        return true;
 //    }
 
 //    static bool load(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
-//        // return XML_BaseData::load(c,component);
+//        // return TreeIO_BaseData::load(c,component);
 //        return true;
 //    }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-//        XMLLoadFactory::add<core::OutputProxy>(&load);
-//        XMLSaveFactory::add<core::OutputProxy>(&save);
+//        TreeIOLoadFactory::add<core::OutputProxy>(&load);
+//        TreeIOSaveFactory::add<core::OutputProxy>(&save);
     }
 
 }

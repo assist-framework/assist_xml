@@ -2,12 +2,12 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/model/BaseData.h>
-#include <assist/xml/XMLFactory.h>
-#include <assist/xml/SaveStatus.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/SaveStatus.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseData {
+namespace TreeIO_BaseData {
 
     bool save(core::BaseData * c, TreeElement * component) {
         std::string value = c->getValueString();
@@ -30,7 +30,7 @@ namespace XML_BaseData {
     bool load(core::BaseData * c, TreeElement * parent) {
         auto attr = parent->Attribute(c->getName());
         if (! attr) {
-            std::cerr << "XML " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
+            std::cerr << "[TreeIO] " << parent->Value() << " has no BaseData attribute " << c->getName() << std::endl;
             return false;
         }
 
@@ -38,7 +38,7 @@ namespace XML_BaseData {
 
         if (value.size()) {
             if (value[0] == '~' && dynamic_cast<core::BaseDataOut*>(c)) {
-                std::cerr << "[XMLLoader] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
+                std::cerr << "[TreeIOLoader] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
                 return false;
             }
         }
@@ -55,26 +55,26 @@ namespace XML_BaseData {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseData>(&load);
-        XMLSaveFactory::add<core::BaseData>(&save);
+        TreeIOLoadFactory::add<core::BaseData>(&load);
+        TreeIOSaveFactory::add<core::BaseData>(&save);
     }
 
 }
 
-namespace XML_BaseParams {
+namespace TreeIO_BaseParams {
 
     bool save(core::BaseDataSignal * c, TreeElement * component) {
-        return XML_BaseData::save(c,component);
+        return TreeIO_BaseData::save(c,component);
     }
 
     bool load(core::BaseDataSignal * c, TreeElement * parent) {
-        return XML_BaseData::load(c,parent);
+        return TreeIO_BaseData::load(c,parent);
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataSignal>(&load);
-        XMLSaveFactory::add<core::BaseDataSignal>(&save);
+        TreeIOLoadFactory::add<core::BaseDataSignal>(&load);
+        TreeIOSaveFactory::add<core::BaseDataSignal>(&save);
     }
 
 }

@@ -4,6 +4,8 @@ project(assist_xml)
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
+add_subdirectory(tinyXML)
+
 include_directories(src/)
 
 file(GLOB_RECURSE HEADER_FILES
@@ -16,11 +18,12 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
+find_package(assist_treeio REQUIRED)
 find_package(tinyXML REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
-target_link_libraries(${PROJECT_NAME} assist_core tinyXML)
+target_link_libraries(${PROJECT_NAME} assist_core assist_treeio tinyXML)
 
 assist_create_plugin(${PROJECT_NAME})
 

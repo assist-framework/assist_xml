@@ -1,15 +1,14 @@
 #pragma once
 
 #include <assist/core/model/BaseData.h>
-#include <assist/xml/XMLFactory.h>
-#include <assist/xml/XML_BaseNode.h>
-#include <assist/xml/XML_ConnectionLoading.h>
-#include <assist/xml/SaveStatus.h>
+#include <assist/treeio/TreeIOFactory.h>
+#include <assist/treeio/binding/TreeIO_BaseNode.h>
+#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
+#include <assist/treeio/SaveStatus.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
-namespace XML_BaseDataNode {
-
+namespace TreeIO_BaseDataNode {
 
     std::string save_value(core::BaseData * c) {
         std::string value = c->getValueString();
@@ -71,7 +70,7 @@ namespace XML_BaseDataNode {
 
         data->bind(c);
 
-        return XML_ParamsContainer::save(c,data);
+        return TreeIO_ParamsContainer::save(c,data);
     }
 
     core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
@@ -101,10 +100,10 @@ namespace XML_BaseDataNode {
             }
         }
 
-        XML_ParamsContainer::load(data,parent);
+        TreeIO_ParamsContainer::load(data,parent);
 
         for (auto attr : parent->attributes()) {
-            std::cerr << "[XMLLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << attr->Value() << std::endl;
+            std::cerr << "[TreeIOLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << attr->Value() << std::endl;
         }
 
         parent->bind(data);
@@ -132,9 +131,9 @@ namespace XML_BaseDataNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        XMLLoadFactory::add<core::BaseDataNode>(&load);
-        XMLSaveFactory::add<core::BaseDataNode>(&save);
-        XMLConnectFactory::add<core::BaseDataNode>(&connect);
+        TreeIOLoadFactory::add<core::BaseDataNode>(&load);
+        TreeIOSaveFactory::add<core::BaseDataNode>(&save);
+        TreeIOConnectFactory::add<core::BaseDataNode>(&connect);
     }
 }
 

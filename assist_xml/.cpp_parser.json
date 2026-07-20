@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;tinyXML",
+    "dependencies": "assist_core;assist_treeio;tinyXML",
     "module": "assist_xml",
     "sources": {
         "src/assist/xml/SaveStatus.h": {
@@ -290,89 +290,23 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "f294e59df93178af",
+            "file_hash": "482167b3119c5fd3",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
             "classes": {
-                "Loader": {
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "name(n)",
-                                "load_func(l)",
-                                "save_func(s)",
-                                "sufix(suf)",
-                                "hide_file(hide)",
-                                "loaded_root(NULL)",
-                                "m_incremental_save(i)"
-                            ]
-                        }
-                    ],
-                    "internal-class": "XmlLoader",
-                    "members": {
-                        "hide_file": "bool",
-                        "load_func": "LoadFunction",
-                        "loaded_root": "RootTreeElement::SPtr",
-                        "m_incremental_save": "bool",
-                        "name": "std::string",
-                        "save_func": "SaveFunction",
-                        "sufix": "std::string"
-                    },
-                    "methods": [
-                        "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
-                        "RootTreeElement::SPtr internal_load(const std::string & scene)",
-                        "RootTreeElement::SPtr internal_save() const",
-                        "bool load(const std::string & scene)",
-                        "bool save(const std::string & scene)",
-                        "std::string normalize(const std::string& fn) const",
-                        "RootTreeElement::SPtr getLoaded() const",
-                        "std::string & getName() const",
-                        "bool & get_incremental_save() const",
-                        "bool store_in_assist(RootTreeElement::SPtr root)"
-                    ],
-                    "namespace": "assist::xml"
-                },
                 "XmlLoader": {
                     "bases": [
-                        "core::InternalData"
-                    ],
-                    "members": {
-                        "hide_file": "bool",
-                        "load_func": "LoadFunction",
-                        "loaded_root": "RootTreeElement::SPtr",
-                        "m_incremental_save": "bool",
-                        "m_loaders": "std::vector<Loader>",
-                        "name": "std::string",
-                        "save_func": "SaveFunction",
-                        "sufix": "std::string"
-                    },
-                    "methods": [
-                        "Loader(const std::string & n,LoadFunction l,SaveFunction s,bool hide,const std::string & suf,bool i)",
-                        "RootTreeElement::SPtr internal_load(const std::string & scene)",
-                        "RootTreeElement::SPtr internal_save() const",
-                        "bool load(const std::string & scene)",
-                        "bool save(const std::string & scene)",
-                        "std::string normalize(const std::string& fn) const",
-                        "RootTreeElement::SPtr getLoaded() const",
-                        "std::string & getName() const",
-                        "bool & get_incremental_save() const",
-                        "bool store_in_assist(RootTreeElement::SPtr root)",
-                        "bool load_document(const std::string & scene)",
-                        "bool save_document(const std::string & scene)",
-                        "Loader * add_loader(const std::string & name,LoadFunction l,SaveFunction s,const std::string & suf,bool hide,bool i)",
-                        "std::vector<Loader> & getLoaders()",
-                        "Loader * getLoader(const std::string & name)"
+                        "treeio::TreeIOParser"
                     ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "c777781bb59d75",
+            "file_hash": "60ef6fd8bf2d59f",
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {
-            "file_hash": "d9d91c2133b7112d",
+            "file_hash": "ad34922d2ae67924",
             "include_path": "initPlugin.cpp"
         }
     }
