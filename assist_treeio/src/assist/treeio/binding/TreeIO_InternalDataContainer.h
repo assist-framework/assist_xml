@@ -50,7 +50,7 @@ namespace TreeIO_InternalDataContainer {
 
             //Delete TreeIO component: avoids saving it twice afterwards
             for (unsigned i=0;i<to_remove.size();i++)
-                 m_loadedElements->delChild(to_remove[i]);
+                m_loadedElements->delChild(to_remove[i]);
 
         }
 

@@ -23,6 +23,8 @@ public:
 class TreeIOParser {
 public:
 
+    virtual ~TreeIOParser() {}
+
     virtual RootTreeElement::SPtr parse(std::istream& in) = 0;
 
     virtual bool write(std::ostream& ss,const RootTreeElement * elmt) = 0;
