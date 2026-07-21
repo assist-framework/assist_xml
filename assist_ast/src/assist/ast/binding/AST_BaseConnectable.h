@@ -1,12 +1,11 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/model/BaseLinks.h>
-#include <assist/treeio/binding/TreeIO_BaseParams.h>
-#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
+#include <assist/ast/binding/AST_BaseParams.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 static bool addToMultiplex(core::InputProxy * proxy,const std::string & name) {
     if (auto c = dynamic_cast<core::TaskInput_BaseConnectable*>(proxy->getConnectable())) {
@@ -60,55 +59,6 @@ static bool addToMultiplex(core::OutputProxy * proxy,const std::string & name) {
     return false;
 }
 
-std::vector<std::string> read_links(core::BaseConnectable * c,core::ContainerContext * ctx, RootTreeElement * root, const std::vector<std::string> & tokens) {
-    std::vector<std::string> res;
-
-    for (auto str : tokens) {
-        if (str.starts_with(BaseConnectionLoading::linkStr())) {
-            root->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,ctx,str)));
-        } else {
-            res.push_back(str);
-        }
-    }
-
-    return res;
-}
-
-template<class T>
-std::vector<std::string> export_connectable(T * c, core::BaseNodeContext* ctx, const std::vector<std::string> & tokens) {
-    const std::string inProx = "#in:";
-    const std::string outProx = "#out:";
-    const std::string inMPlex = "}in:";
-    const std::string outMPlex = "}out:";
-
-    std::vector<std::string> res;
-    for (auto str : tokens) {
-        if (str.starts_with(inProx)) {
-            auto name = str.substr(inProx.size());
-            if (! c->exportInputToContext(ctx,name)) res.push_back(str);
-        } else if (str.starts_with(outProx)) {
-            auto name = str.substr(outProx.size());
-            if (! c->exportOutputToContext(ctx,name)) res.push_back(str);
-        } else if (str.starts_with(inMPlex)) {
-            auto name = str.substr(inMPlex.size());
-
-            if (auto prox = c->exportInput()) {
-                if (! addToMultiplex(prox,name)) res.push_back(str);;
-            } else res.push_back(str);
-        } else if (str.starts_with(outMPlex)) {
-            auto name = str.substr(outMPlex.size());
-
-            if (auto prox = c->exportOutput()) {
-                if (! addToMultiplex(prox,name)) res.push_back(str);;
-            } else res.push_back(str);
-        } else {
-            res.push_back(str);
-        }
-    }
-
-    return res;
-}
-
 template<class T>
 static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream  & error) {
     if (auto * data = dynamic_cast<core::DataForceCast*>(c)) {
@@ -126,48 +76,104 @@ static bool connect_link(T * link, core::BaseConnectable * c, std::stringstream 
     return false;
 }
 
-namespace TreeIO_BaseDataLinkIn {
+void save_link(AstAttribute::SPtr attr,core::ContainerContext * ctx, core::BaseConnectable * c) {
+    if (ctx == c->getConnectableOwner()->getContainerContext()) { // spectific case the node is directly in the same context as the group
+        std::string path = AstGetConnectablePathFactory::invoke(c);
+        attr->addConnectionPath(path);
+    } else {
+        auto lca = core::BaseNodeContext::findLCA(ctx,c->getConnectableOwner()->getContainerContext());
+        auto dest_ctx = c->getConnectableOwner()->getContainerContext();
+        while (dest_ctx && dest_ctx->getParent() !=  lca) dest_ctx = dest_ctx->getParent();
 
-    static bool save(core::BaseDataLinkIn* c, TreeElement * component) {
-        std::string link;
+        if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
+            auto p_out = node_ctx->findExportedAsOutput(c);
+            if (p_out) {
+                std::string path = std::string(node_ctx->getName()) + "." + p_out->getName();
+                attr->addConnectionPath(path);
+            }
+        }
+    }
+}
 
-        //Export in context
-        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-            if (auto p = node->findExportedAsInput(c)) {
-                link += std::string("#in:") + p->getName();
+void save_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+    //Export in context
+    if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+        if (auto p = node->findExportedAsInput(c)) {
+            attr->setInProxyExport(p->getName());
 
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}in:") + m->getName();
+            if (auto m = p->getMultiplex()) {
+                attr->addInMultiplexExport(m->getName());
+            }
+        }
+
+        if (auto p = node->findExportedAsOutput(c)) {
+            attr->setOutProxyExport(p->getName());
+
+            if (auto m = p->getMultiplex()) {
+                attr->addOutMultiplexExport(m->getName());
+            }
+        }
+    }
+}
+
+void load_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+    if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
+        if (attr->isInProxyExported()) {
+            auto proxy = c->exportInputToContext(ctx,attr->getInProxyExport());
+            if (! proxy) {
+                std::cerr << "[AST] Cannot export proxy " << c->getName() << " as " <<  attr->getInProxyExport() << std::endl;
+                return;
+            }
+            for (auto m : attr->getInMultiplexExport()) {
+                if (! addToMultiplex(proxy,m)) {
+                    std::cerr << "[AST] cannot add proxy " << proxy->getName() << " to multiplex "<< std::endl;
                 }
             }
         }
 
+        if (attr->isOutProxyExported()) {
+            auto proxy = c->exportOutputToContext(ctx,attr->getOutProxyExport());
+            if (! proxy) {
+                std::cerr << "[AST] Cannot export proxy " << c->getName() << " as " <<  attr->getOutProxyExport() << std::endl;
+                return;
+            }
+            for (auto m : attr->getOutMultiplexExport()) {
+                if (! addToMultiplex(proxy,m)) {
+                    std::cerr << "[AST] cannot add proxy " << proxy->getName() << " to multiplex "<< std::endl;
+                }
+            }
+        }
+    }
+}
+
+namespace AST_BaseDataLinkIn {
+
+    static bool save(core::BaseDataLinkIn* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = AstAttribute::create();
+        save_proxies(c,attr);
+
         if (c->getLinked()) {
             //Connection in context
-            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+            save_link(attr,c->getConnectableOwner()->getContainerContext(),c->getLinked());
         }
 
-        if (! link.empty())
-            component->addAttribute(c->getName(),link)->bind(c);
+        pc->addAttribute(c->getName(),attr);
+        attr->bind(c);
 
         return true;
     }
 
-    static bool load(core::BaseDataLinkIn* c, TreeElement * component) {
-        auto attr = component->Attribute(c->getName());
+    static bool load(core::BaseDataLinkIn* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = pc->getAttribute(c->getName());
         if (! attr) return true;
 
-        std::string value = attr->get();
-
-        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
-        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
-            tokens = export_connectable(c,ctx,tokens);
-
-        if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
-            for (auto t : tokens) std::cerr << " " << t << std::endl;
-        }
+        load_proxies(c,attr);
 
         attr->bind(c);
         return true;
@@ -175,55 +181,42 @@ namespace TreeIO_BaseDataLinkIn {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataLinkIn>(&load);
-        TreeIOSaveFactory::add<core::BaseDataLinkIn>(&save);
-        TreeIOConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
+        AstLoadFactory::add<core::BaseDataLinkIn>(&load);
+        AstSaveFactory::add<core::BaseDataLinkIn>(&save);
+        AstConnectFactory::add<core::BaseDataLinkIn>(&connect_link<core::BaseDataLinkIn>);
     }
 
 }
 
-namespace TreeIO_BaseDataLinkOut {
+namespace AST_BaseDataLinkOut {
 
-    static bool save(core::BaseDataLinkOut* c, TreeElement * component) {
-        std::string link;
+    static bool save(core::BaseDataLinkOut* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
 
-        //Export in context
-        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-            if (auto p = node->findExportedAsOutput(c)) {
-                link += std::string("#out:") + p->getName();
+        auto attr = AstAttribute::create();
 
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}out:") + m->getName();
-                }
-            }
-        }
+        save_proxies(c,attr);
 
         if (c->getLinked()) {
             //Connection in context
-            BaseConnectionLoading::appendPathToInput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+            save_link(attr,c->getConnectableOwner()->getContainerContext(),c->getLinked());
         }
 
-        if (! link.empty())
-            component->addAttribute(c->getName(),link)->bind(c);
+        pc->addAttribute(c->getName(),attr);
+        attr->bind(c);
 
         return true;
     }
 
-    static bool load(core::BaseDataLinkOut* c, TreeElement * component) {
-        auto attr = component->Attribute(c->getName());
+    static bool load(core::BaseDataLinkOut* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = pc->getAttribute(c->getName());
         if (! attr) return true;
 
-        std::string value = attr->get();
-
-        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
-        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
-            tokens = export_connectable(c,ctx,tokens);
-
-        if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
-            for (auto t : tokens) std::cerr << " " << t << std::endl;
-        }
+        load_proxies(c,attr);
 
         attr->bind(c);
         return true;
@@ -231,20 +224,20 @@ namespace TreeIO_BaseDataLinkOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataLinkOut>(&load);
-        TreeIOSaveFactory::add<core::BaseDataLinkOut>(&save);
-        TreeIOConnectFactory::add<core::BaseDataLinkOut>(&connect_link<core::BaseDataLinkOut>);
+        AstLoadFactory::add<core::BaseDataLinkOut>(&load);
+        AstSaveFactory::add<core::BaseDataLinkOut>(&save);
+        AstConnectFactory::add<core::BaseDataLinkOut>(&connect_link<core::BaseDataLinkOut>);
     }
 
 }
 
-namespace TreeIO_BaseDataLinkInOut {
+namespace AST_BaseDataLinkInOut {
 
     std::string save_value(core::BaseData * c) {
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return "";
 
-        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
+        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";
@@ -254,7 +247,7 @@ namespace TreeIO_BaseDataLinkInOut {
         return value;
     }
 
-    static bool save(core::BaseDataLinkInOut* c, TreeElement * component) {
+    static bool save(core::BaseDataLinkInOut* c, AstElement * component) {
         std::string link = c->getLinked() ? "" : save_value(c);
 
         //Export in context
@@ -289,7 +282,7 @@ namespace TreeIO_BaseDataLinkInOut {
         return true;
     }
 
-    static bool load(core::BaseDataLinkInOut* c, TreeElement * component) {
+    static bool load(core::BaseDataLinkInOut* c, AstElement * component) {
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
@@ -318,16 +311,16 @@ namespace TreeIO_BaseDataLinkInOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataLinkInOut>(&load);
-        TreeIOSaveFactory::add<core::BaseDataLinkInOut>(&save);
-        TreeIOConnectFactory::add<core::BaseDataLinkInOut>(&connect_link<core::BaseDataLinkInOut>);
+        AstLoadFactory::add<core::BaseDataLinkInOut>(&load);
+        AstSaveFactory::add<core::BaseDataLinkInOut>(&save);
+        AstConnectFactory::add<core::BaseDataLinkInOut>(&connect_link<core::BaseDataLinkInOut>);
     }
 
 }
 
-namespace TreeIO_BaseSignalOut {
+namespace AST_BaseSignalOut {
 
-    static bool save(core::BaseSignalOut* c, TreeElement * component) {
+    static bool save(core::BaseSignalOut* c, AstElement * component) {
         std::string link;
 
         //Export in context
@@ -348,7 +341,7 @@ namespace TreeIO_BaseSignalOut {
         return true;
     }
 
-    static bool load(core::BaseSignalOut* c, TreeElement * component) {
+    static bool load(core::BaseSignalOut* c, AstElement * component) {
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
@@ -369,15 +362,15 @@ namespace TreeIO_BaseSignalOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseSignalOut>(&load);
-        TreeIOSaveFactory::add<core::BaseSignalOut>(&save);
+        AstLoadFactory::add<core::BaseSignalOut>(&load);
+        AstSaveFactory::add<core::BaseSignalOut>(&save);
     }
 
 }
 
-namespace TreeIO_BaseDataListInput {
+namespace AST_BaseDataListInput {
 
-    static bool save(core::BaseDataListInput* c, TreeElement * component) {
+    static bool save(core::BaseDataListInput* c, AstElement * component) {
         std::string link;
 
         //Export in context
@@ -403,7 +396,7 @@ namespace TreeIO_BaseDataListInput {
         return true;
     }
 
-    static bool load(core::BaseDataListInput* c, TreeElement * component) {
+    static bool load(core::BaseDataListInput* c, AstElement * component) {
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
@@ -434,15 +427,15 @@ namespace TreeIO_BaseDataListInput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataListInput>(&load);
-        TreeIOSaveFactory::add<core::BaseDataListInput>(&save);
-        TreeIOConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
+        AstLoadFactory::add<core::BaseDataListInput>(&load);
+        AstSaveFactory::add<core::BaseDataListInput>(&save);
+        AstConnectFactory::add<core::BaseDataListInput>(&connect_link<core::BaseDataListInput>);
     }
 }
 
-namespace TreeIO_BaseDataListOutput {
+namespace AST_BaseDataListOutput {
 
-    static bool save(core::BaseDataListOutput* c, TreeElement * component) {
+    static bool save(core::BaseDataListOutput* c, AstElement * component) {
         std::string link;
 
         //Export in context
@@ -468,7 +461,7 @@ namespace TreeIO_BaseDataListOutput {
         return true;
     }
 
-    static bool load(core::BaseDataListOutput* c, TreeElement * component) {
+    static bool load(core::BaseDataListOutput* c, AstElement * component) {
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
@@ -499,15 +492,15 @@ namespace TreeIO_BaseDataListOutput {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataListOutput>(&load);
-        TreeIOSaveFactory::add<core::BaseDataListOutput>(&save);
-        TreeIOConnectFactory::add<core::BaseDataListOutput>(&connect_link<core::BaseDataListOutput>);
+        AstLoadFactory::add<core::BaseDataListOutput>(&load);
+        AstSaveFactory::add<core::BaseDataListOutput>(&save);
+        AstConnectFactory::add<core::BaseDataListOutput>(&connect_link<core::BaseDataListOutput>);
     }
 }
 
-namespace TreeIO_BaseDataOut {
+namespace AST_BaseDataOut {
 
-    static bool save(core::BaseDataOut * c, TreeElement * component) {
+    static bool save(core::BaseDataOut * c, AstElement * component) {
         std::string link;
 
         //Export in context
@@ -522,7 +515,7 @@ namespace TreeIO_BaseDataOut {
             }
         }
 
-        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
+        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
             if (s->getMode() == SaveStatus::MODE_FORCE_SAVE) {
                 link += c->getValueString();
             }
@@ -534,7 +527,7 @@ namespace TreeIO_BaseDataOut {
         return true;
     }
 
-    static bool load(core::BaseDataOut * c, TreeElement * component) {
+    static bool load(core::BaseDataOut * c, AstElement * component) {
         auto attr = component->Attribute(c->getName());
         if (! attr) return true;
 
@@ -554,54 +547,8 @@ namespace TreeIO_BaseDataOut {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataOut>(&load);
-        TreeIOSaveFactory::add<core::BaseDataOut>(&save);
-    }
-
-}
-
-namespace TreeIO_InputProxy {
-
-   // static bool save(core::InputProxy * c, TreeElement * component) {
-   //     std::string link;
-
-   //     BaseConnectionLoading::appendPathToOutput(c->getConnectable(),c->getNodeContext(),c->getConnectable()->getLinked());
-
-   //     // component->addAttribute(c->getName(),)
-   //     // return TreeIO_BaseData::save(c,component);
-   //     return true;
-   // }
-
-   // static bool load(core::InputProxy * /*c*/, TreeElement * /*component*/) {
-   //     // return TreeIO_BaseData::load(c,component);
-   //     return true;
-   // }
-
-   //  static void initPlugin(void) __attribute__((constructor));
-   //  static void initPlugin(void) {
-   //     TreeIOLoadFactory::add<core::InputProxy>(&load);
-   //     TreeIOSaveFactory::add<core::InputProxy>(&save);
-   //  }
-
-}
-
-namespace TreeIO_OutputProxy {
-
-//    static bool save(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
-//        // component->addAttribute(c->getName(),)
-//        // return TreeIO_BaseData::save(c,component);
-//        return true;
-//    }
-
-//    static bool load(core::OutputProxy * /*c*/, TreeElement * /*component*/) {
-//        // return TreeIO_BaseData::load(c,component);
-//        return true;
-//    }
-
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-//        TreeIOLoadFactory::add<core::OutputProxy>(&load);
-//        TreeIOSaveFactory::add<core::OutputProxy>(&save);
+        AstLoadFactory::add<core::BaseDataOut>(&load);
+        AstSaveFactory::add<core::BaseDataOut>(&save);
     }
 
 }

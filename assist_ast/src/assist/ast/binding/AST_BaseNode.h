@@ -2,17 +2,17 @@
 
 #include <assist/core/model/nodes/BaseNode.h>
 #include <assist/core/model/nodes/BlockNode.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <iostream>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <assist/core/model/Context.h>
-#include <assist/treeio/binding/TreeIO_BaseLocalTasks.h>
-#include <assist/treeio/binding/TreeIO_Container.h>
+#include <assist/ast/binding/AST_BaseLocalTasks.h>
+#include <assist/ast/binding/AST_Container.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_BaseNode {
+namespace AST_BaseNode {
 
     static std::map<std::string,std::set<std::string> > get_avail_template_namespace(const std::string & classname) {
         std::map<std::string,std::set<std::string> > res;
@@ -26,7 +26,7 @@ namespace TreeIO_BaseNode {
         return res;
     }
 
-    static void save_namespace(core::BaseNode * node, TreeElement * data,const std::set<std::string> & avail_namespace) {
+    static void save_namespace(core::BaseNode * node, AstElement * data,const std::set<std::string> & avail_namespace) {
         if (avail_namespace.size() == 1) {
             auto namespace_fac = *avail_namespace.cbegin();
 
@@ -45,7 +45,7 @@ namespace TreeIO_BaseNode {
         }
     }
 
-    static void save_template_namespace(core::BaseNode * node, TreeElement * data) {
+    static void save_template_namespace(core::BaseNode * node, AstElement * data) {
         auto avail_templates_namespace = get_avail_template_namespace(node->getClassName());
 
         if (avail_templates_namespace.size() == 1) {
@@ -72,19 +72,19 @@ namespace TreeIO_BaseNode {
         }
     }
 
-    static bool save(core::BaseNode * node, TreeElement * parent) {
+    static bool save(core::BaseNode * node, AstElement * parent) {
         save_template_namespace(node,parent);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
-            TreeIO_ParamsContainer::save(pc,parent);
+            AST_ParamsContainer::save(pc,parent);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            TreeIO_BaseLinkContainer::save(lc,parent);
+            AST_BaseLinkContainer::save(lc,parent);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(node)) {
-            TreeIO_TaskContainer::save(tc,parent);
+            AST_TaskContainer::save(tc,parent);
         }
 
         parent->bind(node);
@@ -92,20 +92,20 @@ namespace TreeIO_BaseNode {
     }
 
 
-    static bool load(core::BaseNode * node, TreeElement * parent) {
+    static bool load(core::BaseNode * node, AstElement * parent) {
         if (auto a = parent->Attribute("namespace")) a->bind(node);
         if (auto a = parent->Attribute("template")) a->bind(node);
 
         if (auto pc = dynamic_cast<core::ParamsContainer*>(node)) {
-            TreeIO_ParamsContainer::load(pc,parent);
+            AST_ParamsContainer::load(pc,parent);
         }
 
         if (auto lc = dynamic_cast<core::BaseLinkContainer*>(node)) {
-            TreeIO_BaseLinkContainer::load(lc,parent);
+            AST_BaseLinkContainer::load(lc,parent);
         }
 
         if (auto tc = dynamic_cast<core::TaskContainer*>(node)) {
-            TreeIO_TaskContainer::load(tc,parent);
+            AST_TaskContainer::load(tc,parent);
         }
 
         for (auto attr : parent->attributes()) {
@@ -118,8 +118,8 @@ namespace TreeIO_BaseNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseNode>(&load);
-        TreeIOSaveFactory::add<core::BaseNode>(&save);
+        AstLoadFactory::add<core::BaseNode>(&load);
+        AstSaveFactory::add<core::BaseNode>(&save);
     }
 }
 
@@ -155,18 +155,18 @@ namespace TreeIO_BaseNode {
 
 namespace TreeIO_SimpleTaskNode {
 
-    bool save(core::SimpleTaskNode* c, TreeElement * component) {
-        return TreeIO_BaseNode::save(c,component);
+    bool save(core::SimpleTaskNode* c, AstElement * component) {
+        return AST_BaseNode::save(c,component);
     }
 
-    bool load(core::SimpleTaskNode * c, TreeElement * component) {
-        return TreeIO_BaseNode::load(c,component);
+    bool load(core::SimpleTaskNode * c, AstElement * component) {
+        return AST_BaseNode::load(c,component);
     }
 
    static void initPlugin(void) __attribute__((constructor));
    static void initPlugin(void) {
-       TreeIOLoadFactory::add<core::SimpleTaskNode>(&load);
-       TreeIOSaveFactory::add<core::SimpleTaskNode>(&save);
+       AstLoadFactory::add<core::SimpleTaskNode>(&load);
+       AstSaveFactory::add<core::SimpleTaskNode>(&save);
    }
 
 }

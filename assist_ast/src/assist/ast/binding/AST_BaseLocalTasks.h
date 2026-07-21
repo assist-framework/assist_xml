@@ -1,49 +1,48 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
-#include <assist/treeio/binding/TreeIO_BaseNode.h>
-#include <assist/treeio/binding/TreeIO_BaseParams.h>
-#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
-#include <assist/treeio/binding/TreeIO_BaseConnectable.h>
+#include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/ast/binding/AST_BaseParams.h>
+#include <assist/ast/binding/AST_BaseConnectable.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_BaseTaskRequirement {
+namespace AST_BaseTaskRequirement {
 
     //default nothing to do...
-    static bool save(core::BaseTaskRequirement * /*c*/, TreeElement * ) { return true; }
-    static bool load(core::BaseTaskRequirement * /*c*/, TreeElement * ) { return true; }
+    static bool save(core::BaseTaskRequirement * /*c*/, AstElement * ) { return true; }
+    static bool load(core::BaseTaskRequirement * /*c*/, AstElement * ) { return true; }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseTaskRequirement>(&load);
-        TreeIOSaveFactory::add<core::BaseTaskRequirement>(&save);
+        AstLoadFactory::add<core::BaseTaskRequirement>(&load);
+        AstSaveFactory::add<core::BaseTaskRequirement>(&save);
     }
 }
 
 
 
-namespace TreeIO_BaseTaskInput {
+namespace AST_BaseTaskInput {
 
     //default nothing to do
-    static bool save(core::BaseTaskInput* /*c*/, TreeElement * ) { return true; }
-    static bool load(core::BaseTaskInput * , TreeElement * ) { return true; }
+    static bool save(core::BaseTaskInput* /*c*/, AstElement * ) { return true; }
+    static bool load(core::BaseTaskInput * , AstElement * ) { return true; }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseTaskInput>(&load);
-        TreeIOSaveFactory::add<core::BaseTaskInput>(&save);
+        AstLoadFactory::add<core::BaseTaskInput>(&load);
+        AstSaveFactory::add<core::BaseTaskInput>(&save);
     }
 }
 
-namespace TreeIO_TaskInput_BaseConnectable {
+namespace AST_TaskInput_BaseConnectable {
 
-    bool save(core::TaskInput_BaseConnectable* c, TreeElement * elmt) {
+    bool save(core::TaskInput_BaseConnectable* c, AstElement * elmt) {
         if (c == NULL) return false;
 
         std::string link;
@@ -78,7 +77,7 @@ namespace TreeIO_TaskInput_BaseConnectable {
         return true;
     }
 
-    bool load(core::TaskInput_BaseConnectable * c, TreeElement * component) {
+    bool load(core::TaskInput_BaseConnectable * c, AstElement * component) {
         // if (c == NULL) return false;
 
         // auto attr = component->Attribute(c->getName());
@@ -150,38 +149,38 @@ namespace TreeIO_TaskInput_BaseConnectable {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
-        TreeIOSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
-        TreeIOConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
+        AstLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
+        AstSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
+        AstConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
     }
 }
 
 namespace TreeIO_BaseLocalTask {
 
-   bool save(core::BaseLocalTask* c, TreeElement * component) {
+   bool save(core::BaseLocalTask* c, AstElement * component) {
        // if (auto n = dynamic_cast<core::SimpleTaskNode*>(c)) {
        //     TreeIO_BaseNode::save(c,component);
        //     return;
        // }
 
        for (unsigned i=0;i<c->get_requirements().size();i++) {
-           TreeIOSaveFactory::invoke(c->get_requirements()[i],component);
+           AstSaveFactory::invoke(c->get_requirements()[i],component);
        }
 
        for (auto in : c->get_inputs()) {
-           TreeIOSaveFactory::invoke(in,component);
+           AstSaveFactory::invoke(in,component);
        }
 
        return true;
    }
 
-   bool load(core::BaseLocalTask * c, TreeElement * component) {
+   bool load(core::BaseLocalTask * c, AstElement * component) {
        // for (unsigned i=0;i<c->get_requirements().size();i++) {
        //     TreeIOLoadFactory::invoke(c->get_requirements()[i],component);
        // }
 
        for (auto in : c->get_inputs()) {
-           TreeIOLoadFactory::invoke(in,component);
+           AstLoadFactory::invoke(in,component);
        }
 
        return true;
@@ -189,8 +188,8 @@ namespace TreeIO_BaseLocalTask {
 
    // static void initPlugin(void) __attribute__((constructor));
    // static void initPlugin(void) {
-   //     TreeIOLoadFactory::add<core::BaseLocalTask>(&load);
-   //     TreeIOSaveFactory::add<core::BaseLocalTask>(&save);
+   //     AstLoadFactory::add<core::BaseLocalTask>(&load);
+   //     AstSaveFactory::add<core::BaseLocalTask>(&save);
    // }
 }
 

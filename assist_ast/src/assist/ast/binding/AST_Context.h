@@ -1,21 +1,21 @@
 #pragma once
 
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/model/nodes/BlockNode.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_Context {
+namespace AST_Context {
 
     void write_proxy_connection_set(core::BaseNodeContext * group, core::InputProxy * p, std::unordered_set<std::string> & connections) {
         for (auto c : p->getConnectable()->connectedTo()) {
             auto dest_ctx = c->getConnectableOwner()->getContainerContext();
 
             if (dest_ctx == group->getParent()) { // spectific case the node is directly in the same context as the group
-                connections.insert(BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(c));
+                connections.insert(BaseConnectionLoading::linkStr() + AstGetConnectablePathFactory::invoke(c));
             } else {
                 auto lca = core::BaseNodeContext::findLCA(group,dest_ctx);
                 if (lca != group->getParent()) continue;
@@ -50,7 +50,7 @@ namespace TreeIO_Context {
         }
     }
 
-    void write_proxy_connection(core::BaseNodeContext * group, TreeElement * child,core::InputProxy * p) {
+    void write_proxy_connection(core::BaseNodeContext * group, AstElement * child,core::InputProxy * p) {
         if (p->isMultiplex()) return;
 
         std::unordered_set<std::string> links;
@@ -67,7 +67,7 @@ namespace TreeIO_Context {
         }
     }
 
-    void write_proxy_connection(core::BaseNodeContext * group, TreeElement * child,core::OutputProxy * p) {
+    void write_proxy_connection(core::BaseNodeContext * group, AstElement * child,core::OutputProxy * p) {
         if (p->isMultiplex()) return;
 
         std::unordered_set<std::string> links;
@@ -85,7 +85,7 @@ namespace TreeIO_Context {
     }
 
 
-    void write_mplex_connection(core::BaseNodeContext * group, TreeElement * child,core::BaseMultiplexorLinkInputAccessor * m) {
+    void write_mplex_connection(core::BaseNodeContext * group, AstElement * child,core::BaseMultiplexorLinkInputAccessor * m) {
         std::unordered_set<std::string> links;
 
         for (auto p : group->inputProxies()) {
@@ -104,7 +104,7 @@ namespace TreeIO_Context {
         }
     }
 
-    void write_mplex_connection(core::BaseNodeContext * group, TreeElement * child,core::BaseMultiplexorSignalInputAccessor * m) {
+    void write_mplex_connection(core::BaseNodeContext * group, AstElement * child,core::BaseMultiplexorSignalInputAccessor * m) {
         std::unordered_set<std::string> links;
 
         for (auto p : group->inputProxies()) {
@@ -123,7 +123,7 @@ namespace TreeIO_Context {
         }
     }
 
-    void write_mplex_connection(core::BaseNodeContext * group, TreeElement * child,core::BaseMultiplexorLinkOutputAccessor * m) {
+    void write_mplex_connection(core::BaseNodeContext * group, AstElement * child,core::BaseMultiplexorLinkOutputAccessor * m) {
         std::unordered_set<std::string> links;
 
         for (auto p : group->outputProxies()) {
@@ -142,7 +142,7 @@ namespace TreeIO_Context {
         }
     }
 
-    void write_mplex_connection(core::BaseNodeContext * group, TreeElement * child,core::BaseMultiplexorSignalOutputAccessor * m) {
+    void write_mplex_connection(core::BaseNodeContext * group, AstElement * child,core::BaseMultiplexorSignalOutputAccessor * m) {
         std::unordered_set<std::string> links;
 
         for (auto p : group->outputProxies()) {
@@ -162,7 +162,7 @@ namespace TreeIO_Context {
     }
 
 
-    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, RootTreeElement * root, AttributeElement * attr) {
+    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, RootAstElement * root, AttributeElement * attr) {
         if (attr == NULL) return;
 
         std::string value = attr->get();
@@ -181,7 +181,7 @@ namespace TreeIO_Context {
         attr->bind(p);
     }
 
-    static bool save(core::Context * c, TreeElement * root) {
+    static bool save(core::Context * c, AstElement * root) {
     //    TreeElement * root = TreeElement::create("Node");
 
         std::set<std::string> plugins;
@@ -235,10 +235,10 @@ namespace TreeIO_Context {
 
        c->moveNode(dataNode);
 
-       TreeIOLoadFactory::invoke(dataNode,e);
+       AstLoadFactory::invoke(dataNode,e);
     }
 
-    static void load_node(core::ContainerContext * c, TreeElement * e) {
+    static void load_node(core::ContainerContext * c, AstElement * e) {
        assist::core::BaseObjectDescription arg;
 
        arg.className = e->Value();
@@ -254,10 +254,10 @@ namespace TreeIO_Context {
 
        c->moveNode(obj);
 
-       TreeIOLoadFactory::invoke(obj,e);
+       AstLoadFactory::invoke(obj,e);
     }
 
-    static bool load(core::Context * c, TreeElement * rootElement) {
+    static bool load(core::Context * c, AstElement * rootElement) {
         //load plugins
         for (auto e : rootElement->childs()) {
            if (e->Value() != std::string("RequiredPlugin")) continue;
@@ -295,8 +295,8 @@ namespace TreeIO_Context {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::Context>(&load);
-        TreeIOSaveFactory::add<core::Context>(&save);
+        AstLoadFactory::add<core::Context>(&load);
+        AstSaveFactory::add<core::Context>(&save);
     }
 }
 

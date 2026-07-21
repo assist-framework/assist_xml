@@ -1,10 +1,10 @@
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOParser.h>
+#include <assist/ast/AstParser.h>
 #include <filesystem>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 static std::function<void(const std::string &)> s_load = [](const std::string &) { std::cerr << "[TreeIOParserSPtr] Non load function propvided" << std::endl; };
 static std::function<void(const std::string &)> s_save = [](const std::string &) { std::cerr << "[TreeIOParserSPtr] Non savefunction propvided" << std::endl; };
@@ -59,14 +59,11 @@ static void indent(std::ostream& out, int depth) {
         out << "    "; // 4 spaces
 }
 
-static bool sameIdentity(treeio::TreeElement* a, treeio::TreeElement* b) {
+static bool sameIdentity(AstElement* a, AstElement* b) {
     return a->Value() == b->Value() && a->getBind() == b->getBind();
 }
 
-static void serializeNode(treeio::TreeElement* node,
-                          std::ostream& out,
-                          int depth)
-{
+static void serializeNode(AstElement* node,std::ostream& out,int depth) {
     indent(out, depth);
     out << "<" << node->Value();
 
@@ -109,14 +106,14 @@ static void serializeNode(treeio::TreeElement* node,
     out << "</" << node->Value() << ">";
 }
 
-static std::string serializeNodeToString(treeio::TreeElement* node)
+static std::string serializeNodeToString(AstElement* node)
 {
     std::ostringstream out;
     serializeNode(node, out, 0);
     return out.str();
 }
 
-static treeio::TreeElement* findEquivalentChild(treeio::TreeElement* parentSaved,treeio::TreeElement* childLoaded) {
+static AstElement* findEquivalentChild(AstElement* parentSaved,AstElement* childLoaded) {
     for (auto child : parentSaved->childs(true))
     {
         if (sameIdentity(child, childLoaded))
@@ -134,7 +131,7 @@ static void mergeAttributs(treeio::TreeElement* loaded,treeio::TreeElement* save
     }
 }
 
-static void mergeNode(treeio::TreeElement* loaded,treeio::TreeElement* saved) {
+static void mergeNode(AstElement* loaded,AstElement* saved) {
     if (!loaded || !saved) return;
 
     // merge attributs
@@ -220,7 +217,7 @@ static void mergeNode(treeio::TreeElement* loaded,treeio::TreeElement* saved) {
     }
 }
 
-treeio::RootTreeElement::SPtr TreeIOParserRegistry::make_incremental(const RootTreeElement::SPtr loaded,RootTreeElement::SPtr saved) {
+RootAstElement::SPtr TreeIOParserRegistry::make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr saved) {
     mergeNode(loaded.get(), saved.get());
     return saved;
 }

@@ -1,16 +1,16 @@
 #pragma once
 
-#include <assist/treeio/TreeElement.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstElement.h>
+#include <assist/ast/AstFactory.h>
 #include <memory>
 #include <iostream>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 class TreeIOWriteOptions : public core::InternalData {
 public:
-    RootTreeElement::SPtr m_loaded_model;
-    RootTreeElement::SPtr m_loaded_view;
+    RootAstElement::SPtr m_loaded_model;
+    RootAstElement::SPtr m_loaded_view;
     bool m_write_incremental_model;
 
     TreeIOWriteOptions()
@@ -25,9 +25,9 @@ public:
 
     virtual ~TreeIOParser() {}
 
-    virtual RootTreeElement::SPtr parse(std::istream& in) = 0;
+    virtual RootAstElement::SPtr parse(std::istream& in) = 0;
 
-    virtual bool write(std::ostream& ss,const RootTreeElement * elmt) = 0;
+    virtual bool write(std::ostream& ss,const RootAstElement * elmt) = 0;
 
 };
 
@@ -56,7 +56,7 @@ public:
 
     static void setLoad(std::function<void(const std::string&)> fn);
 
-    static treeio::RootTreeElement::SPtr make_incremental(const RootTreeElement::SPtr loaded,RootTreeElement::SPtr new_root);
+    static RootAstElement::SPtr make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr new_root);
 
 private:
     static void internal_register(const char * name,const char * ext,std::function<TreeIOParserSPtr()>f);

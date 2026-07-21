@@ -1,7 +1,7 @@
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
 std::string compute_path_from_context(core::Context * ) {
     return "";
@@ -17,7 +17,7 @@ std::string compute_path_from_datanode(core::BaseDataNode * node) {
 
 std::string compute_path_from_connectable(core::BaseConnectable * c) {
     return (c->getConnectableOwner()) ?
-        TreeIOGetConnectablePathFactory::invoke(c->getConnectableOwner()) + "." + c->getName() : c->getName();
+        AstGetConnectablePathFactory::invoke(c->getConnectableOwner()) + "." + c->getName() : c->getName();
 }
 
 std::string compute_path_from_proxy_input(core::InputProxy * c) {
@@ -78,7 +78,7 @@ static core::BaseConnectable * getConnectableInBaseNodeContext(core::BaseNodeCon
     if (auto child = context->getNode(head)) {
         if (tail.empty())
             return dynamic_cast<core::BaseConnectable*>(child);
-        return TreeIOGetConnectableFactory::invoke(child, tail);
+        return AstGetConnectableFactory::invoke(child, tail);
     }
 
     return nullptr;
@@ -94,7 +94,7 @@ static core::BaseConnectable * getConnectableInContext(core::Context * context, 
         if (tail.empty())
             return dynamic_cast<core::BaseConnectable*>(child);
 
-        return TreeIOGetConnectableFactory::invoke(child, tail);
+        return AstGetConnectableFactory::invoke(child, tail);
     }
 
     return nullptr;
@@ -102,22 +102,22 @@ static core::BaseConnectable * getConnectableInContext(core::Context * context, 
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    TreeIOGetConnectableFactory::add<core::Context>(&getConnectableInContext);
+    AstGetConnectableFactory::add<core::Context>(&getConnectableInContext);
     // TreeIOGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
     // TreeIOGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
-    TreeIOGetConnectableFactory::add<core::BaseNodeContext>(&getConnectableInBaseNodeContext);
-    TreeIOGetConnectableFactory::add<core::BaseNode>(&getConnectableInBaseNode);
+    AstGetConnectableFactory::add<core::BaseNodeContext>(&getConnectableInBaseNodeContext);
+    AstGetConnectableFactory::add<core::BaseNode>(&getConnectableInBaseNode);
 
 
 
-    TreeIOGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);
-    TreeIOGetConnectablePathFactory::add<core::BaseNode>(&compute_path_from_node);
-    TreeIOGetConnectablePathFactory::add<core::BaseConnectable>(&compute_path_from_connectable);
+    AstGetConnectablePathFactory::add<core::Context>(&compute_path_from_context);
+    AstGetConnectablePathFactory::add<core::BaseNode>(&compute_path_from_node);
+    AstGetConnectablePathFactory::add<core::BaseConnectable>(&compute_path_from_connectable);
 
-    TreeIOGetConnectablePathFactory::add<core::BaseDataNode>(&compute_path_from_datanode);
+    AstGetConnectablePathFactory::add<core::BaseDataNode>(&compute_path_from_datanode);
 
-    TreeIOGetConnectablePathFactory::add<core::InputProxy>(&compute_path_from_proxy_input);
-    TreeIOGetConnectablePathFactory::add<core::OutputProxy>(&compute_path_from_proxy_output);
+    AstGetConnectablePathFactory::add<core::InputProxy>(&compute_path_from_proxy_input);
+    AstGetConnectablePathFactory::add<core::OutputProxy>(&compute_path_from_proxy_output);
 }
 
 }

@@ -1,17 +1,17 @@
 #pragma once
 
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/model/nodes/GroupNode.h>
-#include <assist/treeio/binding/TreeIO_Context.h>
-#include <assist/treeio/binding/TreeIO_Container.h>
-#include <assist/treeio/binding/TreeIO_BaseConnectable.h>
+#include <assist/ast/binding/AST_Context.h>
+#include <assist/ast/binding/AST_Container.h>
+#include <assist/ast/binding/AST_BaseConnectable.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_GroupNode {
+namespace AST_GroupNode {
 
-static bool save(core::GroupNode * group, TreeElement * parent) {
-    TreeIO_ParamsContainer::save(group,parent);
+static bool save(core::GroupNode * group, AstElement * parent) {
+    AST_ParamsContainer::save(group,parent);
 
     std::unordered_set<core::BaseDataNode*> data;
     std::unordered_set<core::BaseNode*> nodes;
@@ -21,7 +21,7 @@ static bool save(core::GroupNode * group, TreeElement * parent) {
     }
 
     if (data.size()) {
-        TreeElement * datanode = parent->addChild("DataNode");
+        AstElement * datanode = parent->addChild("DataNode");
         for (auto d : data) {
             TreeElement * child = datanode->addChild(d->getClassName());
             TreeIOSaveFactory::invoke(d,child);
@@ -84,9 +84,10 @@ static bool load(core::GroupNode * group, TreeElement * parent) {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    TreeIOLoadFactory::add<core::GroupNode>(&load);
-    TreeIOSaveFactory::add<core::GroupNode>(&save);
+    AstLoadFactory::add<core::GroupNode>(&load);
+    AstSaveFactory::add<core::GroupNode>(&save);
 }
+
 }
 
 }

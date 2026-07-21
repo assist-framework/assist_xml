@@ -1,20 +1,19 @@
 #pragma once
 
 #include <assist/core/model/BaseData.h>
-#include <assist/treeio/TreeIOFactory.h>
-#include <assist/treeio/binding/TreeIO_BaseNode.h>
-#include <assist/treeio/binding/TreeIO_ConnectionLoading.h>
-#include <assist/treeio/SaveStatus.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/binding/AST_BaseNode.h>
+#include <assist/ast/AstSaveStatus.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_BaseDataNode {
+namespace AST_BaseDataNode {
 
     std::string save_value(core::BaseData * c) {
         std::string value = c->getValueString();
         if (value == c->getDefaultValueString()) return "";
 
-        if (SaveStatus * s = c->internalData().get<SaveStatus>()) {
+        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
             std::ostringstream is;
             if (s->save(c,is)) return is.str();
             else return "";
@@ -24,7 +23,7 @@ namespace TreeIO_BaseDataNode {
         return value;
     }
 
-    static void save_value(core::BaseDataNode * c, TreeElement * parent) {
+    static void save_value(core::BaseDataNode * c, AstElement * parent) {
         std::string link = c->getLinked() ? "" : save_value(c);
 
         //Export in context
@@ -57,7 +56,7 @@ namespace TreeIO_BaseDataNode {
             parent->addAttribute("value",link)->bind(c);
     }
 
-    static bool save(core::BaseDataNode * c, TreeElement * data) {
+    static bool save(core::BaseDataNode * c, AstElement * data) {
         if (! std::string(c->getTemplateName()).empty()) {
             data->addAttribute("template",c->getTemplateName())->bind(c);
         }
@@ -83,7 +82,7 @@ namespace TreeIO_BaseDataNode {
     }
 
 
-    static bool load(core::BaseDataNode * data, TreeElement * parent) {
+    static bool load(core::BaseDataNode * data, AstElement * parent) {
         if (auto attr = parent->Attribute("namespace")) attr->bind(data);
         if (auto attr = parent->Attribute("template")) attr->bind(data);
 
@@ -131,36 +130,11 @@ namespace TreeIO_BaseDataNode {
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        TreeIOLoadFactory::add<core::BaseDataNode>(&load);
-        TreeIOSaveFactory::add<core::BaseDataNode>(&save);
-        TreeIOConnectFactory::add<core::BaseDataNode>(&connect);
+        AstLoadFactory::add<core::BaseDataNode>(&load);
+        AstSaveFactory::add<core::BaseDataNode>(&save);
+        AstConnectFactory::add<core::BaseDataNode>(&connect);
     }
 }
-
-
-
-// void load_value(helper::TreeElement * e) {
-//     m_loaded = e;
-
-//     if (e->Attribute("value")) {
-//         std::stringstream ss(e->Attribute("value"));
-//         ss >> this->beginEdit();
-//         endEdit();
-//     } if (e->childs().size() == 1) {
-//         if (e->childs()[0]->Value() != "Value") {
-//             std::cerr << "Error loading of DataNode can only have one child named Value " << std::endl;
-//             return;
-//         }
-//         if (e->childs()[0]->Attribute("value") == NULL) {
-//             std::cerr << "Error loading of Value of DataNode needs one attribute named value " << std::endl;
-//             return;
-//         }
-
-//         std::stringstream ss(e->childs()[0]->Attribute("value"));
-//         ss >> this->beginEdit();
-//         endEdit();
-//     }
-// }
 
 }
 

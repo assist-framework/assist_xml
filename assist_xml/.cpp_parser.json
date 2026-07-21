@@ -2,6 +2,10 @@
     "dependencies": "assist_core;assist_treeio;tinyXML",
     "module": "assist_xml",
     "sources": {
+        "src/assist/xml/Parser.h": {
+            "file_hash": "f32044aa20e5fdbc",
+            "include_path": "assist/xml/Parser.h"
+        },
         "src/assist/xml/SaveStatus.h": {
             "classes": {
                 "SaveStatus": {
@@ -248,6 +252,35 @@
             },
             "file_hash": "ef62994297bbb7a0",
             "include_path": "assist/xml/TreeElement.h"
+        },
+        "src/assist/xml/TreeIO_ConnectionLoading.h": {
+            "classes": {
+                "ConnectionLoading": {
+                    "bases": [
+                        "BaseConnectionLoading"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_link(l)",
+                                "m_path(x)",
+                                "m_ctx(c)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_path": "std::string"
+                    },
+                    "methods": [
+                        "ConnectionLoading(core::BaseConnectable * l,core::ContainerContext * c,const std::string & x)",
+                        "bool load() override"
+                    ],
+                    "namespace": "assist::treeio"
+                }
+            },
+            "file_hash": "fc21c55ea0eb0273",
+            "include_path": "assist/xml/TreeIO_ConnectionLoading.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
             "file_hash": "6cfce52b12096a17",

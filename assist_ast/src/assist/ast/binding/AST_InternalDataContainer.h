@@ -2,11 +2,11 @@
 
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstFactory.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-namespace TreeIO_InternalDataContainer {
+namespace AST_InternalDataContainer {
 
     class TreeIOInternalDataCallback : public assist::core::CreationCallback {
     public:
