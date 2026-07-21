@@ -217,7 +217,7 @@ static void mergeNode(AstElement* loaded,AstElement* saved) {
     }
 }
 
-RootAstElement::SPtr AstParserRegistry::make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr saved) {
+AstRootElement::SPtr AstParserRegistry::make_incremental(const AstRootElement::SPtr loaded,AstRootElement::SPtr saved) {
     mergeNode(loaded.get(), saved.get());
     return saved;
 }

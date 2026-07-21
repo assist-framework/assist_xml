@@ -10,8 +10,11 @@ namespace assist::ast {
 
 namespace AST_GroupNode {
 
-static bool save(core::GroupNode * group, AstElement * parent) {
-    AST_ParamsContainer::save(group,parent);
+static bool save(core::GroupNode * group, AstElement * elmt) {
+    AstContextElement * root = elmt->as<AstContextElement>();
+    if (!root) return false;
+
+    AST_ParamsContainer::save(group,root);
 
     std::unordered_set<core::BaseDataNode*> data;
     std::unordered_set<core::BaseNode*> nodes;

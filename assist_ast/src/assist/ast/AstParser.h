@@ -9,8 +9,8 @@ namespace assist::ast {
 
 class AstWriteOptions : public core::InternalData {
 public:
-    RootAstElement::SPtr m_loaded_model;
-    RootAstElement::SPtr m_loaded_view;
+    AstRootElement::SPtr m_loaded_model;
+    AstRootElement::SPtr m_loaded_view;
     bool m_write_incremental_model;
 
     AstWriteOptions()
@@ -25,9 +25,9 @@ public:
 
     virtual ~AstParser() {}
 
-    virtual RootAstElement::SPtr parse(std::istream& in) = 0;
+    virtual AstRootElement::SPtr parse(std::istream& in) = 0;
 
-    virtual bool write(std::ostream& ss,const RootAstElement * elmt) = 0;
+    virtual bool write(std::ostream& ss,const AstRootElement * elmt) = 0;
 
 };
 
@@ -56,7 +56,7 @@ public:
 
     static void setLoad(std::function<void(const std::string&)> fn);
 
-    static RootAstElement::SPtr make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr new_root);
+    static AstRootElement::SPtr make_incremental(const AstRootElement::SPtr loaded,AstRootElement::SPtr new_root);
 
 private:
     static void internal_register(const char * name,const char * ext,std::function<AstParserSPtr()>f);

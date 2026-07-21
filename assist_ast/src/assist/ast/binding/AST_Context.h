@@ -162,7 +162,7 @@ namespace AST_Context {
     }
 
 
-    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, RootAstElement * root, AttributeElement * attr) {
+    static void read_connection_attribute(core::ContainerContext* c, core::BaseProxy * p, AstRootElement * root, AttributeElement * attr) {
         if (attr == NULL) return;
 
         std::string value = attr->get();
@@ -182,7 +182,7 @@ namespace AST_Context {
     }
 */
     static bool save(core::Context * ctx, AstElement * elmt) {
-        RootAstElement * root = elmt->as<RootAstElement>();
+        AstRootElement * root = elmt->as<AstRootElement>();
         if (!root) return false;
 
         std::set<std::string> plugins;
@@ -195,30 +195,35 @@ namespace AST_Context {
             root->addPlugin(it->c_str());
         }
 
-
-        //data
-        for (auto d : ctx->getDatas()) {
-            auto datanode = AstNodeElement::create(d->getClassName(),
-                                                   d->getTemplateName(),
-                                                   d->getNamespaceName());
-
-            if (AstSaveFactory::invoke(d,datanode.get())) {
-                root->addData(datanode);
-                datanode->bind(d);
-            }
-        }
-
         //other
         for (auto n : ctx->getNodes()) {
-            if (dynamic_cast<core::BaseDataNode*>(n)) continue;
+            if (dynamic_cast<core::BaseDataNode*>(n)) {
+                auto datanode = AstNodeElement::create(n->getClassName(),
+                                                       n->getTemplateName(),
+                                                       n->getNamespaceName());
 
-            auto node = AstNodeElement::create(n->getClassName(),
-                                               n->getTemplateName(),
-                                               n->getNamespaceName());
+                if (AstSaveFactory::invoke(n,datanode.get())) {
+                    root->addData(datanode);
+                    datanode->bind(n);
+                }
+            } else if (dynamic_cast<core::BaseNodeContext*>(n)) {
+                auto node = AstNodeElement::create(n->getClassName(),
+                                                   n->getTemplateName(),
+                                                   n->getNamespaceName());
 
-            if (AstSaveFactory::invoke(n,node.get())) {
-                root->addNode(node);
-                node->bind(n);
+                if (AstSaveFactory::invoke(n,node.get())) {
+                    root->addNode(node);
+                    node->bind(n);
+                }
+            } else {
+                auto node = AstContextElement::create(n->getClassName(),
+                                                      n->getTemplateName(),
+                                                      n->getNamespaceName());
+
+                if (AstSaveFactory::invoke(n,node.get())) {
+                    root->addContext(node);
+                    node->bind(n);
+                }
             }
         }
 
@@ -226,28 +231,8 @@ namespace AST_Context {
         return true;
     }
 
-    static void load_data(core::ContainerContext * c, AstElement * elmt) {
-        AstNodeElement * data = elmt->as<AstNodeElement>();
-        if (!data) return;
-
-        assist::core::BaseObjectDescription arg;
-        arg.className = data->getClassName();
-        arg.templateName = data->getTemplateName();
-        arg.namespaceName = data->getNamespaceName();
-
-        core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
-        if (! dataNode) {
-            std::cerr << "[AST] Error cannot create Data with type " << arg.className << std::endl;
-            return;
-        }
-
-        c->moveNode(dataNode);
-
-        AstLoadFactory::invoke(dataNode,data);
-        data->bind(dataNode.get());
-    }
-
-    static void load_node(core::ContainerContext * c, AstElement * elmt) {
+    template<class T>
+    static void load_internal(T * ctx, AstElement * elmt) {
         AstNodeElement * node = elmt->as<AstNodeElement>();
         if (!node) return;
 
@@ -263,9 +248,10 @@ namespace AST_Context {
             return;
         }
 
-        c->moveNode(obj);
-        AstLoadFactory::invoke(obj,node);
-        node->bind(obj.get());
+        ctx->moveNode(obj);
+
+        if (AstLoadFactory::invoke(obj,node))
+            node->bind(obj.get());
     }
 
     void load_connections() {
@@ -273,7 +259,7 @@ namespace AST_Context {
     }
 
     static bool load(core::Context * ctx, AstElement * elmt) {
-        RootAstElement * root = elmt->as<RootAstElement>();
+        AstRootElement * root = elmt->as<AstRootElement>();
         if (!root) return false;
 
         //load plugins
@@ -283,15 +269,9 @@ namespace AST_Context {
 
         ctx->clear();
 
-        //Second pass (creation of data)
-        for (auto e : root->getData()) {
-            load_data(ctx,e.get());
-        }
-
-        //Last pass (creation of every node)
-        for (auto e : root->getNodes()) {
-            load_node(ctx,e.get());
-        }
+        for (auto e : root->getData()) load_internal(ctx,e.get());
+        for (auto e : root->getNodes()) load_internal(ctx,e.get());
+        for (auto e : root->getContext()) load_internal(ctx,e.get());
 
         load_connections();
         elmt->bind(ctx);

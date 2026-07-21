@@ -151,31 +151,63 @@ private:
     std::string m_namespace;
 };
 
-
-
-class RootAstElement : public AstElement {
+class AstContextElement : public AstNodeElement {
 public:
 
-    typedef std::shared_ptr<RootAstElement> SPtr;
+    typedef std::shared_ptr<AstContextElement> SPtr;
 
-    static SPtr create() { return SPtr(new RootAstElement()); }
+    AstContextElement(const std::string & c,const std::string t,const std::string n)
+    : AstNodeElement(c,t,n)
+    {}
 
-    const std::vector<std::string> & getPlugins() { return m_plugins; }
-
-    const std::vector<AstNodeElement::SPtr> & getData() { return m_data; }
-
-    const std::vector<AstNodeElement::SPtr> & getNodes() { return m_nodes; }
-
-    void addPlugin(const std::string & plugin) { m_plugins.push_back(plugin); }
+    static SPtr create(const std::string & c,const std::string t,const std::string n) { return SPtr(new AstContextElement(c,t,n)); }
 
     void addData(AstNodeElement::SPtr data) { m_data.push_back(data); }
 
     void addNode(AstNodeElement::SPtr node) { m_nodes.push_back(node); }
 
+    void addContext(AstContextElement::SPtr node) { m_context.push_back(node); }
+
+    const std::vector<AstNodeElement::SPtr> & getData() { return m_data; }
+
+    const std::vector<AstNodeElement::SPtr> & getNodes() { return m_nodes; }
+
+    const std::vector<AstContextElement::SPtr> & getContext() { return m_context; }
+
+private:
+    std::vector<AstNodeElement::SPtr> m_data;
+    std::vector<AstNodeElement::SPtr> m_nodes;
+    std::vector<AstContextElement::SPtr> m_context;
+};
+
+class AstRootElement : public AstElement {
+public:
+
+    typedef std::shared_ptr<AstRootElement> SPtr;
+
+    static SPtr create() { return SPtr(new AstRootElement()); }
+
+    void addPlugin(const std::string & p) { m_plugins.push_back(p); }
+
+    const std::vector<std::string> & getPlugins() { return m_plugins; }
+
+    void addData(AstNodeElement::SPtr data) { m_data.push_back(data); }
+
+    void addNode(AstNodeElement::SPtr node) { m_nodes.push_back(node); }
+
+    void addContext(AstContextElement::SPtr node) { m_context.push_back(node); }
+
+    const std::vector<AstNodeElement::SPtr> & getData() { return m_data; }
+
+    const std::vector<AstNodeElement::SPtr> & getNodes() { return m_nodes; }
+
+    const std::vector<AstContextElement::SPtr> & getContext() { return m_context; }
+
 private:
     std::vector<std::string> m_plugins;
     std::vector<AstNodeElement::SPtr> m_data;
     std::vector<AstNodeElement::SPtr> m_nodes;
+    std::vector<AstContextElement::SPtr> m_context;
 };
 
 }
