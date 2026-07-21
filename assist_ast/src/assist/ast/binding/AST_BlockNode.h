@@ -12,7 +12,7 @@ namespace assist::ast {
 namespace AST_BlockNode {
 
     static bool save(core::BlockNode * group, AstElement * parent) {
-        // TreeIO_ParamsContainer::save(group,parent);
+        // AST_ParamsContainer::save(group,parent);
 
         AST_BaseNode::save(group,parent);
 
@@ -41,7 +41,7 @@ namespace AST_BlockNode {
         }
 
         //Read params at end
-        // TreeIO_ParamsContainer::load(group,parent);
+        // AST_ParamsContainer::load(group,parent);
 
         AST_BaseNode::load(group,parent);
 

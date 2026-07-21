@@ -16,28 +16,35 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
 
     AST_ParamsContainer::save(group,root);
 
-    std::unordered_set<core::BaseDataNode*> data;
-    std::unordered_set<core::BaseNode*> nodes;
-    for (auto c : group->getNodes()) {
-        if (auto d = dynamic_cast<core::BaseDataNode*>(c)) data.insert(d);
-        else nodes.insert(c);
-    }
+    for (auto n : group->getNodes()) {
+        if (dynamic_cast<core::BaseDataNode*>(n)) {
+            auto datanode = AstNodeElement::create(n->getClassName(),
+                                                   n->getTemplateName(),
+                                                   n->getNamespaceName());
 
-    if (data.size()) {
-        AstElement * datanode = parent->addChild("DataNode");
-        for (auto d : data) {
-            AstElement * child = datanode->addChild(d->getClassName());
-            AstSaveFactory::invoke(d,child);
-//            steal_exported_attributes(group,d,child);
+            if (AstSaveFactory::invoke(n,datanode.get())) {
+                root->addData(datanode);
+                datanode->bind(n);
+            }
+        } else if (dynamic_cast<core::BaseNodeContext*>(n)) {
+            auto node = AstContextElement::create(n->getClassName(),
+                                                  n->getTemplateName(),
+                                                  n->getNamespaceName());
+
+            if (AstSaveFactory::invoke(n,node.get())) {
+                root->addContext(node);
+                node->bind(n);
+            }
+        } else {
+            auto node = AstNodeElement::create(n->getClassName(),
+                                               n->getTemplateName(),
+                                               n->getNamespaceName());
+
+            if (AstSaveFactory::invoke(n,node.get())) {
+                root->addNode(node);
+                node->bind(n);
+            }
         }
-        datanode->bind(group);
-    }
-
-    //other
-    for (auto n : nodes) {
-        AstElement * child = parent->addChild(n->getClassName());
-        AstSaveFactory::invoke(n,child);
-//        steal_exported_attributes(group,n,child);
     }
 
     for (auto p:group->inputProxies()) AST_Context::write_proxy_connection(group,parent,p);
@@ -47,25 +54,17 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
     for (auto m:group->outputLinkMultiplex()) AST_Context::write_mplex_connection(group,parent,m);
     for (auto m:group->outputSignalMultiplex()) AST_Context::write_mplex_connection(group,parent,m);
 
-    parent->bind(group);
+    root->bind(group);
     return true;
 }
 
-static bool load(core::GroupNode * group, AstElement * parent) {
-    //Second pass (creation of data)
-    for (auto e : parent->childs()) {
-        if(std::string(e->Value()) == std::string("DataNode")) {
-            for (auto ej : e->childs()) {
-                AST_Context::load_data(group,ej);
-            }
-            e->bind(group);
-        }
-    }
+static bool load(core::GroupNode * group, AstElement * elmt) {
+    AstContextElement * root = elmt->as<AstContextElement>();
+    if (!root) return false;
 
-    //Last pass (creation of every node)
-    for (auto e : parent->childs()) {
-        AST_Context::load_node(group,e);
-    }
+    for (auto e : root->getData()) AST_Context::load_internal(group,e.get());
+    for (auto e : root->getNodes()) AST_Context::load_internal(group,e.get());
+    for (auto e : root->getContext()) AST_Context::load_internal(group,e.get());
 
     //Here we need to read exports (proxy and multiplex)
     for (auto p : group->inputProxies()) {
@@ -79,9 +78,9 @@ static bool load(core::GroupNode * group, AstElement * parent) {
     }
 
     //Read params at end
-    AST_ParamsContainer::load(group,parent);
+    AST_ParamsContainer::load(group,root);
 
-    parent->bind(group);
+    root->bind(group);
     return true;
 }
 

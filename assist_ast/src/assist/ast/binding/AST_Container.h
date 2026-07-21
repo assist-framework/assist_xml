@@ -71,7 +71,7 @@ namespace AST_BaseLinkContainer {
             } else if (auto res = link->findDataIn(it.first)) {
                 AstLoadFactory::invoke(res,pc);
                 //            } else if (auto res = link->getOutputSignal(it->first)) {
-                //                TreeIOLoadFactory::invoke(res,parent);
+                //                AstLoadFactory::invoke(res,parent);
                 //                it = parent->delAttribute(it);
             }
         }
@@ -81,7 +81,7 @@ namespace AST_BaseLinkContainer {
 
 //    static void initPlugin(void) __attribute__((constructor));
 //    static void initPlugin(void) {
-//        TreeIOFactory::add<core::BaseLinkContainer>(&save,&load);
+//        AstFactory::add<core::BaseLinkContainer>(&save,&load);
 //    }
 }
 
@@ -94,7 +94,7 @@ namespace AST_TaskContainer {
 
 
             // for (unsigned j=0;j<task->get_requirements().size();j++) {
-            //     TreeIOSaveFactory::invoke(task->get_requirements()[j],parent);
+            //     AstSaveFactory::invoke(task->get_requirements()[j],parent);
             // }
 
             for (auto in : task->get_inputs()) {
@@ -112,7 +112,7 @@ namespace AST_TaskContainer {
         for (unsigned i=0;i<node->getTasks().size();i++) {
             auto task = node->getTasks()[i];
             // for (unsigned j=0;j<task->get_requirements().size();j++) {
-            //     if (! TreeIOLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
+            //     if (! AstLoadFactory::invoke(task->get_requirements()[j],parent)) return false;
             // }
 
             for (auto in : task->get_inputs()) {

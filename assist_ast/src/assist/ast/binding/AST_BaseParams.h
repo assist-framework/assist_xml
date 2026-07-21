@@ -40,7 +40,7 @@ namespace AST_BaseData {
 
         std::string value = attr->getValue();
         if (attr->isConnected() && dynamic_cast<core::BaseDataOut*>(c)) {
-            std::cerr << "[TreeIOLoader] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
+            std::cerr << "[AST] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
             return false;
         }
 

@@ -24,7 +24,7 @@ namespace AST_Context {
                 if (auto node_ctx = dynamic_cast<core::BaseNodeContext*>(dest_ctx)) {
                     auto p_out = node_ctx->findExportedAsOutput(c);
                     if (! p_out) continue;
-                    connections.insert(BaseConnectionLoading::linkStr() + TreeIOGetConnectablePathFactory::invoke(p_out));
+                    connections.insert(BaseConnectionLoading::linkStr() + AstGetConnectablePathFactory::invoke(p_out));
                 }
             }
         }
@@ -190,7 +190,7 @@ namespace AST_Context {
 
         //plugins
         for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
-            if ((*it) == "assist_treeio") continue;
+            if ((*it) == "assist_ast") continue;
 
             root->addPlugin(it->c_str());
         }
@@ -207,21 +207,21 @@ namespace AST_Context {
                     datanode->bind(n);
                 }
             } else if (dynamic_cast<core::BaseNodeContext*>(n)) {
-                auto node = AstNodeElement::create(n->getClassName(),
-                                                   n->getTemplateName(),
-                                                   n->getNamespaceName());
-
-                if (AstSaveFactory::invoke(n,node.get())) {
-                    root->addNode(node);
-                    node->bind(n);
-                }
-            } else {
                 auto node = AstContextElement::create(n->getClassName(),
                                                       n->getTemplateName(),
                                                       n->getNamespaceName());
 
                 if (AstSaveFactory::invoke(n,node.get())) {
                     root->addContext(node);
+                    node->bind(n);
+                }
+            } else {
+                auto node = AstNodeElement::create(n->getClassName(),
+                                                   n->getTemplateName(),
+                                                   n->getNamespaceName());
+
+                if (AstSaveFactory::invoke(n,node.get())) {
+                    root->addNode(node);
                     node->bind(n);
                 }
             }

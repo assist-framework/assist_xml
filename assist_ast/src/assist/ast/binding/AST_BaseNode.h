@@ -109,7 +109,7 @@ namespace AST_BaseNode {
         }
 
         for (auto attr : parent->attributes()) {
-            std::cerr << "[TreeIOLoader] " << node->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << node->getName() << std::endl;
+            std::cerr << "[AST] " << node->getClassName() << " has no attribute " << attr->Value() << " cannot load attribute in node " << node->getName() << std::endl;
         }
 
         parent->bind(node);
@@ -126,34 +126,34 @@ namespace AST_BaseNode {
 
 
 
-//namespace TreeIO_TaskNode {
+//namespace AST_TaskNode {
 
-//   static bool save(core::TaskNode * node, TreeElement * parent) {
-//       TreeIO_BaseNode::save(node,parent);
+//   static bool save(core::TaskNode * node, AstElement * parent) {
+//       AST_BaseNode::save(node,parent);
 //       for (unsigned i=0;i<node->getTasks().size();i++) {
-//           TreeIO_BaseLocalTask::save(node->getTasks()[i],parent);
+//           AST_BaseLocalTask::save(node->getTasks()[i],parent);
 //       }
 //       return true;
 //   }
 
-//   static bool load(core::TaskNode * node, TreeElement * parent) {
-//       TreeIO_BaseNode::load(node,parent);
+//   static bool load(core::TaskNode * node, AstElement * parent) {
+//       AST_BaseNode::load(node,parent);
 
 ////       for (unsigned i=0;i<node->getTasks().size();i++) {
-////           TreeIO_BaseLocalTask::load(node->getTasks()[i],parent);
+////           AST_BaseLocalTask::load(node->getTasks()[i],parent);
 ////       }
 //       return true;
 //   }
 
 //   static void initPlugin(void) __attribute__((constructor));
 //   static void initPlugin(void) {
-//       TreeIOLoadFactory::add<core::TaskNode>(&load);
-//       TreeIOSaveFactory::add<core::TaskNode>(&save);
+//       AstLoadFactory::add<core::TaskNode>(&load);
+//       AstSaveFactory::add<core::TaskNode>(&save);
 //   }
 //}
 
 
-namespace TreeIO_SimpleTaskNode {
+namespace AST_SimpleTaskNode {
 
     bool save(core::SimpleTaskNode* c, AstElement * component) {
         return AST_BaseNode::save(c,component);

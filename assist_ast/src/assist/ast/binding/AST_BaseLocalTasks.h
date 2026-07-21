@@ -106,7 +106,7 @@ namespace AST_TaskInput_BaseConnectable {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -159,7 +159,7 @@ namespace AST_BaseLocalTask {
 
    bool save(core::BaseLocalTask* c, AstElement * component) {
        // if (auto n = dynamic_cast<core::SimpleTaskNode*>(c)) {
-       //     TreeIO_BaseNode::save(c,component);
+       //     AST_BaseNode::save(c,component);
        //     return;
        // }
 
@@ -176,7 +176,7 @@ namespace AST_BaseLocalTask {
 
    bool load(core::BaseLocalTask * c, AstElement * component) {
        // for (unsigned i=0;i<c->get_requirements().size();i++) {
-       //     TreeIOLoadFactory::invoke(c->get_requirements()[i],component);
+       //     AstLoadFactory::invoke(c->get_requirements()[i],component);
        // }
 
        for (auto in : c->get_inputs()) {

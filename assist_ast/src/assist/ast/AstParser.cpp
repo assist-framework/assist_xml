@@ -30,7 +30,6 @@ AstParserSPtr AstParserRegistry::getParserByExt(const std::string & ext) {
     return it->second();
 }
 
-
 AstParserSPtr AstParserRegistry::getParserByFilename(const std::string &l) {
     std::filesystem::path file(l);
     std::string ext = file.extension();

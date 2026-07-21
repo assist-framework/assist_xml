@@ -353,7 +353,7 @@ namespace AST_BaseSignalOut {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
@@ -418,7 +418,7 @@ namespace AST_BaseDataListInput {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " - " << t << std::endl;
         }
 
@@ -483,7 +483,7 @@ namespace AST_BaseDataListOutput {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " - " << t << std::endl;
         }
 
@@ -517,7 +517,7 @@ namespace AST_BaseDataOut {
         }
 
         if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
-            if (s->getMode() == SaveStatus::MODE_FORCE_SAVE) {
+            if (s->getMode() == AstSaveStatus::MODE_FORCE_SAVE) {
                 link += c->getValueString();
             }
         }
@@ -543,7 +543,7 @@ namespace AST_BaseDataOut {
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 
-        return TreeIO_BaseData::load(c,component);
+        return AST_BaseData::load(c,component);
     }
 
     static void initPlugin(void) __attribute__((constructor));
