@@ -2,6 +2,7 @@
 
 #include <assist/core/model/InternalData.h>
 #include <assist/ast/AstElement.h>
+#include <assist/core/model/BaseData.h>
 
 namespace assist::ast {
 
@@ -41,7 +42,7 @@ public:
         }
     }
 
-    AstAttribute::SPtr getAttribute(core::BaseData * c) {
+    AstAttribute::SPtr createAstAttribute(core::BaseData * c) {
         if (m_mode == MODE_FORCE_NOSAVE) return NULL;
 
         if (m_mode == MODE_FORCE_SAVE) {
