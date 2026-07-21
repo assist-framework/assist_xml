@@ -34,7 +34,7 @@ namespace AST_BaseData {
 
         auto attr = pc->getAttribute(c->getName());
         if (! attr) {
-            std::cerr << "[AST] " << pc->getName() << " has no BaseData attribute " << c->getName() << std::endl;
+            std::cerr << "[AST] " << pc->getClassName() << " has no BaseData attribute " << c->getName() << std::endl;
             return false;
         }
 
@@ -43,8 +43,6 @@ namespace AST_BaseData {
             std::cerr << "[TreeIOLoader] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
             return false;
         }
-
-
 
         //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
         if (auto str = dynamic_cast<core::TBaseData<std::string>*>(c)) str->setValue(value);

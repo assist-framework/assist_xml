@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assist/core/model/Base.h>
+#include <assist/core/model/links/ProxyLink.h>
 #include <assist/ast/AstFactory.h>
 #include <assist/core/model/BaseLinks.h>
 #include <assist/ast/binding/AST_BaseParams.h>
@@ -538,7 +539,7 @@ namespace AST_BaseDataOut {
             tokens = export_connectable(c,ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
 

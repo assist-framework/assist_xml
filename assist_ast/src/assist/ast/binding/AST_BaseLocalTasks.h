@@ -155,7 +155,7 @@ namespace AST_TaskInput_BaseConnectable {
     }
 }
 
-namespace TreeIO_BaseLocalTask {
+namespace AST_BaseLocalTask {
 
    bool save(core::BaseLocalTask* c, AstElement * component) {
        // if (auto n = dynamic_cast<core::SimpleTaskNode*>(c)) {

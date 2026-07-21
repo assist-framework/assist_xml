@@ -103,8 +103,8 @@ static core::BaseConnectable * getConnectableInContext(core::Context * context, 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
     AstGetConnectableFactory::add<core::Context>(&getConnectableInContext);
-    // TreeIOGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
-    // TreeIOGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
+    // ASTGetConnectableFactory::add<core::BaseDataNode>(&getConnectableInDataNode);
+    // ASTGetConnectableFactory::add<core::TaskNode>(&getConnectableInTaskNode);
     AstGetConnectableFactory::add<core::BaseNodeContext>(&getConnectableInBaseNodeContext);
     AstGetConnectableFactory::add<core::BaseNode>(&getConnectableInBaseNode);
 

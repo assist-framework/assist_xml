@@ -6,20 +6,20 @@
 
 namespace assist::ast {
 
-static std::function<void(const std::string &)> s_load = [](const std::string &) { std::cerr << "[TreeIOParserSPtr] Non load function propvided" << std::endl; };
-static std::function<void(const std::string &)> s_save = [](const std::string &) { std::cerr << "[TreeIOParserSPtr] Non savefunction propvided" << std::endl; };
+static std::function<void(const std::string &)> s_load = [](const std::string &) { std::cerr << "[ASTParserSPtr] Non load function provided" << std::endl; };
+static std::function<void(const std::string &)> s_save = [](const std::string &) { std::cerr << "[ASTParserSPtr] Non save function provided" << std::endl; };
 
-using ParserFactory = std::function<TreeIOParserSPtr()>;
+using ParserFactory = std::function<AstParserSPtr()>;
 static std::unordered_map<std::string, ParserFactory> s_parsersByName;
 static std::unordered_map<std::string, ParserFactory> s_parsersByExt;
 
-TreeIOParserSPtr TreeIOParserRegistry::getParserByName(const std::string & name) {
+AstParserSPtr AstParserRegistry::getParserByName(const std::string & name) {
     auto it = s_parsersByName.find(name);
     if (it == s_parsersByName.end()) return nullptr;
     return it->second();
 }
 
-TreeIOParserSPtr TreeIOParserRegistry::getParserByExt(const std::string & ext) {
+AstParserSPtr AstParserRegistry::getParserByExt(const std::string & ext) {
     if (ext == "flow") core::helper::PluginRepository::load_plugin("assist_xml");
     else if (ext == "view") core::helper::PluginRepository::load_plugin("assist_xml");
     else if (ext == "xml") core::helper::PluginRepository::load_plugin("assist_xml");
@@ -31,14 +31,14 @@ TreeIOParserSPtr TreeIOParserRegistry::getParserByExt(const std::string & ext) {
 }
 
 
-TreeIOParserSPtr TreeIOParserRegistry::getParserByFilename(const std::string &l) {
+AstParserSPtr AstParserRegistry::getParserByFilename(const std::string &l) {
     std::filesystem::path file(l);
     std::string ext = file.extension();
     ext = ext.substr(1);
     return getParserByExt(ext);
 }
 
-void TreeIOParserRegistry::internal_register(const char * name,const char * ext,std::function<TreeIOParserSPtr()>f) {
+void AstParserRegistry::internal_register(const char * name,const char * ext,std::function<AstParserSPtr()>f) {
     // Enregistrement par nom
     s_parsersByName[name] = f;
 
@@ -217,17 +217,17 @@ static void mergeNode(AstElement* loaded,AstElement* saved) {
     }
 }
 
-RootAstElement::SPtr TreeIOParserRegistry::make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr saved) {
+RootAstElement::SPtr AstParserRegistry::make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr saved) {
     mergeNode(loaded.get(), saved.get());
     return saved;
 }
 
-void TreeIOParserRegistry::save(const std::string & fn) { s_save(fn); }
+void AstParserRegistry::save(const std::string & fn) { s_save(fn); }
 
-void TreeIOParserRegistry::load(const std::string & fn) { s_load(fn); }
+void AstParserRegistry::load(const std::string & fn) { s_load(fn); }
 
-void TreeIOParserRegistry::setSave(std::function<void(const std::string&)> fn) { s_save = fn; }
+void AstParserRegistry::setSave(std::function<void(const std::string&)> fn) { s_save = fn; }
 
-void TreeIOParserRegistry::setLoad(std::function<void(const std::string&)> fn) { s_load = fn; }
+void AstParserRegistry::setLoad(std::function<void(const std::string&)> fn) { s_load = fn; }
 
 }

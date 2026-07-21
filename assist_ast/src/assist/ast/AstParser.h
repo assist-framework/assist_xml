@@ -7,23 +7,23 @@
 
 namespace assist::ast {
 
-class TreeIOWriteOptions : public core::InternalData {
+class AstWriteOptions : public core::InternalData {
 public:
     RootAstElement::SPtr m_loaded_model;
     RootAstElement::SPtr m_loaded_view;
     bool m_write_incremental_model;
 
-    TreeIOWriteOptions()
+    AstWriteOptions()
     : m_loaded_model(NULL)
     , m_loaded_view(NULL)
     , m_write_incremental_model(true)
     {}
 };
 
-class TreeIOParser {
+class AstParser {
 public:
 
-    virtual ~TreeIOParser() {}
+    virtual ~AstParser() {}
 
     virtual RootAstElement::SPtr parse(std::istream& in) = 0;
 
@@ -31,20 +31,20 @@ public:
 
 };
 
-using TreeIOParserSPtr=std::shared_ptr<TreeIOParser>;
+using AstParserSPtr=std::shared_ptr<AstParser>;
 
-class TreeIOParserRegistry {
+class AstParserRegistry {
 public:
 
-    static TreeIOParserSPtr getParserByName(const std::string & l);
+    static AstParserSPtr getParserByName(const std::string & l);
 
-    static TreeIOParserSPtr getParserByExt(const std::string & l);
+    static AstParserSPtr getParserByExt(const std::string & l);
 
-    static TreeIOParserSPtr getParserByFilename(const std::string & l);
+    static AstParserSPtr getParserByFilename(const std::string & l);
 
     template<class T>
     static int registerParser(const char * name,const char * ext) {
-        internal_register(name,ext,[](){ return TreeIOParserSPtr(new T());});
+        internal_register(name,ext,[](){ return AstParserSPtr(new T());});
         return 0;
     }
 
@@ -59,7 +59,7 @@ public:
     static RootAstElement::SPtr make_incremental(const RootAstElement::SPtr loaded,RootAstElement::SPtr new_root);
 
 private:
-    static void internal_register(const char * name,const char * ext,std::function<TreeIOParserSPtr()>f);
+    static void internal_register(const char * name,const char * ext,std::function<AstParserSPtr()>f);
 
 };
 

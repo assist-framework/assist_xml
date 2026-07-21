@@ -23,7 +23,7 @@ public:
         if (m_binded != NULL) {
             if (m_binded == b) return;
 
-            // std::cerr << "[TreeIO] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
+            // std::cerr << "[AST] Warning : " << Value() << " is already binded in " << getParent()->Value() << std::endl;
             // core::helper::BackTrace::dump();
         }
 
@@ -52,15 +52,6 @@ protected:
 };
 
 using AstElementPtr = std::shared_ptr<AstElement>;
-
-class RootAstElement : public AstElement {
-public:
-
-    typedef std::shared_ptr<RootAstElement> SPtr;
-
-    static SPtr create() { return SPtr(new RootAstElement()); }
-
-};
 
 class AstAttribute : public AstElement {
 public:
@@ -109,6 +100,7 @@ private:
     std::unordered_set<std::string> m_multiplex_out;
 };
 
+
 class AstParamContainer : public AstElement {
 public:
 
@@ -126,12 +118,64 @@ public:
         return it->second;
     }
 
-    virtual std::string getName() = 0;
+    virtual const std::string & getClassName() const = 0;
 
     const std::unordered_map<std::string,AstAttribute::SPtr> & getAttributes() { return m_attributes; }
 
 private:
     std::unordered_map<std::string,AstAttribute::SPtr> m_attributes;
+};
+
+class AstNodeElement : public AstParamContainer {
+public:
+
+    typedef std::shared_ptr<AstNodeElement> SPtr;
+
+    AstNodeElement(const std::string & c,const std::string t,const std::string n)
+        : m_classname(c)
+        , m_templatename(t)
+        , m_namespace(n)
+    {}
+
+    static SPtr create(const std::string & c,const std::string t,const std::string n) { return SPtr(new AstNodeElement(c,t,n)); }
+
+    const std::string & getClassName() const { return m_classname; }
+
+    const std::string & getTemplateName() const { return m_templatename; }
+
+    const std::string & getNamespaceName() const { return m_namespace; }
+
+private:
+    std::string m_classname;
+    std::string m_templatename;
+    std::string m_namespace;
+};
+
+
+
+class RootAstElement : public AstElement {
+public:
+
+    typedef std::shared_ptr<RootAstElement> SPtr;
+
+    static SPtr create() { return SPtr(new RootAstElement()); }
+
+    const std::vector<std::string> & getPlugins() { return m_plugins; }
+
+    const std::vector<AstNodeElement::SPtr> & getData() { return m_data; }
+
+    const std::vector<AstNodeElement::SPtr> & getNodes() { return m_nodes; }
+
+    void addPlugin(const std::string & plugin) { m_plugins.push_back(plugin); }
+
+    void addData(AstNodeElement::SPtr data) { m_data.push_back(data); }
+
+    void addNode(AstNodeElement::SPtr node) { m_nodes.push_back(node); }
+
+private:
+    std::vector<std::string> m_plugins;
+    std::vector<AstNodeElement::SPtr> m_data;
+    std::vector<AstNodeElement::SPtr> m_nodes;
 };
 
 }

@@ -69,7 +69,7 @@ namespace AST_BaseDataNode {
 
         data->bind(c);
 
-        return TreeIO_ParamsContainer::save(c,data);
+        return AST_ParamsContainer::save(c,data);
     }
 
     core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
@@ -99,10 +99,10 @@ namespace AST_BaseDataNode {
             }
         }
 
-        TreeIO_ParamsContainer::load(data,parent);
+        AST_ParamsContainer::load(data,parent);
 
         for (auto attr : parent->attributes()) {
-            std::cerr << "[TreeIOLoader] " << core::helper::NameDecoder::decodeFullClassName(typeid(*data)) << " has no attribute " << attr->Value() << std::endl;
+            std::cerr << "[AST] " << typeid(*data) << " has no attribute " << attr->Value() << std::endl;
         }
 
         parent->bind(data);

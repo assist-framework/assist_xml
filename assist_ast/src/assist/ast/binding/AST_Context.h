@@ -9,7 +9,7 @@
 namespace assist::ast {
 
 namespace AST_Context {
-
+/*
     void write_proxy_connection_set(core::BaseNodeContext * group, core::InputProxy * p, std::unordered_set<std::string> & connections) {
         for (auto c : p->getConnectable()->connectedTo()) {
             auto dest_ctx = c->getConnectableOwner()->getContainerContext();
@@ -175,14 +175,15 @@ namespace AST_Context {
             tokens = export_connectable(p->getConnectable(),ctx,tokens);
 
         if (! tokens.empty()) {
-            std::cerr << "[TreeIOLoading] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+            std::cerr << "[AST] " << p->getConnectable()->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
             for (auto t : tokens) std::cerr << " " << t << std::endl;
         }
         attr->bind(p);
     }
-
-    static bool save(core::Context * c, AstElement * root) {
-    //    TreeElement * root = TreeElement::create("Node");
+*/
+    static bool save(core::Context * ctx, AstElement * elmt) {
+        RootAstElement * root = elmt->as<RootAstElement>();
+        if (!root) return false;
 
         std::set<std::string> plugins;
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
@@ -191,105 +192,110 @@ namespace AST_Context {
         for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
             if ((*it) == "assist_treeio") continue;
 
-            TreeElement * plugin=root->addChild("RequiredPlugin");
-            plugin->bind(assist::core::helper::PluginRepository::getHandle(*it));
-            plugin->addAttribute("plugin",it->c_str())->bind(c);
+            root->addPlugin(it->c_str());
         }
 
 
         //data
-        if (c->getDatas().cbegin() != c->getDatas().cend()) {
-            TreeElement * datanode = root->addChild("DataNode");
-            for (auto d : c->getDatas()) {
-                TreeElement * child = datanode->addChild(d->getClassName());
-                TreeIOSaveFactory::invoke(d,child);
+        for (auto d : ctx->getDatas()) {
+            auto datanode = AstNodeElement::create(d->getClassName(),
+                                                   d->getTemplateName(),
+                                                   d->getNamespaceName());
+
+            if (AstSaveFactory::invoke(d,datanode.get())) {
+                root->addData(datanode);
+                datanode->bind(d);
             }
-            datanode->bind(c);
         }
 
         //other
-        for (auto n : c->getNodes()) {
+        for (auto n : ctx->getNodes()) {
             if (dynamic_cast<core::BaseDataNode*>(n)) continue;
 
-            TreeElement * child = root->addChild(n->getClassName());
-            TreeIOSaveFactory::invoke(n,child);
-        }
+            auto node = AstNodeElement::create(n->getClassName(),
+                                               n->getTemplateName(),
+                                               n->getNamespaceName());
 
-
-        root->bind(c);
-        return true;
-    }
-
-    static void load_data(core::ContainerContext * c, TreeElement * e) {
-       assist::core::BaseObjectDescription arg;
-
-       arg.className = e->Value();
-       e->readAttribute("template",arg.templateName);
-       e->readAttribute("namespace",arg.namespaceName);
-
-       core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
-       if (! dataNode) {
-           std::cerr << "Error cannot create Data with type " << arg.className << std::endl;
-           return ;
-       }
-
-       c->moveNode(dataNode);
-
-       AstLoadFactory::invoke(dataNode,e);
-    }
-
-    static void load_node(core::ContainerContext * c, AstElement * e) {
-       assist::core::BaseObjectDescription arg;
-
-       arg.className = e->Value();
-       e->readAttribute("template",arg.templateName );
-       e->readAttribute("namespace",arg.namespaceName);
-
-       core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
-
-       if (obj == NULL) {
-           std::cerr << "Error cannot create Task with type " << arg.className << std::endl;
-           return;
-       }
-
-       c->moveNode(obj);
-
-       AstLoadFactory::invoke(obj,e);
-    }
-
-    static bool load(core::Context * c, AstElement * rootElement) {
-        //load plugins
-        for (auto e : rootElement->childs()) {
-           if (e->Value() != std::string("RequiredPlugin")) continue;
-
-           if (auto attr = e->Attribute("plugin")) {
-               assist::core::helper::PluginRepository::load_plugin(attr->get());
-               e->bind(assist::core::helper::PluginRepository::getHandle(attr->get()));
-               attr->bind(c);
-           } else if (auto attr = e->Attribute("pluginName")) {
-               assist::core::helper::PluginRepository::load_plugin(attr->get());
-               e->bind(assist::core::helper::PluginRepository::getHandle(attr->get()));
-               attr->bind(c);
-           }
-        }
-
-        //Second pass (creation of data)
-        for (auto e : rootElement->childs()) {
-            if(std::string(e->Value()) == std::string("DataNode")) {
-                for (auto ej : e->childs()) {
-                    load_data(c,ej);
-                }
-                e->bind(c);
+            if (AstSaveFactory::invoke(n,node.get())) {
+                root->addNode(node);
+                node->bind(n);
             }
         }
 
-        //Last pass (creation of every node)
-        for (auto e : rootElement->childs()) {
-            if (e->Value() == std::string("RequiredPlugin")) continue;
-            load_node(c,e);
+        root->bind(ctx);
+        return true;
+    }
+
+    static void load_data(core::ContainerContext * c, AstElement * elmt) {
+        AstNodeElement * data = elmt->as<AstNodeElement>();
+        if (!data) return;
+
+        assist::core::BaseObjectDescription arg;
+        arg.className = data->getClassName();
+        arg.templateName = data->getTemplateName();
+        arg.namespaceName = data->getNamespaceName();
+
+        core::BaseDataNode::SPtr dataNode = std::dynamic_pointer_cast<core::BaseDataNode>(core::ObjectFactory::create(&arg));
+        if (! dataNode) {
+            std::cerr << "[AST] Error cannot create Data with type " << arg.className << std::endl;
+            return;
         }
 
-        rootElement->bind(c);
+        c->moveNode(dataNode);
+
+        AstLoadFactory::invoke(dataNode,data);
+        data->bind(dataNode.get());
+    }
+
+    static void load_node(core::ContainerContext * c, AstElement * elmt) {
+        AstNodeElement * node = elmt->as<AstNodeElement>();
+        if (!node) return;
+
+        assist::core::BaseObjectDescription arg;
+        arg.className = node->getClassName();
+        arg.templateName = node->getTemplateName();
+        arg.namespaceName = node->getNamespaceName();
+
+        core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
+
+        if (obj == NULL) {
+            std::cerr << "[AST] Error cannot create Task with type " << arg.className << std::endl;
+            return;
+        }
+
+        c->moveNode(obj);
+        AstLoadFactory::invoke(obj,node);
+        node->bind(obj.get());
+    }
+
+    void load_connections() {
+
+    }
+
+    static bool load(core::Context * ctx, AstElement * elmt) {
+        RootAstElement * root = elmt->as<RootAstElement>();
+        if (!root) return false;
+
+        //load plugins
+        for (auto e : root->getPlugins()) {
+            assist::core::helper::PluginRepository::load_plugin(e);
+        }
+
+        ctx->clear();
+
+        //Second pass (creation of data)
+        for (auto e : root->getData()) {
+            load_data(ctx,e.get());
+        }
+
+        //Last pass (creation of every node)
+        for (auto e : root->getNodes()) {
+            load_node(ctx,e.get());
+        }
+
+        load_connections();
+        elmt->bind(ctx);
+
         return true;
     }
 
