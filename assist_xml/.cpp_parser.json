@@ -1,9 +1,9 @@
 {
-    "dependencies": "assist_core;assist_treeio;tinyXML",
+    "dependencies": "assist_core;assist_ast;tinyXML",
     "module": "assist_xml",
     "sources": {
         "src/assist/xml/Parser.h": {
-            "file_hash": "f32044aa20e5fdbc",
+            "file_hash": "d54a0e3ad9dd79eb",
             "include_path": "assist/xml/Parser.h"
         },
         "src/assist/xml/SaveStatus.h": {
@@ -276,10 +276,10 @@
                         "ConnectionLoading(core::BaseConnectable * l,core::ContainerContext * c,const std::string & x)",
                         "bool load() override"
                     ],
-                    "namespace": "assist::treeio"
+                    "namespace": "assist::ast"
                 }
             },
-            "file_hash": "fc21c55ea0eb0273",
+            "file_hash": "5c5783a59f7035bf",
             "include_path": "assist/xml/TreeIO_ConnectionLoading.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
@@ -323,23 +323,23 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "482167b3119c5fd3",
+            "file_hash": "ec6be518b68b19b7",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
             "classes": {
                 "XmlLoader": {
                     "bases": [
-                        "treeio::TreeIOParser"
+                        "ast::AstParser"
                     ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "60ef6fd8bf2d59f",
+            "file_hash": "6b4acf1f9f981252",
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {
-            "file_hash": "ad34922d2ae67924",
+            "file_hash": "c63fe3018332c997",
             "include_path": "initPlugin.cpp"
         }
     }

@@ -13,9 +13,9 @@ namespace assist::xml {
 class XmlLoader : public ast::AstParser {
 public:
 
-    ast::AstRootElement::SPtr parse(std::istream& in) override;
+    bool read(std::istream& in,ast::AstElement *root) override;
 
-    bool write(std::ostream& ss,const ast::AstRootElement * elmt) override;
+    bool write(std::ostream& ss,const ast::AstElement * elmt) override;
 
 };
 
