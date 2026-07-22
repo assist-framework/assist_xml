@@ -42,32 +42,29 @@ public:
         }
     }
 
-    AstAttribute::SPtr createAstAttribute(core::BaseData * c) {
-        if (m_mode == MODE_FORCE_NOSAVE) return NULL;
+    bool setAstValue(core::BaseData * c, AstAttribute::SPtr attr) {
+        if (m_mode == MODE_FORCE_NOSAVE) return false;
 
         if (m_mode == MODE_FORCE_SAVE) {
             std::stringstream os;
             os << c->getValueString();
-            auto attr = AstAttribute::create();
             attr->setValue(os.str());
-            return attr;
+            return true;
         } else if (m_mode == MODE_NORMAL) {
-            if (c->getNbModification() == 0) return NULL;
+            if (c->getNbModification() == 0) return false;
             std::string value = c->getValueString();
-            if (value == c->getDefaultValueString()) return NULL;
+            if (value == c->getDefaultValueString()) return false;
 
             std::stringstream os;
             os << c->getValueString();
-            auto attr = AstAttribute::create();
             attr->setValue(os.str());
-            return attr;
+            return true;
         } else if (m_mode == MODE_LOADED) {
-            auto attr = AstAttribute::create();
             attr->setValue(m_loaded);
-            return attr;
+            return true;
         }
 
-        return NULL;
+        return false;
     }
 
     Save_Mode getMode() { return m_mode; }

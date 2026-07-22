@@ -1,18 +1,21 @@
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOParser.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/ast/AstFactory.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/FileRepository.h>
 
-namespace assist::treeio {
+namespace assist::ast {
 
-static bool load_context_model(RootTreeElement::SPtr root) {
-    assist::core::Context::getRootContext()->clear();
+static bool load_context_model(AstRootElement::SPtr root) {
+    if (root->getContext().size() != 1) {
+        std::cerr << "[AST] Root context must have only on context node" << std::endl;
+        return false;
+    }
 
-    bool success = TreeIOLoadFactory::invoke(assist::core::Context::getRootContext(),root.get());
-
+    bool success = AstLoadFactory::invoke(assist::core::Context::getRootContext(),
+                                          root->getContext()[0].get());
     if (! success) {
         std::cerr << "Context not loaded" << std::endl;
         return false;
@@ -28,16 +31,16 @@ static bool load_context_model(RootTreeElement::SPtr root) {
 }
 
 
-static RootTreeElement::SPtr save_context_model() {
-    RootTreeElement::SPtr root = RootTreeElement::create("Node"); // first level (i.e. Factory) will be ignored when save document
-    bool saved = TreeIOSaveFactory::invoke(assist::core::Context::getRootContext(), root.get());
+static AstRootElement::SPtr save_context_model() {
+    AstRootElement::SPtr root = AstRootElement::create();
 
-    if (!saved)
-    {
-        std::cerr << "Cannot save Context" << std::endl;
+    auto main_node = AstContextElement::create("Node");
+    if (!AstSaveFactory::invoke(assist::core::Context::getRootContext(), main_node.get())) {
+        std::cerr << "[AST] Cannot save Context" << std::endl;
         return NULL;
     }
 
+    root->addContext(main_node);
     return root;
 }
 

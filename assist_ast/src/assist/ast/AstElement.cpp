@@ -5,4 +5,10 @@
 #include <assist/core/model/Context.h>
 #include <assist/ast/AstFactory.h>
 
+namespace assist::ast {
 
+bool AstRootElement::load_connections() {
+    return false;
+}
+
+}

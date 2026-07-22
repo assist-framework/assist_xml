@@ -156,7 +156,7 @@ static bool addToMultiplex(core::InputProxy * proxy,const std::string & name) {
     } else if (auto c = dynamic_cast<core::BaseDataListInput*>(proxy->getConnectable())) {
         if (auto * mplex = proxy->getNodeContext()->findLinkInputMultiplex(name)) {
             return mplex->addMultiplex(c);
-        } else if (auto * mplex = proxy->getNodeContext()->createLinkInputMultiplex(name)) {
+        } else if (auto * mplex = prgitoxy->getNodeContext()->createLinkInputMultiplex(name)) {
             return mplex->addMultiplex(c);
         }
     }

@@ -46,6 +46,8 @@ public:
         return res;
     }
 
+    virtual bool equal(AstElement * e) = 0;
+
 protected:
     void * m_binded;
     const std::type_info * m_bind_type;
@@ -56,28 +58,34 @@ using AstElementPtr = std::shared_ptr<AstElement>;
 class AstAttribute : public AstElement {
 public:
 
-    AstAttribute()
-    {}
+    AstAttribute(const std::string & n)
+    : m_name(n)
+    , m_has_value(false) {}
 
     typedef std::shared_ptr<AstAttribute> SPtr;
 
-    static SPtr create() { return SPtr(new AstAttribute()); }
+    static SPtr create(const std::string & n) { return SPtr(new AstAttribute(n)); }
+
+    bool hasValue() { return m_has_value; }
+
+    bool isConnected() { return m_connected_path.empty(); }
+
+    bool isInProxyExported() { return m_proxy_in_name.size(); }
+
+    bool isOutProxyExported() { return m_proxy_out_name.size(); }
 
     const std::string & getValue() { return m_value; }
 
-    void setValue(const std::string & str) { m_value = str; }
-
-    bool isConnected() { return m_connected_path.empty(); }
+    void setValue(const std::string & str) {
+        m_has_value = true;
+        m_value = str;
+    }
 
     void addConnectionPath(const std::string & path) { m_connected_path.insert(path); }
 
     void setInProxyExport(const std::string & p) { m_proxy_in_name = p; }
 
     void setOutProxyExport(const std::string & p) { m_proxy_out_name = p; }
-
-    bool isInProxyExported() { return m_proxy_in_name.size(); }
-
-    bool isOutProxyExported() { return m_proxy_out_name.size(); }
 
     const std::string & getInProxyExport() { return m_proxy_in_name; }
 
@@ -91,7 +99,17 @@ public:
 
     const std::unordered_set<std::string> & getOutMultiplexExport() { return m_multiplex_out; }
 
+    bool equal(AstElement * e) override {
+        if (auto a = e->as<AstAttribute>()) {
+            return a->m_name == m_name &&
+                   a->m_binded == m_binded;
+        }
+        return false;
+    }
+
 private:
+    std::string m_name;
+    bool m_has_value;
     std::string m_value;
     std::unordered_set<std::string> m_connected_path;
     std::string m_proxy_in_name;
@@ -106,10 +124,9 @@ public:
 
     typedef std::shared_ptr<AstParamContainer> SPtr;
 
-    AstAttribute::SPtr addAttribute(const std::string & name,AstAttribute::SPtr attr) {
+    void addAttribute(const std::string & name,AstAttribute::SPtr attr) {
         if (attr)
             m_attributes[name] = attr;
-        return attr;
     }
 
     AstAttribute::SPtr getAttribute(const std::string & name) {
@@ -145,6 +162,16 @@ public:
 
     const std::string & getNamespaceName() const { return m_namespace; }
 
+    bool equal(AstElement * e) override {
+        if (auto a = e->as<AstNodeElement>()) {
+            return a->m_classname == m_classname &&
+                   a->m_templatename == m_templatename &&
+                   a->m_namespace == m_namespace &&
+                   a->m_binded == m_binded;
+        }
+        return false;
+    }
+
 private:
     std::string m_classname;
     std::string m_templatename;
@@ -160,7 +187,7 @@ public:
     : AstNodeElement(c,t,n)
     {}
 
-    static SPtr create(const std::string & c,const std::string t,const std::string n) { return SPtr(new AstContextElement(c,t,n)); }
+    static SPtr create(const std::string & c,const std::string t = "",const std::string n = "") { return SPtr(new AstContextElement(c,t,n)); }
 
     void addData(AstNodeElement::SPtr data) { m_data.push_back(data); }
 
@@ -202,6 +229,15 @@ public:
     const std::vector<AstNodeElement::SPtr> & getNodes() { return m_nodes; }
 
     const std::vector<AstContextElement::SPtr> & getContext() { return m_context; }
+
+    bool equal(AstElement * e) override {
+        if (auto a = e->as<AstRootElement>()){
+            return a->m_binded == m_binded;
+        }
+        return false;
+    }
+
+    bool load_connections();
 
 private:
     std::vector<std::string> m_plugins;

@@ -14,15 +14,20 @@ namespace AST_BaseData {
         if (!pc) return false;
 
         if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
-            pc->addAttribute(c->getName(), s->getAttribute(c))->bind(c);
+            auto attr = AstAttribute::create(c->getName());
+            if (s->setAstValue(c,attr)) {
+                attr->bind(c);
+                pc->addAttribute(c->getName(),attr);
+            }
         } else {
             std::string value = c->getValueString();
             if (value == c->getDefaultValueString()) return true;
             if (c->getNbModification() == 0) return true;
 
-            auto attr = AstAttribute::create();
+            auto attr = AstAttribute::create(c->getName());
             attr->setValue(value);
-            pc->addAttribute(c->getName(), attr)->bind(c);
+            attr->bind(c);
+            pc->addAttribute(c->getName(), attr);
         }
 
         return true;
@@ -35,22 +40,16 @@ namespace AST_BaseData {
         auto attr = pc->getAttribute(c->getName());
         if (! attr) {
             std::cerr << "[AST] " << pc->getClassName() << " has no BaseData attribute " << c->getName() << std::endl;
-            return false;
+            return true;
         }
 
-        std::string value = attr->getValue();
-        if (attr->isConnected() && dynamic_cast<core::BaseDataOut*>(c)) {
-            std::cerr << "[AST] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
-            return false;
+        if (attr->hasValue()) {
+            //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
+            c->setValueString(attr->getValue());
+            c->internalData().get_or_create<AstSaveStatus>(attr->getValue(), AstSaveStatus::MODE_NORMAL);
+            attr->bind(c);
         }
 
-        //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
-        if (auto str = dynamic_cast<core::TBaseData<std::string>*>(c)) str->setValue(value);
-        else c->setValueString(value.c_str());
-
-        c->internalData().get_or_create<AstSaveStatus>(value, AstSaveStatus::MODE_NORMAL);
-
-        attr->bind(c);
         return true;
     }
 

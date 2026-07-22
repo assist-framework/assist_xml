@@ -204,7 +204,7 @@ static void write_element(std::ostream& os,const treeio::TreeElement* root, int 
     os << "</" << root->Value() << ">\n";
 }
 
-treeio::RootTreeElement::SPtr XmlLoader::parse(std::istream& in) {
+ast::AstRootElement::SPtr XmlLoader::parse(std::istream& in) {
     std::string xml = preprocess_file(in);
 
     if (xml.empty()) return nullptr;
@@ -230,7 +230,7 @@ treeio::RootTreeElement::SPtr XmlLoader::parse(std::istream& in) {
     return root;
 }
 
-bool XmlLoader::write(std::ostream& file,const treeio::RootTreeElement * root) {
+bool XmlLoader::write(std::ostream& file,const ast::AstRootElement * root) {
     file << "<?xml version=\"1.0\"?>\n\n";
 
     write_element(file, root);
@@ -238,6 +238,6 @@ bool XmlLoader::write(std::ostream& file,const treeio::RootTreeElement * root) {
     return true;
 }
 
-int xmlParser = treeio::TreeIOParserRegistry::registerParser<XmlLoader>("xml","flow;xml;view");
+int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>("xml","flow;xml;view");
 
 }

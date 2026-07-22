@@ -96,10 +96,12 @@ void save_link(AstAttribute::SPtr attr,core::ContainerContext * ctx, core::BaseC
     }
 }
 
-void save_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+bool save_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+    bool res = false;
     //Export in context
     if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
         if (auto p = node->findExportedAsInput(c)) {
+            res = true;
             attr->setInProxyExport(p->getName());
 
             if (auto m = p->getMultiplex()) {
@@ -108,6 +110,7 @@ void save_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
         }
 
         if (auto p = node->findExportedAsOutput(c)) {
+            res = true;
             attr->setOutProxyExport(p->getName());
 
             if (auto m = p->getMultiplex()) {
@@ -115,28 +118,33 @@ void save_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
             }
         }
     }
+    return res;
 }
 
-void load_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+bool load_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
+    bool res = false;
     if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
         if (attr->isInProxyExported()) {
             auto proxy = c->exportInputToContext(ctx,attr->getInProxyExport());
+            res = true;
             if (! proxy) {
                 std::cerr << "[AST] Cannot export proxy " << c->getName() << " as " <<  attr->getInProxyExport() << std::endl;
-                return;
+                return false;
             }
             for (auto m : attr->getInMultiplexExport()) {
                 if (! addToMultiplex(proxy,m)) {
                     std::cerr << "[AST] cannot add proxy " << proxy->getName() << " to multiplex "<< std::endl;
                 }
             }
+
         }
 
         if (attr->isOutProxyExported()) {
             auto proxy = c->exportOutputToContext(ctx,attr->getOutProxyExport());
+            res = true;
             if (! proxy) {
                 std::cerr << "[AST] Cannot export proxy " << c->getName() << " as " <<  attr->getOutProxyExport() << std::endl;
-                return;
+                return false;
             }
             for (auto m : attr->getOutMultiplexExport()) {
                 if (! addToMultiplex(proxy,m)) {
@@ -145,6 +153,30 @@ void load_proxies(core::BaseConnectable * c,AstAttribute::SPtr attr) {
             }
         }
     }
+    return res;
+}
+
+bool save_value(core::BaseData * c, AstAttribute::SPtr attr) {
+    if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
+        return s->setAstValue(c,attr);
+    }
+
+    if (c->getNbModification() == 0) return false;
+
+    std::string value = c->getValueString();
+    if (value == c->getDefaultValueString()) return false;
+    attr->setValue(value);
+    return true;
+}
+
+template<class LINK>
+bool save_link(LINK * l, AstAttribute::SPtr attr) {
+    if (l->getLinked()) {
+        //Connection in context
+        save_link(attr,l->getConnectableOwner()->getContainerContext(),l->getLinked());
+        return true;
+    }
+    return false;
 }
 
 namespace AST_BaseDataLinkIn {
@@ -154,15 +186,12 @@ namespace AST_BaseDataLinkIn {
         if (!pc) return false;
 
         auto attr = AstAttribute::create();
-        save_proxies(c,attr);
 
-        if (c->getLinked()) {
-            //Connection in context
-            save_link(attr,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        bool add = save_proxies(c,attr) | save_link(c,attr);
+        if (add) {
+            pc->addAttribute(c->getName(),attr);
+            attr->bind(c);
         }
-
-        pc->addAttribute(c->getName(),attr);
-        attr->bind(c);
 
         return true;
     }
@@ -175,8 +204,8 @@ namespace AST_BaseDataLinkIn {
         if (! attr) return true;
 
         load_proxies(c,attr);
-
         attr->bind(c);
+
         return true;
     }
 
@@ -197,15 +226,11 @@ namespace AST_BaseDataLinkOut {
 
         auto attr = AstAttribute::create();
 
-        save_proxies(c,attr);
-
-        if (c->getLinked()) {
-            //Connection in context
-            save_link(attr,c->getConnectableOwner()->getContainerContext(),c->getLinked());
+        bool add = save_proxies(c,attr) | save_link(c,attr);
+        if (add) {
+            pc->addAttribute(c->getName(),attr);
+            attr->bind(c);
         }
-
-        pc->addAttribute(c->getName(),attr);
-        attr->bind(c);
 
         return true;
     }
@@ -234,79 +259,38 @@ namespace AST_BaseDataLinkOut {
 
 namespace AST_BaseDataLinkInOut {
 
-    std::string save_value(core::BaseData * c) {
-        std::string value = c->getValueString();
-        if (value == c->getDefaultValueString()) return "";
+    static bool save(core::BaseDataLinkInOut* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
 
-        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
-            std::ostringstream is;
-            if (s->save(c,is)) return is.str();
-            else return "";
+        auto attr = AstAttribute::create();
+        bool add = save_value(c,attr) | save_proxies(c,attr) | save_link(c,attr);
+
+        if (add) {
+            pc->addAttribute(c->getName(),attr);
+            attr->bind(c);
         }
-
-        if (c->getNbModification() == 0) return "";
-        return value;
-    }
-
-    static bool save(core::BaseDataLinkInOut* c, AstElement * component) {
-        std::string link = c->getLinked() ? "" : save_value(c);
-
-        //Export in context
-        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-            if (auto p = node->findExportedAsInput(c)) {
-                link += std::string("#in:") + p->getName();
-
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}in:") + m->getName();
-                }
-            }
-            if (auto p = node->findExportedAsOutput(c)) {
-                if (!link.empty()) link+= ";";
-                link += std::string("#out:") + p->getName();
-
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}out:") + m->getName();
-                }
-            }
-        }
-
-        if (c->getLinked()) {
-            //Connection in context
-            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),c->getLinked());
-        }
-
-        if (! link.empty())
-            component->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }
 
-    static bool load(core::BaseDataLinkInOut* c, AstElement * component) {
-        auto attr = component->Attribute(c->getName());
+    static bool load(core::BaseDataLinkInOut* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = pc->getAttribute(c->getName());
         if (! attr) return true;
 
-        std::string value = attr->get();
+        if (load_proxies(c,attr)) {
+            attr->bind(c);
+        }
 
-        // auto connections=BaseConnectionLoading::splitLinks(value);
-        // if (!connections.empty()) {
-        //     for (unsigned i=0;i<connections.size();i++) {
-        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new LinkConnectionLoading(c,connections[i])));
-        //     }
-        //     attr->bind(c);
-        //     return true;
-        // } else {
-        //     return
-        // }
+        if (attr->hasValue()) {
+            c->setValueString(attr->getValue());
+            c->internalData().get_or_create<AstSaveStatus>(attr->getValue(), AstSaveStatus::MODE_NORMAL);
+            attr->bind(c);
+        }
 
-        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
-        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
-            tokens = export_connectable(c,ctx,tokens);
-
-        for (auto t : tokens) c->setValueString(t.c_str());
-
-        attr->bind(c);
         return true;
     }
 
@@ -321,23 +305,17 @@ namespace AST_BaseDataLinkInOut {
 
 namespace AST_BaseSignalOut {
 
-    static bool save(core::BaseSignalOut* c, AstElement * component) {
-        std::string link;
+    static bool save(core::BaseSignalOut* c, AstElement * elmt) {
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
 
-        //Export in context
-        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-            if (auto p = node->findExportedAsOutput(c)) {
-                link += std::string("#out:") + p->getName();
+        auto attr = AstAttribute::create();
+        bool add = save_proxies(c,attr);
 
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}out:") + m->getName();
-                }
-            }
+        if (add) {
+            attr->bind(c);
+            pc->addAttribute(c->getName(),attr);
         }
-
-        if (! link.empty())
-            component->addAttribute(c->getName(),link)->bind(c);
 
         return true;
     }
