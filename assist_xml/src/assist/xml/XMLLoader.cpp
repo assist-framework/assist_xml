@@ -153,9 +153,6 @@ bool XmlLoader::read(std::istream& in, ast::AstElement *root) {
     TiXmlElement* rootXMLElement = doc.RootElement();
     if (!rootXMLElement) return false;
 
-//    for (const TiXmlAttribute* attr = rootElement->FirstAttribute(); attr; attr = attr->Next())
-//        root->addAttribute(attr->Name(), attr->ValueStr());
-
     recursive_load_from_xml(root, rootXMLElement);
 
     return root;
@@ -167,6 +164,6 @@ bool XmlLoader::write(std::ostream& file, const ast::AstElement *root) {
     return write_element(file, root);
 }
 
-int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>("xml","flow;xml;view");
+int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>("xml",".flow;.xml;.view");
 
 }
