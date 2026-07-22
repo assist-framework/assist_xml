@@ -8,8 +8,69 @@
 
 namespace assist::xml {
 
-static void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
+void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode);
 
+static void parse_required_plugin(ast::AstRootElement* root, TiXmlElement* e) {
+    for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next()) {
+        if (! strcmp(attr->Name(),"plugin")) root->addPlugin(attr->ValueStr());
+        else if (! strcmp(attr->Name(),"pluginName")) root->addPlugin(attr->ValueStr());
+        else std::cerr << "[XML] Cannot parse attribute " << attr->Name() << " in RequiredPlugin" << std::endl;
+    }
+}
+
+ast::AstAttribute::SPtr parseAttribute(const std::string & name, const std::string & value) {
+    auto attr = ast::AstAttribute::create(name);
+    attr->setValue(value);
+
+    return attr;
+}
+
+void parse_node(ast::AstParamContainer * elmt, TiXmlElement* xmlNode) {
+    if (! xmlNode) return;
+
+    std::string classname = xmlNode->Value();
+    std::string templatename;
+    std::string namespacename;
+
+    auto ast_child = ast::AstNodeElement::create(classname,templatename,namespacename);
+
+    for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
+        if (! strcmp(attr->Name(),"template")) templatename = attr->ValueStr();
+        else if (! strcmp(attr->Name(),"namespace")) namespacename = attr->ValueStr();
+        else {
+            auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
+            if (ast_attribute) ast_child->addAttribute(ast_attribute);
+        }
+    }
+
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        parse_node(ast_child.get(),child->ToElement());
+    }
+
+    elmt->addChild(ast_child);
+}
+
+void parse_data(ast::AstRootElement* root, TiXmlElement* xmlNode) {
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        parse_node(root,child->ToElement());
+    }
+}
+
+static void load_root_from_xml(ast::AstRootElement* root, TiXmlNode* xmlNode) {
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
+            if (! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
+            else if (! strcmp(child->Value(),"DataNode")) parse_data(root,child->ToElement());
+            else parse_node(root,child->ToElement());
+        }
+    }
+}
+
+void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
+    if (auto ast = dynamic_cast<ast::AstRootElement*>(element)) load_root_from_xml(ast,xmlNode);
+    else {
+        std::cerr << "[XML] " << element->getTypeInfo() << " is not handeled in the xml parser" << std::endl;
+    }
 //    // Parcours de TOUS les enfants (ordre exact conservé)
 //    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling())
 //    {
@@ -138,7 +199,7 @@ static bool write_element(std::ostream& os,const ast::AstElement* root, int inde
     return true;
 }
 
-bool XmlLoader::read(std::istream& in, ast::AstElement *root) {
+bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     std::string xml = preprocess_file(in);
 
     if (xml.empty()) return false;
@@ -153,9 +214,9 @@ bool XmlLoader::read(std::istream& in, ast::AstElement *root) {
     TiXmlElement* rootXMLElement = doc.RootElement();
     if (!rootXMLElement) return false;
 
-    recursive_load_from_xml(root, rootXMLElement);
+    recursive_load_from_xml(ast_root, rootXMLElement);
 
-    return root;
+    return ast_root;
 }
 
 bool XmlLoader::write(std::ostream& file, const ast::AstElement *root) {
