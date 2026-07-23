@@ -21,9 +21,57 @@ static void parse_required_plugin(ast::AstElement * ast, TiXmlElement* e) {
     }
 }
 
-ast::AstAttribute::SPtr parseAttribute(const std::string & name, const std::string & value) {
+ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string& value) {
     auto attr = ast::AstAttribute::create(name);
-    attr->setValue(value);
+
+    const std::string inProx  = "#in:";
+    const std::string outProx = "#out:";
+    const std::string inMPlex = "}in:";
+    const std::string outMPlex = "}out:";
+
+    size_t pos = 0;
+    bool hasDataValue = false;
+    std::string dataValue;
+
+    auto readToken = [&](size_t& p) -> std::string {
+        while (p < value.size() && std::isspace(value[p]))
+            ++p;
+
+        size_t start = p;
+
+        while (p < value.size() && !std::isspace(value[p]))
+            ++p;
+
+        return value.substr(start, p-start);
+    };
+
+
+    while (pos < value.size()) {
+        std::string token = readToken(pos);
+
+        if (token.empty())
+            continue;
+
+
+        if (token.rfind("~",0)==0) attr->addConnectionPath(token.substr(1));
+        else if (token.rfind(inProx,0)==0) attr->setInProxyExport(token.substr(inProx.size()));
+        else if (token.rfind(outProx,0)==0) attr->setOutProxyExport(token.substr(outProx.size()));
+        else if (token.rfind(inMPlex,0)==0) attr->addInMultiplexExport(token.substr(inMPlex.size()));
+        else if (token.rfind(outMPlex,0)==0) attr->addOutMultiplexExport(token.substr(outMPlex.size()));
+        else {
+            // Standart value
+            if (hasDataValue) {
+                // plusieurs valeurs ?
+                dataValue += " ";
+            }
+
+            dataValue += token;
+            hasDataValue = true;
+        }
+    }
+
+    if (hasDataValue)
+        attr->setValue(dataValue);
 
     return attr;
 }
