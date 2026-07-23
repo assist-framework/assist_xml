@@ -109,7 +109,6 @@ void parse_data(ast::AstParamContainer* root, TiXmlElement* xmlNode) {
 
 static void load_root_from_xml(ast::AstParamContainer* root, TiXmlNode* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        std::cout << "PARSE NODE " << child->Value() << std::endl;
         if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
             if (! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
             else if (! strcmp(child->Value(),"DataNode")) parse_data(root,child->ToElement());
