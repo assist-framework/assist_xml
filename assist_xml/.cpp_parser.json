@@ -3,7 +3,7 @@
     "module": "assist_xml",
     "sources": {
         "src/assist/xml/Parser.h": {
-            "file_hash": "d54a0e3ad9dd79eb",
+            "file_hash": "a145838d1e4286",
             "include_path": "assist/xml/Parser.h"
         },
         "src/assist/xml/SaveStatus.h": {
