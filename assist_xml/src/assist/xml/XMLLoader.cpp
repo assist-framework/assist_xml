@@ -10,7 +10,10 @@ namespace assist::xml {
 
 void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode);
 
-static void parse_required_plugin(ast::AstRootElement* root, TiXmlElement* e) {
+static void parse_required_plugin(ast::AstElement * ast, TiXmlElement* e) {
+    auto root = dynamic_cast<ast::AstRootElement*>(ast);
+    if (!root) return;
+
     for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next()) {
         if (! strcmp(attr->Name(),"plugin")) root->addPlugin(attr->ValueStr());
         else if (! strcmp(attr->Name(),"pluginName")) root->addPlugin(attr->ValueStr());
@@ -50,14 +53,15 @@ void parse_node(ast::AstParamContainer * elmt, TiXmlElement* xmlNode) {
     elmt->addChild(ast_child);
 }
 
-void parse_data(ast::AstRootElement* root, TiXmlElement* xmlNode) {
+void parse_data(ast::AstParamContainer* root, TiXmlElement* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
         parse_node(root,child->ToElement());
     }
 }
 
-static void load_root_from_xml(ast::AstRootElement* root, TiXmlNode* xmlNode) {
+static void load_root_from_xml(ast::AstParamContainer* root, TiXmlNode* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        std::cout << "PARSE NODE " << child->Value() << std::endl;
         if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
             if (! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
             else if (! strcmp(child->Value(),"DataNode")) parse_data(root,child->ToElement());
@@ -67,7 +71,7 @@ static void load_root_from_xml(ast::AstRootElement* root, TiXmlNode* xmlNode) {
 }
 
 void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
-    if (auto ast = dynamic_cast<ast::AstRootElement*>(element)) load_root_from_xml(ast,xmlNode);
+    if (auto ast = dynamic_cast<ast::AstParamContainer*>(element)) load_root_from_xml(ast,xmlNode);
     else {
         std::cerr << "[XML] " << element->getTypeInfo() << " is not handeled in the xml parser" << std::endl;
     }
