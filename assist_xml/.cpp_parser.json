@@ -323,7 +323,7 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "2e378061e941c7dd",
+            "file_hash": "e9fd402677c43bc9",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {

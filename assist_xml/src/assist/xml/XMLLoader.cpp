@@ -95,14 +95,11 @@ void parse_node(ast::AstNodeContainer * elmt, TiXmlElement* xmlNode) {
     if (! xmlNode) return;
 
     std::string classname = xmlNode->Value();
-    std::string templatename;
-    std::string namespacename;
-
-    auto ast_child = ast::AstNodeElement::create(classname,templatename,namespacename);
+    auto ast_child = ast::AstNodeElement::create(classname,"","");
 
     for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
-        if (! strcmp(attr->Name(),"template")) templatename = attr->ValueStr();
-        else if (! strcmp(attr->Name(),"namespace")) namespacename = attr->ValueStr();
+        if (! strcmp(attr->Name(),"template")) ast_child->setTemplalte(attr->ValueStr());
+        else if (! strcmp(attr->Name(),"namespace")) ast_child->setNamespace(attr->ValueStr());
         else {
             auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
             if (ast_attribute) ast_child->addAttribute(ast_attribute);
