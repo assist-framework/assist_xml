@@ -166,7 +166,7 @@ static void load_internal_data_from_xml(ast::AstInternalDataContainer * root, Ti
 //        case TiXmlNode::TINYXML_ELEMENT:
 //        {
 //            TiXmlElement* e = child->ToElement();
-//            ast::TreeElement* te = element->addChild(e->Value());
+//            ast::AstElement* te = element->addChild(e->Value());
 
 //            for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next())
 //                te->addAttribute(attr->Name(), attr->ValueStr());
@@ -265,16 +265,16 @@ static bool write_element(std::ostream& os,const ast::AstElement* root, int inde
 
 //    for (auto child : children)
 //    {
-//        if (auto c = dynamic_cast<ast::TreeElement*>(child))
+//        if (auto c = dynamic_cast<ast::AstElement*>(child))
 //        {
 //            write_element(os, c, indent + 1);
 //        }
-//        else if (auto comment = dynamic_cast<ast::CommentTreeElement*>(child))
+//        else if (auto comment = dynamic_cast<ast::CommentAstElement*>(child))
 //        {
 //            write_indent(os, indent + 1);
 //            os << "<!-- " << comment->Value() << " -->\n";
 //        }
-//        else if (dynamic_cast<ast::NewLineTreeElement*>(child))
+//        else if (dynamic_cast<ast::NewLineAstElement*>(child))
 //        {
 //            os << "\n"; // vraie ligne vide
 //        }
