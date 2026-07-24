@@ -24,59 +24,74 @@ static void parse_required_plugin(ast::AstElement * ast, TiXmlElement* e) {
 ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string& value) {
     auto attr = ast::AstAttribute::create(name);
 
-    const std::string inProx  = "#in:";
-    const std::string outProx = "#out:";
-    const std::string inMPlex = "}in:";
+    const std::string inProx   = "#in:";
+    const std::string outProx  = "#out:";
+    const std::string inMPlex  = "}in:";
     const std::string outMPlex = "}out:";
 
-    size_t pos = 0;
-    bool hasDataValue = false;
-    std::string dataValue;
+    auto trim = [](std::string s) {
+        auto first = s.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos)
+            return std::string();
 
-    auto readToken = [&](size_t& p) -> std::string {
-        while (p < value.size() && std::isspace(value[p]))
-            ++p;
-
-        size_t start = p;
-
-        while (p < value.size() && !std::isspace(value[p]))
-            ++p;
-
-        return value.substr(start, p-start);
+        auto last = s.find_last_not_of(" \t\r\n");
+        return s.substr(first, last - first + 1);
     };
 
+    size_t begin = 0;
+    bool valueParsed = false;
 
-    while (pos < value.size()) {
-        std::string token = readToken(pos);
+    while (begin < value.size()) {
+        size_t end = value.find(';', begin);
 
-        if (token.empty())
-            continue;
+        std::string token = trim(value.substr(
+            begin,
+            end == std::string::npos ? std::string::npos : end - begin));
 
-
-        if (token.rfind("~",0)==0) attr->addConnectionPath(token.substr(1));
-        else if (token.rfind(inProx,0)==0) attr->setInProxyExport(token.substr(inProx.size()));
-        else if (token.rfind(outProx,0)==0) attr->setOutProxyExport(token.substr(outProx.size()));
-        else if (token.rfind(inMPlex,0)==0) attr->addInMultiplexExport(token.substr(inMPlex.size()));
-        else if (token.rfind(outMPlex,0)==0) attr->addOutMultiplexExport(token.substr(outMPlex.size()));
-        else {
-            // Standart value
-            if (hasDataValue) {
-                // plusieurs valeurs ?
-                dataValue += " ";
+        if (!token.empty()) {
+            if (!valueParsed &&
+                token[0] != '~' &&
+                token.rfind(inProx, 0) != 0 &&
+                token.rfind(outProx, 0) != 0 &&
+                token.rfind(inMPlex, 0) != 0 &&
+                token.rfind(outMPlex, 0) != 0)
+            {
+                attr->setValue(token);
+                valueParsed = true;
             }
+            else if (token.rfind("~", 0) == 0) {
+                std::string path = token.substr(1);
 
-            dataValue += token;
-            hasDataValue = true;
+                auto dot = path.find('.');
+                if (dot != std::string::npos)
+                    attr->addConnectionPath({path.substr(0, dot), path.substr(dot + 1)});
+                else
+                    attr->addConnectionPath({path, ""});
+            }
+            else if (token.rfind(inProx, 0) == 0) {
+                attr->setInProxyExport(token.substr(inProx.size()));
+            }
+            else if (token.rfind(outProx, 0) == 0) {
+                attr->setOutProxyExport(token.substr(outProx.size()));
+            }
+            else if (token.rfind(inMPlex, 0) == 0) {
+                attr->setInMultiplexExport(token.substr(inMPlex.size()));
+            }
+            else if (token.rfind(outMPlex, 0) == 0) {
+                attr->setOutMultiplexExport(token.substr(outMPlex.size()));
+            }
         }
-    }
 
-    if (hasDataValue)
-        attr->setValue(dataValue);
+        if (end == std::string::npos)
+            break;
+
+        begin = end + 1;
+    }
 
     return attr;
 }
 
-void parse_node(ast::AstParamContainer * elmt, TiXmlElement* xmlNode) {
+void parse_node(ast::AstNodeContainer * elmt, TiXmlElement* xmlNode) {
     if (! xmlNode) return;
 
     std::string classname = xmlNode->Value();
@@ -101,13 +116,26 @@ void parse_node(ast::AstParamContainer * elmt, TiXmlElement* xmlNode) {
     elmt->addChild(ast_child);
 }
 
-void parse_data(ast::AstParamContainer* root, TiXmlElement* xmlNode) {
+void parse_data(ast::AstNodeContainer* root, TiXmlElement* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
         parse_node(root,child->ToElement());
     }
 }
 
-static void load_root_from_xml(ast::AstParamContainer* root, TiXmlNode* xmlNode) {
+void parse_internal_data(ast::AstInternalDataElement* elmt, TiXmlElement* xmlNode) {
+    for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
+        auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
+        if (ast_attribute) elmt->addAttribute(ast_attribute);
+    }
+
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        auto ast_child = ast::AstInternalDataElement::create(child->Value());
+        parse_internal_data(ast_child.get(),child->ToElement());
+        elmt->addChild(ast_child);
+    }
+}
+
+static void load_root_from_xml(ast::AstRootElement * root, TiXmlNode* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
         if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
             if (! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
@@ -117,11 +145,19 @@ static void load_root_from_xml(ast::AstParamContainer* root, TiXmlNode* xmlNode)
     }
 }
 
-void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
-    if (auto ast = dynamic_cast<ast::AstParamContainer*>(element)) load_root_from_xml(ast,xmlNode);
-    else {
-        std::cerr << "[XML] " << element->getTypeInfo() << " is not handeled in the xml parser" << std::endl;
+static void load_internal_data_from_xml(ast::AstInternalDataContainer * root, TiXmlNode* xmlNode) {
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
+            std::string classname = child->Value();
+            auto ast_child = ast::AstInternalDataElement::create(classname);
+            parse_internal_data(ast_child.get(),child->ToElement());
+            root->addChild(ast_child);
+        }
     }
+}
+
+//void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
+
 //    // Parcours de TOUS les enfants (ordre exact conservé)
 //    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling())
 //    {
@@ -152,7 +188,7 @@ void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
 //            break;
 //        }
 //    }
-}
+//}
 
 static std::string preprocess_file(std::istream& in) {
     std::ostringstream out;
@@ -265,7 +301,9 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     TiXmlElement* rootXMLElement = doc.RootElement();
     if (!rootXMLElement) return false;
 
-    recursive_load_from_xml(ast_root, rootXMLElement);
+    if (auto ast = dynamic_cast<ast::AstRootElement*>(ast_root)) load_root_from_xml(ast,rootXMLElement);
+    else if (auto ast = dynamic_cast<ast::AstInternalDataContainer *>(ast_root)) load_internal_data_from_xml(ast,rootXMLElement);
+    else std::cerr << "[XML] " << ast_root->getTypeInfo() << " is not handeled in the xml parser" << std::endl;
 
     return ast_root;
 }
