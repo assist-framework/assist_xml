@@ -1,7 +1,6 @@
 #include <iostream>
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
-#include <fstream>
 #include <sstream>
 
 #define VERSION "2.0"
@@ -95,7 +94,7 @@ void parse_node(ast::AstNodeContainer * elmt, TiXmlElement* xmlNode) {
     if (! xmlNode) return;
 
     std::string classname = xmlNode->Value();
-    auto ast_child = ast::AstNodeElement::create(classname,"","");
+    auto ast_child = ast::AstNodeElement::create(classname);
 
     for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
         if (! strcmp(attr->Name(),"template")) ast_child->setTemplalte(attr->ValueStr());
@@ -121,8 +120,9 @@ void parse_data(ast::AstNodeContainer* root, TiXmlElement* xmlNode) {
 
 void parse_internal_data(ast::AstInternalDataElement* elmt, TiXmlElement* xmlNode) {
     for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
-        auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
-        if (ast_attribute) elmt->addAttribute(ast_attribute);
+        auto ast_attribute = ast::AstAttribute::create(attr->Name());
+        ast_attribute->setValue(attr->ValueStr());
+        elmt->addAttribute(ast_attribute);
     }
 
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
