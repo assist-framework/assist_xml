@@ -153,39 +153,177 @@ static void load_internal_data_from_xml(ast::AstInternalDataContainer * root, Ti
     }
 }
 
-//void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode) {
+static void write_indent(std::ostream& os, int indent)
+{
+    for (int i = 0; i < indent; ++i)
+        os << "    ";
+}
 
-//    // Parcours de TOUS les enfants (ordre exact conservé)
-//    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling())
-//    {
-//        switch (child->Type())
-//        {
-//        case TiXmlNode::TINYXML_ELEMENT:
-//        {
-//            TiXmlElement* e = child->ToElement();
-//            ast::AstElement* te = element->addChild(e->Value());
+static std::string serialize_attribute(const ast::AstAttribute* attr)
+{
+    std::ostringstream ss;
+    bool first = true;
 
-//            for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next())
-//                te->addAttribute(attr->Name(), attr->ValueStr());
+    auto append = [&](const std::string& token)
+    {
+        if (token.empty())
+            return;
 
-//            recursive_load_from_xml(te, child);
-//            break;
-//        }
+        if (!first)
+            ss << ";";
 
-//        case TiXmlNode::TINYXML_COMMENT:
-//        {
-//            // Commentaire XML
-//            const char* txt = child->Value();
-//            element->addComment(txt ? txt : "");
-//            break;
-//        }
+        first = false;
+        ss << token;
+    };
 
-//        default:
-//            element->addNewLine();
-//            break;
-//        }
-//    }
-//}
+    // Connexions
+    for (const auto& c : attr->getConnectionPaths())
+    {
+        if (c.node_attribute.empty())
+            append("~" + c.path_node);
+        else
+            append("~" + c.path_node + "." + c.node_attribute);
+    }
+
+    // Proxy
+    if (attr->isInProxyExport())
+        append("#in:" + attr->getInProxyExport());
+
+    if (attr->isOutProxyExport())
+        append("#out:" + attr->getOutProxyExport());
+
+    // Multiplex
+    if (attr->isInMultiplexExport())
+        append("}in:" + attr->getInMultiplexExport());
+
+    if (attr->isOutMultiplexExport())
+        append("}out:" + attr->getOutMultiplexExport());
+
+    // Valeur (optionnelle, toujours en dernier)
+    if (attr->hasValue())
+        append(attr->getValue());
+
+    return ss.str();
+}
+
+static void write_internal_data(std::ostream& os,
+                                const ast::AstInternalDataElement* node,
+                                int indent)
+{
+    write_indent(os, indent);
+
+    os << "<" << node->getClassName();
+
+    for (const auto& [name, attr] : node->getAttributes())
+    {
+        os << " " << name << "=\""
+           << attr->getValue()
+           << "\"";
+    }
+
+    if (node->getChilds().empty())
+    {
+        os << "/>\n";
+        return;
+    }
+
+    os << ">\n";
+
+    for (const auto& child : node->getChilds())
+        write_internal_data(os, child.get(), indent + 1);
+
+    write_indent(os, indent);
+    os << "</" << node->getClassName() << ">\n";
+}
+
+static void write_node(std::ostream& os,
+                       const ast::AstNodeElement* node,
+                       int indent)
+{
+    write_indent(os, indent);
+
+    os << "<" << node->getClassName();
+
+    if (!node->getTemplateName().empty())
+        os << " template=\"" << node->getTemplateName() << "\"";
+
+    if (!node->getNamespaceName().empty())
+        os << " namespace=\"" << node->getNamespaceName() << "\"";
+
+    for (const auto& [name, attr] : node->getAttributes())
+    {
+        os << " " << name << "=\""
+           << serialize_attribute(attr.get())
+           << "\"";
+    }
+
+    if (node->getChilds().empty())
+    {
+        os << "/>\n";
+        return;
+    }
+
+    os << ">\n";
+
+    for (const auto& child : node->getChilds())
+    {
+        if (auto n = child->is<ast::AstNodeElement>())
+            write_node(os, n, indent + 1);
+    }
+
+    write_indent(os, indent);
+    os << "</" << node->getClassName() << ">\n";
+}
+
+static bool write_element(std::ostream& os,
+                          const ast::AstElement* root,
+                          int indent)
+{
+    if (auto scene = root->is<ast::AstRootElement>())
+    {
+        os << "<Node>\n";
+
+        for (const auto& plugin : scene->getPlugins())
+        {
+            write_indent(os, 1);
+            os << "<RequiredPlugin plugin=\"" << plugin << "\"/>\n";
+        }
+
+        for (const auto& child : scene->getChilds())
+        {
+            if (auto node = child->is<ast::AstNodeElement>())
+                write_node(os, node, 1);
+        }
+
+        os << "</Node>\n";
+        return true;
+    }
+
+    if (auto node = root->is<ast::AstNodeElement>())
+    {
+        write_node(os, node, indent);
+        return true;
+    }
+
+    if (auto container = root->is<ast::AstInternalDataContainer>())
+    {
+        for (const auto& child : container->getChilds())
+            write_internal_data(os, child.get(), indent);
+
+        return true;
+    }
+
+    if (auto data = root->is<ast::AstInternalDataElement>())
+    {
+        write_internal_data(os, data, indent);
+        return true;
+    }
+
+    std::cerr << "[XML] Unsupported AST element type: "
+              << root->getTypeInfo().name() << std::endl;
+
+    return false;
+}
 
 static std::string preprocess_file(std::istream& in) {
     std::ostringstream out;
@@ -234,55 +372,6 @@ static std::string preprocess_file(std::istream& in) {
     return out.str();
 }
 
-//static void write_indent(std::ostream& os, int indent)
-//{
-//    for (int i = 0; i < indent; ++i)
-//        os << "    "; // 4 espaces
-//}
-
-static bool write_element(std::ostream& os,const ast::AstElement* root, int indent = 0) {
-//    write_indent(os, indent);
-//    os << "<" << root->Value();
-
-//    // attributs
-//    for (auto attr : root->attributes(true))
-//    {
-//        os << " " << attr->Value()
-//           << "=\"" << attr->get() << "\"";
-//    }
-
-//    auto children = root->all_childs(true);
-
-//    if (children.empty()) {
-//        os << "/>\n";
-//        return;
-//    }
-
-//    os << ">\n";
-
-//    for (auto child : children)
-//    {
-//        if (auto c = dynamic_cast<ast::AstElement*>(child))
-//        {
-//            write_element(os, c, indent + 1);
-//        }
-//        else if (auto comment = dynamic_cast<ast::CommentAstElement*>(child))
-//        {
-//            write_indent(os, indent + 1);
-//            os << "<!-- " << comment->Value() << " -->\n";
-//        }
-//        else if (dynamic_cast<ast::NewLineAstElement*>(child))
-//        {
-//            os << "\n"; // vraie ligne vide
-//        }
-//    }
-
-//    write_indent(os, indent);
-//    os << "</" << root->Value() << ">\n";
-
-    return true;
-}
-
 bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     std::string xml = preprocess_file(in);
 
@@ -308,7 +397,7 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
 bool XmlLoader::write(std::ostream& file, const ast::AstElement *root) {
     file << "<?xml version=\"1.0\"?>\n\n";
 
-    return write_element(file, root);
+    return write_element(file, root,0);
 }
 
 int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>("xml",".flow;.xml;.view");

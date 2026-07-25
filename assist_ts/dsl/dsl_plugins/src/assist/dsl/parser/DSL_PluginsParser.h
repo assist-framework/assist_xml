@@ -1,0 +1,70 @@
+#pragma once
+
+#include <assist/core/model/nodes/BlockNode.h>
+#include <assist/dsl/GrammarParserRegistry.h>
+#include <assist/dsl/BaseParser.h>
+#include <assist/core/helper/PluginRepository.h>
+
+extern "C" const TSLanguage *tree_sitter_grammar_plugins();
+
+namespace assist::dsl {
+
+/*!
+ * \brief The BaseFilter class provides an interface to create proximity filter components
+ */
+class PluginsParser : public BaseDSLParser {
+public:
+
+    bool write(std::ostream& ,const ast::AstElement * ) override {
+
+        return true;
+    }
+
+    bool doParse(ast::AstElement * ast) override {
+        TSParser *parser = ts_parser_new();
+        ts_parser_set_language(parser,tree_sitter_grammar_plugins());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,getSource(),sourceSize());
+        TSNode root = ts_tree_root_node(tree);
+
+        bool res = parsePluginList(root,ast);
+
+        ts_tree_delete(tree);
+        ts_parser_delete(parser);
+
+        return res;
+    }
+
+    bool parsePluginList(TSNode node, ast::AstElement * ast_root) {
+        uint32_t count = ts_node_named_child_count(node);
+
+        bool res = true;
+        for (uint32_t i = 0; i < count; i++) {
+            TSNode child = ts_node_named_child(node, i);
+            const char *type = ts_node_type(child);
+
+            if (strcmp(type, "plugin_list") == 0) {
+                if(! parsePlugin(child,ast_root)) res = false;
+            }
+        }
+
+        return res;
+    }
+
+    bool parsePlugin(TSNode node, ast::AstElement * ast_root) {
+        uint32_t count = ts_node_named_child_count(node);
+
+        bool res = true;
+        for (uint32_t i = 0; i < count; i++) {
+            TSNode child = ts_node_named_child(node, i);
+
+            if (auto root = ast_root->is<ast::AstRootElement>()) root->addPlugin(text(child));
+
+            assist::core::helper::PluginRepository::load_plugin(text(child));
+        }
+        return res;
+    }
+
+
+};
+
+}
