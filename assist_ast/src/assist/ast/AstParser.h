@@ -45,7 +45,7 @@ public:
 
     static void setLoad(std::function<void(const std::string&)> fn);
 
-    static void increment(const AstRootElement::SPtr loaded, AstRootElement::SPtr new_root);
+    static AstRootElement::SPtr increment(const AstRootElement::SPtr loaded, AstRootElement::SPtr new_root);
 
 private:
     static void internal_register(const char * name,const char * ext,std::function<AstParserSPtr()>f);

@@ -337,6 +337,18 @@ static bool write_element(std::ostream& os,
         return true;
     }
 
+    if (auto comment = root->is<ast::AstCommentElement>())
+    {
+        os << "<!--" << comment->getComment() << "-->" << std::endl;
+        return true;
+    }
+
+    if (auto newline = root->is<ast::AstNewLineElement>())
+    {
+        os << std::endl;;
+        return true;
+    }
+
     std::cerr << "[XML] Unsupported AST element type: "
               << root->getTypeInfo().name() << std::endl;
 

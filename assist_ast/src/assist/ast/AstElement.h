@@ -44,7 +44,9 @@ public:
     typedef std::shared_ptr<AstElement> SPtr;
 
     AstElement()
-    : m_enable(true)
+    : m_binded(NULL)
+    , m_bind_type(NULL)
+    , m_enable(true)
     {}
 
     virtual ~AstElement() {}
@@ -64,7 +66,7 @@ public:
         m_bind_type = &typeid(T);
     }
 
-    void * getBind() { return m_binded; }
+    void * getBind() const { return m_binded; }
 
     template<class T>
     T * is() { return dynamic_cast<T*>(this); }
@@ -197,7 +199,7 @@ public:
     bool isOutMultiplexExport() const { return !m_multiplex_out.empty(); }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstAttribute>()) {
+        if (auto a = e->is<AstAttribute>()) {
             return a->m_name == m_name &&
                    a->m_binded == m_binded;
         }
@@ -356,7 +358,7 @@ public:
     static SPtr create(const std::string & section = "") { return SPtr(new AstSectionElement(section)); }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstSectionElement>()){
+        if (auto a = e->is<AstSectionElement>()){
             return a->m_binded == m_binded;
         }
         return false;
@@ -372,6 +374,7 @@ public:
         res->m_enable = m_enable;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
+        res->m_section_name = m_section_name;
 
         for (auto node : m_childs)
             res->m_childs.push_back(node->clone());
@@ -383,45 +386,13 @@ public:
         for (auto c : m_childs) c->collect_connections(res);
     }
 
-    int findEquivalentChild(AstElementPtr e,const std::vector<AstElementPtr> & src) {
-        for (unsigned i=0;i<src.size();i++) {
-            if (e->equal(src[i].get())) return i;
-        }
-        return -1;
-    }
-
-    void merge_childs(const std::vector<AstElementPtr>& src) {
-        std::vector<AstElementPtr> old_childs = std::move(m_childs);
-        std::vector<AstElementPtr> remaining = src;
-
-        m_childs.clear();
-
-        for (auto& child : old_childs) {
-            int i = findEquivalentChild(child, remaining);
-
-            if (i == -1) m_childs.push_back(child);
-            else {
-                for (int j = 0; j < i; ++j) {
-                    m_childs.push_back(remaining[j]);
-                    remaining[j]->disable();
-                }
-
-                // if ()
-                // merge(child,remaining[i]);
-                m_childs.push_back(child);
-                remaining.erase(remaining.begin(), remaining.begin() + i + 1);
-            }
-        }
-
-        for (auto& child : remaining) {
-            m_childs.push_back(child);
-            child->disable();
-        }
-    }
-
     const std::string & getName() const { return m_section_name; }
 
     void setName(const std::string & name) { m_section_name = name; }
+
+    void setChilds(const std::vector<AstElementPtr>& childs) {
+        m_childs = childs;
+    }
 
 private:
     std::string m_section_name;
@@ -434,6 +405,8 @@ public:
 
     AstNodeElement(const std::string & c)
     : m_classname(c)
+    , m_templatename("")
+    , m_namespace("")
     {}
 
     static SPtr create(const std::string & c) { return SPtr(new AstNodeElement(c)); }
@@ -448,20 +421,14 @@ public:
     void setNamespace(const std::string & n) { m_namespace = n; }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstNodeElement>()) {
+        if (auto a = e->is<AstNodeElement>()) {
             return a->m_classname == m_classname &&
-                   a->m_templatename == m_templatename &&
-                   a->m_namespace == m_namespace &&
+                   // a->m_templatename == m_templatename &&
+                   // a->m_namespace == m_namespace &&
                    a->m_binded == m_binded;
         }
         return false;
     }
-
-    // void make_incremental(const AstElement* e) override {
-    //     auto node = e->as<AstNodeElement>();
-    //     make_attribute_incremental(node->getAttributes());
-    //     make_children_incremental(node->getChilds());
-    // }
 
     AstElementPtr clone() const override {
         auto res = create(m_classname);
@@ -493,6 +460,10 @@ public:
         for (auto a : m_attributes) a.second->collect_connections(res);
     }
 
+    void setSections(const std::vector<AstSectionElement::SPtr>& sections) {
+        m_sections = sections;
+    }
+
 private:
     std::string m_classname;
     std::string m_templatename;
@@ -508,19 +479,13 @@ public:
     static SPtr create() { return SPtr(new AstRootElement()); }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstRootElement>()){
+        if (auto a = e->is<AstRootElement>()){
             return a->m_binded == m_binded;
         }
         return false;
     }
 
     bool load_connections();
-
-    void make_incremental(const AstElement* e) {
-        auto clone = e->clone();
-        auto clone_root = clone->as<AstRootElement>();
-        // merge_sections(clone_root->getChilds());
-    }
 
     AstElementPtr clone() const override {
         auto res = create();
@@ -544,6 +509,10 @@ public:
         for (auto s : m_sections) s->collect_connections(res);
     }
 
+    void setSections(const std::vector<AstSectionElement::SPtr>& sections) {
+        m_sections = sections;
+    }
+
 private:
     std::vector<AstSectionElement::SPtr> m_sections;
 };
@@ -559,7 +528,7 @@ public:
     {}
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstCommentElement>()) {
+        if (auto a = e->is<AstCommentElement>()) {
             return a->m_comment == m_comment;
         }
         return false;
@@ -577,7 +546,7 @@ public:
         return res;
     }
 
-    const std::string & getComment() { return m_comment; }
+    const std::string & getComment() const { return m_comment; }
 
 private:
     std::string m_comment;
@@ -620,7 +589,7 @@ public:
     static SPtr create(const std::string & s) { return SPtr(new AstInternalDataElement(s)); }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstInternalDataElement>()){
+        if (auto a = e->is<AstInternalDataElement>()){
             return a->m_binded == m_binded;
         }
         return false;
@@ -668,7 +637,7 @@ public:
     static SPtr create() { return SPtr(new AstInternalDataContainer()); }
 
     bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstInternalDataContainer>()){
+        if (auto a = e->is<AstInternalDataContainer>()){
             return a->m_binded == m_binded;
         }
         return false;

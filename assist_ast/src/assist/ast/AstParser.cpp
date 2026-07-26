@@ -60,165 +60,214 @@ void AstParserRegistry::internal_register(const char * name,const char * ext,std
     }
 }
 
-//static void indent(std::ostream& out, int depth) {
-//    for (int i = 0; i < depth; ++i)
-//        out << "    "; // 4 spaces
-//}
 
-//static void serializeNode(AstElement* node,std::ostream& out,int depth) {
-//    indent(out, depth);
-//    out << "<" << node->Value();
+class AstIncremental {
+public:
 
-//    // ---- attributes ----
-//    for (auto attr : node->attributes(true))
-//    {
-//        out << " " << attr->Value()
-//            << "=\"" << attr->get() << "\"";
-//    }
+    static AstRootElement::SPtr merge(
+        const AstRootElement::SPtr& loaded,
+        const AstRootElement::SPtr& saved)
+    {
+        if(!loaded || !saved)
+            return nullptr;
 
-//    // ---- no children ----
-//    if (!node->hasChilds())
-//    {
-//        out << " />";
-//        return;
-//    }
 
-//    out << ">\n";
+        auto result = std::dynamic_pointer_cast<AstRootElement>(
+            saved->clone()
+            );
 
-//    // ---- children (ORDER IS CRITICAL) ----
-//    for (auto child : node->all_childs(true))
-//    {
-//        if (auto n = dynamic_cast<ast::AstElement*>(child))
-//        {
-//            serializeNode(n, out, depth + 1);
-//            out << "\n";
-//        }
-//        else if (auto comment = dynamic_cast<ast::CommentAstElement*>(child))
-//        {
-//            indent(out, depth + 1);
-//            out << "<!-- " << comment->Value() << " -->\n";
-//        }
-//        else if (dynamic_cast<ast::NewLineAstElement*>(child))
-//        {
-//            out << "\n"; // preserve blank line
-//        }
-//    }
 
-//    indent(out, depth);
-//    out << "</" << node->Value() << ">";
-//}
+        std::vector<AstElementPtr> current;
+        for(auto& s : result->getSections())
+            current.push_back(s);
 
-//static std::string serializeNodeToString(AstElement* node) {
-//    std::ostringstream out;
-//    serializeNode(node, out, 0);
-//    return out.str();
-//}
 
-//static AstElement* findEquivalentChild(AstElement* parentSaved,AstElement* childLoaded) {
-//    for (auto child : parentSaved->childs(true)) {
-//        if (child->equal(childLoaded))
-//            return child;
-//    }
-//    return nullptr;
-//}
+        std::vector<AstElementPtr> source;
+        for(auto& s : loaded->getSections())
+            source.push_back(s);
 
-//static void mergeAttributs(AstElement* loaded,AstElement* saved) {
-//    for (auto attrLoaded : loaded->attributes(true)) {
-//        if (attrLoaded->getBind()) continue; //do not resave attributes that was binded (may have been deleted)
-//        if (saved->Attribute(attrLoaded->Value())) continue;
 
-//        saved->addAttribute(attrLoaded->Value(),attrLoaded->get())->bind(attrLoaded->getBind());
-//    }
-//}
+        merge_children(current, source);
 
-static void mergeNode(const AstRootElement* loaded,AstRootElement* saved) {
-    if (!loaded || !saved) return;
 
-//    // merge attributs
-//    mergeAttributs(loaded, saved);
+        std::vector<AstSectionElement::SPtr> sections;
 
-//    ast::BaseAstElement* lastInsertedInSaved = nullptr;
+        for(auto& e : current)
+        {
+            auto section =
+                std::dynamic_pointer_cast<AstSectionElement>(e);
 
-//    for (auto childLoadedBase : loaded->all_childs(true)) {
-//        // ----------------------------
-//        // CAS 1 : Commentaire
-//        // ----------------------------
-//        if (auto comment = dynamic_cast<ast::CommentAstElement*>(childLoadedBase)) {
-//            auto inserted = saved->addCommentAfter(comment->Value(), lastInsertedInSaved);
-//            lastInsertedInSaved = inserted;
-//            continue;
-//        }
+            if(section)
+                sections.push_back(section);
+        }
 
-//        // ----------------------------
-//        // CAS 2 : NewLine
-//        // ----------------------------
-//        if (dynamic_cast<ast::NewLineAstElement*>(childLoadedBase)) {
-//            auto inserted = saved->addTextAfter(lastInsertedInSaved);
-//            lastInsertedInSaved = inserted;
-//            continue;
-//        }
+        result->setSections(sections);
 
-//        // ----------------------------
-//        // CAS 3 : AstElement
-//        // ----------------------------
-//        auto childLoaded = dynamic_cast<ast::AstElement*>(childLoadedBase);
+        return result;
+    }
 
-//        if (!childLoaded) continue;
 
-//        ast::AstElement* equivalent = findEquivalentChild(saved, childLoaded);
+private:
 
-//        if (equivalent) {
-//            // existe → merge récursif
-//            mergeNode(childLoaded, equivalent);
-//            lastInsertedInSaved = equivalent;
-//        } else {
-//            // // n'existe plus → on l’ajoute en commentaire
-//            // std::string serialized = serializeNodeToString(childLoaded);
-//            // auto inserted = saved->addCommentAfter(serialized, lastInsertedInSaved);
-//            // lastInsertedInSaved = inserted;
+    static void disableTree(const AstElementPtr& e)
+    {
+        if (!e)
+            return;
 
-//            std::string serialized = serializeNodeToString(childLoaded);
+        e->disable();
 
-//            std::istringstream stream(serialized);
-//            std::string line;
+        if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e))
+        {
+            for (auto& [_, attr] : node->getAttributes())
+                attr->disable();
 
-//            while (std::getline(stream, line))
-//            {
-//                std::string trimmed = line;
-//                trimmed.erase(0, trimmed.find_first_not_of(" \t"));
+            for (auto& s : node->getSections())
+                disableTree(s);
+        }
+        else if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e))
+        {
+            for (auto& c : section->getChilds())
+                disableTree(c);
+        }
+        else if (auto root = std::dynamic_pointer_cast<AstRootElement>(e))
+        {
+            for (auto& s : root->getSections())
+                disableTree(s);
+        }
+    }
 
-//                ast::BaseAstElement* inserted = nullptr;
+    static void merge_children(
+        std::vector<AstElementPtr>& current,
+        const std::vector<AstElementPtr>& loaded)
+    {
+        std::vector<AstElementPtr> result;
 
-//                if (trimmed.rfind("<!--", 0) == 0)
-//                {
-//                    // Extraire le contenu du commentaire
-//                    size_t start = trimmed.find("<!--") + 4;
-//                    size_t end = trimmed.rfind("-->");
+        std::vector<bool> used(current.size(), false);
 
-//                    std::string content;
 
-//                    if (end != std::string::npos && end > start)
-//                        content = trimmed.substr(start, end - start);
-//                    else
-//                        content = trimmed;
+        for(auto& loaded_element : loaded)
+        {
+            size_t found = current.size();
 
-//                    // garder la trace que c'était déjà un commentaire
-//                    inserted = saved->addCommentAfter("[original-comment] " + content,
-//                                                      lastInsertedInSaved);
-//                }
-//                else
-//                {
-//                    inserted = saved->addCommentAfter(line, lastInsertedInSaved);
-//                }
+            for(size_t i=0;i<current.size();++i)
+            {
+                if(!used[i] &&
+                    current[i]->equal(loaded_element.get()))
+                {
+                    found = i;
+                    break;
+                }
+            }
 
-//                lastInsertedInSaved = inserted;
-//            }
-//        }
-//    }
-}
 
-void AstParserRegistry::increment(const AstRootElement::SPtr loaded,AstRootElement::SPtr saved) {
-    mergeNode(loaded.get(), saved.get());
+            if(found != current.size())
+            {
+                auto runtime = current[found];
+
+                used[found] = true;
+
+                result.push_back(runtime);
+
+                merge_element(runtime,loaded_element);
+            }
+            else
+            {
+                auto clone = loaded_element->clone();
+                disableTree(clone);
+
+                result.push_back(clone);
+            }
+        }
+
+
+        // éléments présents uniquement dans saved
+        for(size_t i=0;i<current.size();++i)
+        {
+            if(!used[i])
+                result.push_back(current[i]);
+        }
+
+
+        current.swap(result);
+    }
+
+
+    static void merge_element(const AstElementPtr& current,const AstElementPtr& loaded) {
+        if(!current || !loaded)
+            return;
+
+
+        if(auto c = std::dynamic_pointer_cast<AstNodeElement>(current)) {
+            auto l = std::dynamic_pointer_cast<AstNodeElement>(loaded);
+            if(!l) return;
+
+            merge_attributes(c.get(),l.get());
+
+            std::vector<AstElementPtr> current_sections;
+
+            for(auto& s : c->getSections())
+                current_sections.push_back(s);
+
+            std::vector<AstElementPtr> loaded_sections;
+
+            for(auto& s : l->getSections())
+                loaded_sections.push_back(s);
+
+            merge_children(current_sections,loaded_sections);
+
+            std::vector<AstSectionElement::SPtr> sections;
+
+            for(auto& s : current_sections) {
+                auto section = std::dynamic_pointer_cast<AstSectionElement>(s);
+
+                if(section)
+                    sections.push_back(section);
+            }
+
+            c->setSections(sections);
+
+            return;
+        }
+
+        if(auto c = std::dynamic_pointer_cast<AstSectionElement>(current)) {
+            auto l = std::dynamic_pointer_cast<AstSectionElement>(loaded);
+            if(!l) return;
+
+            std::vector<AstElementPtr> childs;
+
+            for(auto& e : c->getChilds())
+                childs.push_back(e);
+
+            merge_children(childs,l->getChilds());
+            c->setChilds(childs);
+
+            return;
+        }
+    }
+
+
+
+    static void merge_attributes(AstNodeElement* current,const AstNodeElement* loaded) {
+        for(auto& [name,attr] : loaded->getAttributes())
+        {
+            if(current->getAttributes().find(name)
+                == current->getAttributes().end())
+            {
+                auto clone =
+                    std::dynamic_pointer_cast<AstAttribute>(
+                        attr->clone()
+                        );
+
+                clone->disable();
+
+                current->addAttribute(clone);
+            }
+        }
+    }
+};
+
+AstRootElement::SPtr AstParserRegistry::increment(const AstRootElement::SPtr loaded,const AstRootElement::SPtr saved) {
+    return AstIncremental::merge(loaded,saved);
 }
 
 void AstParserRegistry::save(const std::string & fn) { s_save(fn); }

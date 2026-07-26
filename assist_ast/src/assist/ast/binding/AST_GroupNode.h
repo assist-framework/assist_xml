@@ -24,6 +24,7 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
     for (auto m:group->outputSignalMultiplex()) write_mplex_connection(group,root,m);
 
     auto section = AstSectionElement::create();
+    section->bind(group);
     root->addSection(section);
 
     for (auto n : group->getNodes()) {

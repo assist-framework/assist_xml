@@ -19,6 +19,7 @@ namespace AST_Context {
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
 
         auto section = AstSectionElement::create();
+        section->bind(ctx);
 
         //other
         for (auto n : ctx->getNodes()) {
