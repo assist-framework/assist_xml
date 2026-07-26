@@ -48,13 +48,13 @@ module.exports = grammar({
 
         attribute_connection: $ => seq(".", field("attribute", $.identifier),"~", field("path", $.path)),
 
-        attribute_proxy_in: $ => seq(".", field("attribute", $.identifier),"<", field("identifier", $.identifier)),
+        attribute_proxy_in: $ => seq(".", field("attribute", $.identifier),"<=", field("identifier", $.identifier)),
 
-        attribute_proxy_out: $ => seq(".", field("attribute", $.identifier),">", field("identifier", $.identifier)),
+        attribute_proxy_out: $ => seq(".", field("attribute", $.identifier),"=>", field("identifier", $.identifier)),
 
-        attribute_plex_in: $ => seq(".", field("attribute", $.identifier),"{", field("identifier", $.identifier)),
+        attribute_plex_in: $ => seq(".", field("attribute", $.identifier),"{=", field("identifier", $.identifier)),
 
-        attribute_plex_out: $ => seq(".", field("attribute", $.identifier),"}", field("identifier", $.identifier)),
+        attribute_plex_out: $ => seq(".", field("attribute", $.identifier),"=}", field("identifier", $.identifier)),
 
         attribute_line_content: _ => token(/[^\{\r\n][^\r\n]*/),
 

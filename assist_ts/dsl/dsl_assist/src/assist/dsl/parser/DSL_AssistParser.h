@@ -16,10 +16,7 @@ namespace assist::dsl {
 class AssistParser : public BaseDSLParser {
 public:
 
-    static void writeNode(std::ostream& os,
-                          const ast::AstNodeElement* node,
-                          int indent = 0)
-    {
+    static void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0) {
         auto indentOut = [&]()
         {
             for (int i = 0; i < indent; ++i)
@@ -125,12 +122,14 @@ public:
         // children
         //----------------------------------------------------
 
-        for (const auto& child : node->getChilds())
-        {
-            if (auto n = child->is<ast::AstNodeElement>())
+        for (const auto& section : node->getSections()) {
+            for (const auto& child : section->getChilds())
             {
-                os << "\n";
-                writeNode(os, n, indent + 1);
+                if (auto n = child->is<ast::AstNodeElement>())
+                {
+                    os << "\n";
+                    writeNode(os, n, indent + 1);
+                }
             }
         }
     }
@@ -141,13 +140,7 @@ public:
         if (!root)
             return false;
 
-        for (const auto& plugin : root->getPlugins())
-            os << plugin << ",\n";
-
-        if (!root->getPlugins().empty())
-            os << "\n";
-
-        for (const auto& child : root->getChilds())
+        for (const auto& child : root->getSections())
         {
             if (auto node = child->is<ast::AstNodeElement>())
             {
@@ -161,7 +154,7 @@ public:
 
 
     bool doParse(ast::AstElement * ast) override {
-        auto ast_root = ast->as<ast::AstNodeContainer>();
+        auto ast_root = ast->as<ast::AstSectionElement>();
         if (! ast_root) return false;
 
         TSParser *parser = ts_parser_new();
@@ -200,7 +193,7 @@ private:
     //----------------------------------------------------------
     // DSL
     //----------------------------------------------------------
-    bool parseRoot(TSNode node,ast::AstNodeContainer * ast_root) {
+    bool parseRoot(TSNode node,ast::AstSectionElement * ast_root) {
         uint32_t n = ts_node_named_child_count(node);
 
         for(uint32_t i=0;i<n;i++) {
@@ -213,7 +206,7 @@ private:
         return true;
     }
 
-    void parseEntry(TSNode node,ast::AstNodeContainer * ast) {
+    void parseEntry(TSNode node,ast::AstSectionElement * ast) {
         uint32_t n = ts_node_named_child_count(node);
 
         for(uint32_t i=0;i<n;i++) {
@@ -313,20 +306,20 @@ private:
         else p->read(raw_content.c_str(), elmt);
     }
 
-    void parseNodeArguments(ast::AstNodeElement* elmt, TSNode node) {
+    void parseNodeArguments(ast::AstNodeElement* section, TSNode node) {
         auto type = ts_node_type(node);
 
-        if (strcmp(type, "attribute_set") == 0) parseAttributeSet(elmt, node);
-        else if (strcmp(type, "attribute_connection") == 0) parseAttributeConnection(elmt, node);
-        else if (strcmp(type, "attribute_proxy_in") == 0) parseAttributeProxyIn(elmt, node);
-        else if (strcmp(type, "attribute_proxy_out") == 0) parseAttributeProxyOut(elmt, node);
-        else if (strcmp(type, "attribute_plex_in") == 0) parseAttributePlexIn(elmt, node);
-        else if (strcmp(type, "attribute_plex_out") == 0) parseAttributePlexOut(elmt, node);
-        else if (strcmp(type, "text_field") == 0) parseTextField(elmt, node);
+        if (strcmp(type, "attribute_set") == 0) parseAttributeSet(section, node);
+        else if (strcmp(type, "attribute_connection") == 0) parseAttributeConnection(section, node);
+        else if (strcmp(type, "attribute_proxy_in") == 0) parseAttributeProxyIn(section, node);
+        else if (strcmp(type, "attribute_proxy_out") == 0) parseAttributeProxyOut(section, node);
+        else if (strcmp(type, "attribute_plex_in") == 0) parseAttributePlexIn(section, node);
+        else if (strcmp(type, "attribute_plex_out") == 0) parseAttributePlexOut(section, node);
+        else if (strcmp(type, "text_field") == 0) parseTextField(section, node);
         else std::cerr << "[DSL] Cannot parse field " << type << std::endl;
     }
 
-    void parseNode(TSNode node,ast::AstNodeContainer * ast_root) {
+    void parseNode(TSNode node,ast::AstSectionElement * section) {
         auto node_type = field(node,"type");
 
         auto class_name = field(node_type,"class");
@@ -363,18 +356,18 @@ private:
             }
         }
 
-        ast_root->addChild(ast_node);
+        section->addChild(ast_node);
     }
 
-    void parseComment(TSNode node,ast::AstParamContainer * ast) {
+    void parseComment(TSNode node,ast::AstSectionElement * section) {
 //        std::cout << "Comment:" << text(node) << std::endl;
     }
 
-    void parseNewline(TSNode node,ast::AstParamContainer * ast) {
+    void parseNewline(TSNode node,ast::AstSectionElement * section) {
 //        std::cout << "Ceci est une newline" << std::endl;
     }
 
-    void parseConnection(TSNode node,ast::AstParamContainer * ast) {
+    void parseConnection(TSNode node,ast::AstSectionElement * section) {
 //        std::cout << "PARSE CONNECTION" << std::endl;
     }
 

@@ -5,24 +5,20 @@
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/model/nodes/BlockNode.h>
+#include <assist/ast/binding/AST_Utils.h>
 
 namespace assist::ast {
 
 namespace AST_Context {
 
     static bool save(core::Context * ctx, AstElement * elmt) {
-        AstRootElement * root = elmt->as<AstRootElement>();
+        auto root = elmt->as<AstRootElement>();
         if (!root) return false;
 
         std::set<std::string> plugins;
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
 
-        //plugins
-        for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
-            if ((*it) == "assist_ast") continue;
-
-            root->addPlugin(it->c_str());
-        }
+        auto section = AstSectionElement::create();
 
         //other
         for (auto n : ctx->getNodes()) {
@@ -31,11 +27,12 @@ namespace AST_Context {
             node->setNamespace(n->getNamespaceName());
 
             if (AstSaveFactory::invoke(n,node.get())) {
-                root->addChild(node);
+                section->addChild(node);
                 node->bind(n);
             }
         }
 
+        root->addSection(section);
         root->bind(ctx);
         return true;
     }
@@ -44,15 +41,11 @@ namespace AST_Context {
         AstRootElement * root = elmt->as<AstRootElement>();
         if (!root) return false;
 
-        //load plugins
-        for (auto e : root->getPlugins()) {
-            assist::core::helper::PluginRepository::load_plugin(e);
-        }
-
         ctx->clear();
 
-        for (auto e : root->getChilds())
-            load_node(ctx,e.get());
+        for (auto s : root->getSections()) {
+            load_section(ctx,s.get());
+        }
 
         root->load_connections();
 

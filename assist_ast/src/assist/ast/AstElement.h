@@ -336,22 +336,50 @@ public:
 
     const std::unordered_map<std::string,AstAttribute::SPtr> & getAttributes() const { return m_attributes; }
 
+    void collect_connections(std::vector<AstConnectionPtr> & res) override {
+        for (auto a : m_attributes) a.second->collect_connections(res);
+    }
+
 protected:
     std::unordered_map<std::string,AstAttribute::SPtr> m_attributes;
 
 };
 
-
-class AstNodeContainer : public AstParamContainer {
+class AstSectionElement : public AstElement {
 public:
-    typedef std::shared_ptr<AstNodeContainer> SPtr;
 
-    void addChild(AstElementPtr node) { m_childs.push_back(node); }
+    typedef std::shared_ptr<AstSectionElement> SPtr;
+
+    AstSectionElement(const std::string & n)
+        : m_section_name(n) {}
+
+    static SPtr create(const std::string & section = "") { return SPtr(new AstSectionElement(section)); }
+
+    bool equal(AstElement * e) const override {
+        if (auto a = e->as<AstSectionElement>()){
+            return a->m_binded == m_binded;
+        }
+        return false;
+    }
+
+    void addChild(AstElementPtr e) { m_childs.push_back(e); }
 
     const std::vector<AstElementPtr> & getChilds() const { return m_childs; }
 
+    AstElementPtr clone() const override {
+        auto res = create();
+
+        res->m_enable = m_enable;
+        res->m_binded = m_binded;
+        res->m_bind_type = m_bind_type;
+
+        for (auto node : m_childs)
+            res->m_childs.push_back(node->clone());
+
+        return res;
+    }
+
     void collect_connections(std::vector<AstConnectionPtr> & res) override {
-        for (auto a : m_attributes) a.second->collect_connections(res);
         for (auto c : m_childs) c->collect_connections(res);
     }
 
@@ -360,16 +388,6 @@ public:
             if (e->equal(src[i].get())) return i;
         }
         return -1;
-    }
-
-    void merge_attributes(const std::unordered_map<std::string,AstAttribute::SPtr> & src) {
-        for (auto a : src) {
-            auto it = m_attributes.find(a.first);
-            if (it == m_attributes.cend()) {
-                m_attributes[it->first] = it->second;
-                it->second->disable();
-            }
-        }
     }
 
     void merge_childs(const std::vector<AstElementPtr>& src) {
@@ -401,11 +419,16 @@ public:
         }
     }
 
-protected:
+    const std::string & getName() const { return m_section_name; }
+
+    void setName(const std::string & name) { m_section_name = name; }
+
+private:
+    std::string m_section_name;
     std::vector<AstElementPtr> m_childs;
 };
 
-class AstNodeElement : public AstNodeContainer {
+class AstNodeElement : public AstParamContainer {
 public:
     typedef std::shared_ptr<AstNodeElement> SPtr;
 
@@ -454,31 +477,35 @@ public:
             if (attr_clone) res->m_attributes[attr.first] = attr_clone;
         }
 
-        for (auto node : m_childs) {
-            res->m_childs.push_back(node->clone());
+        for (auto section : m_sections) {
+            auto section_clone = std::dynamic_pointer_cast<AstSectionElement>(section->clone());
+            res->m_sections.push_back(section_clone);
         }
 
         return res;
     }
 
+    void addSection(AstSectionElement::SPtr e) { m_sections.push_back(e); }
+
+    const std::vector<AstSectionElement::SPtr> & getSections() const { return m_sections; }
+
+    void collect_connections(std::vector<AstConnectionPtr> & res) override {
+        for (auto a : m_attributes) a.second->collect_connections(res);
+    }
 
 private:
     std::string m_classname;
     std::string m_templatename;
     std::string m_namespace;
-
+    std::vector<AstSectionElement::SPtr> m_sections;
 };
 
-class AstRootElement : public AstNodeContainer {
+class AstRootElement : public AstElement {
 public:
 
     typedef std::shared_ptr<AstRootElement> SPtr;
 
     static SPtr create() { return SPtr(new AstRootElement()); }
-
-    void addPlugin(const std::string & p) { m_plugins.push_back(p); }
-
-    const std::vector<std::string> & getPlugins() const { return m_plugins; }
 
     bool equal(AstElement * e) const override {
         if (auto a = e->as<AstRootElement>()){
@@ -489,16 +516,10 @@ public:
 
     bool load_connections();
 
-    const std::string & getClassName() const override {
-        static std::string s_root("RootAST");
-        return s_root;
-    }
-
     void make_incremental(const AstElement* e) {
         auto clone = e->clone();
         auto clone_root = clone->as<AstRootElement>();
-        merge_attributes(clone_root->getAttributes());
-        merge_childs(clone_root->getChilds());
+        // merge_sections(clone_root->getChilds());
     }
 
     AstElementPtr clone() const override {
@@ -507,20 +528,24 @@ public:
         res->m_enable = m_enable;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
-
-        for (auto attr : m_attributes) {
-            auto attr_clone = std::dynamic_pointer_cast<AstAttribute>(attr.second->clone());
-            if (attr_clone) res->m_attributes[attr.first] = attr_clone;
+        for (auto section : m_sections) {
+            auto section_clone = std::dynamic_pointer_cast<AstSectionElement>(section->clone());
+            res->m_sections.push_back(section_clone);
         }
-
-        for (auto node : m_childs)
-            res->m_childs.push_back(node->clone());
 
         return res;
     }
 
+    void addSection(AstSectionElement::SPtr e) { m_sections.push_back(e); }
+
+    const std::vector<AstSectionElement::SPtr> & getSections() const { return m_sections; }
+
+    void collect_connections(std::vector<AstConnectionPtr> & res) override {
+        for (auto s : m_sections) s->collect_connections(res);
+    }
+
 private:
-    std::vector<std::string> m_plugins;
+    std::vector<AstSectionElement::SPtr> m_sections;
 };
 
 
@@ -556,6 +581,30 @@ public:
 
 private:
     std::string m_comment;
+
+};
+
+
+class AstNewLineElement : public AstElement {
+public:
+
+    typedef std::shared_ptr<AstNewLineElement> SPtr;
+
+    bool equal(AstElement * e) const override {
+        return e->is<AstNewLineElement>();
+    }
+
+    static SPtr create() { return SPtr(new AstNewLineElement()); }
+
+    AstElementPtr clone() const override {
+        auto res = create();
+
+        res->m_enable = m_enable;
+        res->m_binded = m_binded;
+        res->m_bind_type = m_bind_type;
+
+        return res;
+    }
 
 };
 
@@ -644,50 +693,6 @@ public:
 };
 
 
-class AstSectionElement : public AstNodeContainer {
-public:
 
-    typedef std::shared_ptr<AstSectionElement> SPtr;
-
-    AstSectionElement(const std::string & n)
-    : m_section_name(n) {}
-
-    static SPtr create(const std::string & section = "") { return SPtr(new AstSectionElement(section)); }
-
-    const std::string & getClassName() const override {
-        static std::string s_root("SectionAST");
-        return s_root;
-    }
-
-    bool equal(AstElement * e) const override {
-        if (auto a = e->as<AstSectionElement>()){
-            return a->m_binded == m_binded;
-        }
-        return false;
-    }
-
-    void addChild(AstElementPtr e) { m_childs.push_back(e); }
-
-    const std::vector<AstElementPtr> & getChilds() { return m_childs; }
-
-    AstElementPtr clone() const override {
-        auto res = create();
-
-        res->m_enable = m_enable;
-        res->m_binded = m_binded;
-        res->m_bind_type = m_bind_type;
-
-        for (auto node : m_childs)
-            res->m_childs.push_back(node->clone());
-
-        return res;
-    }
-
-    const std::string & getSection() const { return m_section_name; }
-
-private:
-    std::string m_section_name;
-    std::vector<AstElementPtr> m_childs;
-};
 
 }

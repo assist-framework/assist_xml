@@ -197,26 +197,20 @@
                     ],
                     "namespace": "assist::ast"
                 },
-                "AstNodeContainer": {
+                "AstNewLineElement": {
                     "bases": [
-                        "AstParamContainer"
+                        "AstElement"
                     ],
-                    "members": {
-                        "m_childs": "std::vector<AstElementPtr>"
-                    },
                     "methods": [
-                        "void addChild(AstElementPtr node)",
-                        "std::vector<AstElementPtr> & getChilds() const",
-                        "void collect_connections(std::vector<AstConnectionPtr> & res) override",
-                        "int findEquivalentChild(AstElementPtr e,const std::vector<AstElementPtr> & src)",
-                        "void merge_attributes(const std::unordered_map<std::string,AstAttribute::SPtr> & src)",
-                        "void merge_childs(const std::vector<AstElementPtr>& src)"
+                        "bool equal(AstElement * e) const override",
+                        "SPtr create()",
+                        "AstElementPtr clone() const override"
                     ],
                     "namespace": "assist::ast"
                 },
                 "AstNodeElement": {
                     "bases": [
-                        "AstNodeContainer"
+                        "AstParamContainer"
                     ],
                     "constructors": [
                         {
@@ -229,6 +223,7 @@
                     "members": {
                         "m_classname": "std::string",
                         "m_namespace": "std::string",
+                        "m_sections": "std::vector<AstSectionElement::SPtr>",
                         "m_templatename": "std::string"
                     },
                     "methods": [
@@ -240,7 +235,10 @@
                         "void setTemplalte(const std::string & t)",
                         "void setNamespace(const std::string & n)",
                         "bool equal(AstElement * e) const override",
-                        "AstElementPtr clone() const override"
+                        "AstElementPtr clone() const override",
+                        "void addSection(AstSectionElement::SPtr e)",
+                        "std::vector<AstSectionElement::SPtr> & getSections() const",
+                        "void collect_connections(std::vector<AstConnectionPtr> & res) override"
                     ],
                     "namespace": "assist::ast"
                 },
@@ -254,31 +252,32 @@
                     "methods": [
                         "void addAttribute(AstAttribute::SPtr attr)",
                         "AstAttribute::SPtr getAttribute(const std::string & name)",
-                        "std::unordered_map<std::string,AstAttribute::SPtr> & getAttributes() const"
+                        "std::unordered_map<std::string,AstAttribute::SPtr> & getAttributes() const",
+                        "void collect_connections(std::vector<AstConnectionPtr> & res) override"
                     ],
                     "namespace": "assist::ast"
                 },
                 "AstRootElement": {
                     "bases": [
-                        "AstNodeContainer"
+                        "AstElement"
                     ],
                     "members": {
-                        "m_plugins": "std::vector<std::string>"
+                        "m_sections": "std::vector<AstSectionElement::SPtr>"
                     },
                     "methods": [
                         "SPtr create()",
-                        "void addPlugin(const std::string & p)",
-                        "std::vector<std::string> & getPlugins() const",
                         "bool equal(AstElement * e) const override",
-                        "std::string & getClassName() const override",
                         "void make_incremental(const AstElement* e)",
-                        "AstElementPtr clone() const override"
+                        "AstElementPtr clone() const override",
+                        "void addSection(AstSectionElement::SPtr e)",
+                        "std::vector<AstSectionElement::SPtr> & getSections() const",
+                        "void collect_connections(std::vector<AstConnectionPtr> & res) override"
                     ],
                     "namespace": "assist::ast"
                 },
                 "AstSectionElement": {
                     "bases": [
-                        "AstNodeContainer"
+                        "AstElement"
                     ],
                     "constructors": [
                         {
@@ -295,17 +294,20 @@
                     "methods": [
                         "AstSectionElement(const std::string & n)",
                         "SPtr create(const std::string & section = \"\")",
-                        "std::string & getClassName() const override",
                         "bool equal(AstElement * e) const override",
                         "void addChild(AstElementPtr e)",
-                        "std::vector<AstElementPtr> & getChilds()",
+                        "std::vector<AstElementPtr> & getChilds() const",
                         "AstElementPtr clone() const override",
-                        "std::string & getSection() const"
+                        "void collect_connections(std::vector<AstConnectionPtr> & res) override",
+                        "int findEquivalentChild(AstElementPtr e,const std::vector<AstElementPtr> & src)",
+                        "void merge_childs(const std::vector<AstElementPtr>& src)",
+                        "std::string & getName() const",
+                        "void setName(const std::string & name)"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "a8bfccccdb77cf83",
+            "file_hash": "3a7953b51fff41c9",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {
@@ -434,7 +436,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "8b97dab1a3b911a8",
+            "file_hash": "c5ac3c1faa8e16da",
             "include_path": "assist/ast/AstSaveStatus.h"
         },
         "src/assist/ast/binding/AST_BaseConnectable.h": {
@@ -442,7 +444,7 @@
             "include_path": "assist/ast/binding/AST_BaseConnectable.h"
         },
         "src/assist/ast/binding/AST_BaseDataNode.h": {
-            "file_hash": "4653f4ec7cd61b5e",
+            "file_hash": "ec5a1b0070f0663a",
             "include_path": "assist/ast/binding/AST_BaseDataNode.h"
         },
         "src/assist/ast/binding/AST_BaseLocalTasks.h": {
@@ -466,11 +468,11 @@
             "include_path": "assist/ast/binding/AST_Container.h"
         },
         "src/assist/ast/binding/AST_Context.h": {
-            "file_hash": "b58f195e8cd42aa9",
+            "file_hash": "90ae7b53a632e309",
             "include_path": "assist/ast/binding/AST_Context.h"
         },
         "src/assist/ast/binding/AST_GroupNode.h": {
-            "file_hash": "f33566dec4b208b3",
+            "file_hash": "2ebd6ba30500cf36",
             "include_path": "assist/ast/binding/AST_GroupNode.h"
         },
         "src/assist/ast/binding/AST_InternalData.h": {
@@ -527,7 +529,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "8b91fe3ba314b450",
+            "file_hash": "963bbcefe291f1c",
             "include_path": "assist/ast/binding/AST_Utils.h"
         },
         "src/assist/ast/binding/binding.cpp": {

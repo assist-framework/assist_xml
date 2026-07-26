@@ -10,24 +10,16 @@ namespace assist::ast {
 namespace AST_BaseDataNode {
 
     static bool save(core::BaseDataNode * c, AstElement * elmt) {
-        AstNodeContainer * pc = elmt->as<AstNodeContainer>();
+        auto pc = elmt->as<AstNodeElement>();
         if (!pc) return false;
-
-        auto node = AstNodeElement::create(c->getClassName());
-        node->setTemplalte(c->getTemplateName());
-        node->setNamespace(c->getNamespaceName());
 
         auto attr = AstAttribute::create("value");
         if (save_value(c,attr) || save_proxies(c,attr) || save_connections(c,attr)) {
-            node->addAttribute(attr);
+            pc->addAttribute(attr);
             attr->bind(c);
         }
 
-        AST_ParamsContainer::save(c,node.get());
-
-        pc->addChild(node);
-
-        return true;
+        return AST_ParamsContainer::save(c,pc);
     }
 
     core::BaseConnectable * getConnectableObject(core::BaseDataNode * c,const std::string & name) {
@@ -41,7 +33,7 @@ namespace AST_BaseDataNode {
 
 
     static bool load(core::BaseDataNode * data, AstElement * elmt) {
-        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        auto pc = elmt->as<AstNodeElement>();
         if (!pc) return false;
 
         auto attr_value = pc->getAttribute("value");

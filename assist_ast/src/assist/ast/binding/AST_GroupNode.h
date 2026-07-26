@@ -11,7 +11,7 @@ namespace assist::ast {
 namespace AST_GroupNode {
 
 static bool save(core::GroupNode * group, AstElement * elmt) {
-    AstNodeElement * root = elmt->as<AstNodeElement>();
+    auto root = elmt->as<AstNodeElement>();
     if (!root) return false;
 
     AST_ParamsContainer::save(group,root);
@@ -24,7 +24,7 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
     for (auto m:group->outputSignalMultiplex()) write_mplex_connection(group,root,m);
 
     auto section = AstSectionElement::create();
-    root->addChild(section);
+    root->addSection(section);
 
     for (auto n : group->getNodes()) {
         auto node = AstNodeElement::create(n->getClassName());
@@ -43,12 +43,11 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
 
 
 static bool load(core::GroupNode * group, AstElement * elmt) {
-    AstNodeElement * root = elmt->as<AstNodeElement>();
+    auto root = elmt->as<AstNodeElement>();
     if (!root) return false;
 
-    for (auto e : root->getChilds()) {
-        if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e)) load_section(group,section.get());
-        else if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e)) load_node(group,node.get());
+    for (auto s : root->getSections()) {
+        load_section(group,s.get());
     }
 
     load_proxy_connections(group,root);

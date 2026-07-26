@@ -16,12 +16,12 @@
                         "bool write(std::ostream& ,const ast::AstElement * ) override",
                         "bool doParse(ast::AstElement * ast) override",
                         "bool parsePluginList(TSNode node, ast::AstElement * ast_root)",
-                        "bool parsePlugin(TSNode node, ast::AstElement * ast_root)"
+                        "bool parsePlugin(TSNode node, ast::AstElement * )"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "5da0edb906871da9",
+            "file_hash": "a01ab945d97c944e",
             "include_path": "assist/dsl/parser/DSL_PluginsParser.h"
         },
         "src/assist/dsl/parser/PluginsParser.cpp": {

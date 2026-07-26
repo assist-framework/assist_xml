@@ -49,12 +49,12 @@
                         "BaseDSLParser"
                     ],
                     "methods": [
-                        "void writeNode(std::ostream& os,\n                          const ast::AstNodeElement* node,\n                          int indent = 0)",
+                        "void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0)",
                         "bool write(std::ostream& os, const ast::AstElement* ast) override",
                         "bool doParse(ast::AstElement * ast) override",
                         "std::vector<std::string> parseReference(TSNode node)",
-                        "bool parseRoot(TSNode node,ast::AstNodeContainer * ast_root)",
-                        "void parseEntry(TSNode node,ast::AstNodeContainer * ast)",
+                        "bool parseRoot(TSNode node,ast::AstSectionElement * ast_root)",
+                        "void parseEntry(TSNode node,ast::AstSectionElement * ast)",
                         "std::string remove_delim(const std::string & s)",
                         "void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributeConnection(ast::AstNodeElement* elmt, TSNode node)",
@@ -63,16 +63,16 @@
                         "void parseAttributePlexIn(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributePlexOut(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseTextField(ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseNodeArguments(ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseNode(TSNode node,ast::AstNodeContainer * ast_root)",
-                        "void parseComment(TSNode node,ast::AstParamContainer * ast)",
-                        "void parseNewline(TSNode node,ast::AstParamContainer * ast)",
-                        "void parseConnection(TSNode node,ast::AstParamContainer * ast)"
+                        "void parseNodeArguments(ast::AstNodeElement* section, TSNode node)",
+                        "void parseNode(TSNode node,ast::AstSectionElement * section)",
+                        "void parseComment(TSNode node,ast::AstSectionElement * section)",
+                        "void parseNewline(TSNode node,ast::AstSectionElement * section)",
+                        "void parseConnection(TSNode node,ast::AstSectionElement * section)"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "e6058353efe32b93",
+            "file_hash": "2dff1f5b842764e4",
             "include_path": "assist/dsl/parser/DSL_AssistParser.h"
         },
         "src/dsl/parser/AssistParser.cpp": {

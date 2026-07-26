@@ -338,10 +338,11 @@ static void load_node(core::ContainerContext * ctx, AstElement * elmt) {
         node->bind(obj.get());
 }
 
-void load_section(core::GroupNode * group, AstSectionElement * elmt) {
+template<class T>
+void load_section(T * ctx, AstSectionElement * elmt) {
     for (auto e : elmt->getChilds()) {
-        if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e)) load_section(group,section.get());
-        else if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e)) load_node(group,node.get());
+        if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e)) load_section(ctx,section.get());
+        else if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e)) load_node(ctx,node.get());
     }
 }
 

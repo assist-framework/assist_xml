@@ -2,20 +2,19 @@
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
 #include <sstream>
+#include <assist/core/helper/PluginRepository.h>
 
 #define VERSION "2.0"
 
 namespace assist::xml {
-
-void recursive_load_from_xml(ast::AstElement* element, TiXmlNode* xmlNode);
 
 static void parse_required_plugin(ast::AstElement * ast, TiXmlElement* e) {
     auto root = dynamic_cast<ast::AstRootElement*>(ast);
     if (!root) return;
 
     for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next()) {
-        if (! strcmp(attr->Name(),"plugin")) root->addPlugin(attr->ValueStr());
-        else if (! strcmp(attr->Name(),"pluginName")) root->addPlugin(attr->ValueStr());
+        if (! strcmp(attr->Name(),"plugin")) assist::core::helper::PluginRepository::load_plugin(attr->ValueStr());
+        else if (! strcmp(attr->Name(),"pluginName")) assist::core::helper::PluginRepository::load_plugin(attr->ValueStr());
         else std::cerr << "[XML] Cannot parse attribute " << attr->Name() << " in RequiredPlugin" << std::endl;
     }
 }
@@ -90,31 +89,47 @@ ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string
     return attr;
 }
 
-void parse_node(ast::AstNodeContainer * elmt, TiXmlElement* xmlNode) {
+void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
     if (! xmlNode) return;
 
-    std::string classname = xmlNode->Value();
-    auto ast_child = ast::AstNodeElement::create(classname);
+    if (xmlNode->Type() == TiXmlNode::TINYXML_ELEMENT) {
+        auto xmlElmt = xmlNode->ToElement();
 
-    for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
-        if (! strcmp(attr->Name(),"template")) ast_child->setTemplalte(attr->ValueStr());
-        else if (! strcmp(attr->Name(),"namespace")) ast_child->setNamespace(attr->ValueStr());
-        else {
-            auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
-            if (ast_attribute) ast_child->addAttribute(ast_attribute);
+        std::string classname = xmlNode->Value();
+        auto ast_child = ast::AstNodeElement::create(classname);
+        for (const TiXmlAttribute* attr = xmlElmt->FirstAttribute(); attr; attr = attr->Next()) {
+            if (! strcmp(attr->Name(),"template")) ast_child->setTemplalte(attr->ValueStr());
+            else if (! strcmp(attr->Name(),"namespace")) ast_child->setNamespace(attr->ValueStr());
+            else {
+                auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
+                if (ast_attribute) ast_child->addAttribute(ast_attribute);
+            }
         }
+        elmt->addChild(ast_child);
+
+        auto section = ast::AstSectionElement::create();
+        for (TiXmlNode* child = xmlElmt->FirstChild(); child; child = child->NextSibling()) {
+            parse_node(section.get(),child);
+        }
+        if (section->getChilds().size()) ast_child->addSection(section);
+    } else if (xmlNode->Type() == TiXmlNode::TINYXML_COMMENT) {
+        elmt->addChild(ast::AstCommentElement::create(xmlNode->ValueStr()));
+    } else if (xmlNode->Type() == TiXmlNode::TINYXML_UNKNOWN) {
+        if (xmlNode->ValueStr() == "?EMPTY_LINE?") {
+            elmt->addChild(ast::AstNewLineElement::create());
+        }
+    } else if (xmlNode->Type() == TiXmlNode::TINYXML_TEXT) {
+        // auto text = xmlNode->ToText();
+        // elmt->addChild(ast::AstSectionElement::create());
+    } else {
+        std::cerr << "[XML Loader] XML type " << xmlNode->Type() << " not handeled" << std::endl;
     }
 
-    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        parse_node(ast_child.get(),child->ToElement());
-    }
-
-    elmt->addChild(ast_child);
 }
 
-void parse_data(ast::AstNodeContainer* root, TiXmlElement* xmlNode) {
+void parse_data(ast::AstSectionElement* root, TiXmlElement* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        parse_node(root,child->ToElement());
+        parse_node(root,child);
     }
 }
 
@@ -126,6 +141,8 @@ void parse_internal_data(ast::AstInternalDataElement* elmt, TiXmlElement* xmlNod
     }
 
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() != TiXmlNode::TINYXML_ELEMENT) continue;
+
         auto ast_child = ast::AstInternalDataElement::create(child->Value());
         parse_internal_data(ast_child.get(),child->ToElement());
         elmt->addChild(ast_child);
@@ -133,12 +150,13 @@ void parse_internal_data(ast::AstInternalDataElement* elmt, TiXmlElement* xmlNod
 }
 
 static void load_root_from_xml(ast::AstRootElement * root, TiXmlNode* xmlNode) {
+    auto section = ast::AstSectionElement::create();
+    root->addSection(section);
+
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
-            if (! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
-            else if (! strcmp(child->Value(),"DataNode")) parse_data(root,child->ToElement());
-            else parse_node(root,child->ToElement());
-        }
+        if (child->Type() == TiXmlNode::TINYXML_ELEMENT && ! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
+        else if (child->Type() == TiXmlNode::TINYXML_ELEMENT && ! strcmp(child->Value(),"DataNode")) parse_data(section.get(),child->ToElement());
+        else parse_node(section.get(),child);
     }
 }
 
@@ -236,6 +254,8 @@ static void write_internal_data(std::ostream& os,
     os << "</" << node->getClassName() << ">\n";
 }
 
+static bool write_element(std::ostream& os,const ast::AstElement* root,int indent);
+
 static void write_node(std::ostream& os,
                        const ast::AstNodeElement* node,
                        int indent)
@@ -257,7 +277,7 @@ static void write_node(std::ostream& os,
            << "\"";
     }
 
-    if (node->getChilds().empty())
+    if (node->getSections().empty())
     {
         os << "/>\n";
         return;
@@ -265,10 +285,8 @@ static void write_node(std::ostream& os,
 
     os << ">\n";
 
-    for (const auto& child : node->getChilds())
-    {
-        if (auto n = child->is<ast::AstNodeElement>())
-            write_node(os, n, indent + 1);
+    for (auto s : node->getSections()) {
+        write_element(os,s.get(),indent+1);
     }
 
     write_indent(os, indent);
@@ -283,16 +301,8 @@ static bool write_element(std::ostream& os,
     {
         os << "<Node>\n";
 
-        for (const auto& plugin : scene->getPlugins())
-        {
-            write_indent(os, 1);
-            os << "<RequiredPlugin plugin=\"" << plugin << "\"/>\n";
-        }
-
-        for (const auto& child : scene->getChilds())
-        {
-            if (auto node = child->is<ast::AstNodeElement>())
-                write_node(os, node, 1);
+        for (const auto& section : scene->getSections()) {
+            write_element(os, section.get(), indent+1);
         }
 
         os << "</Node>\n";
@@ -302,6 +312,14 @@ static bool write_element(std::ostream& os,
     if (auto node = root->is<ast::AstNodeElement>())
     {
         write_node(os, node, indent);
+        return true;
+    }
+
+    if (auto section = root->is<ast::AstSectionElement>())
+    {
+        for (auto c : section->getChilds()) {
+            write_element(os,c.get(),indent);
+        }
         return true;
     }
 
@@ -361,7 +379,7 @@ static std::string preprocess_file(std::istream& in) {
 
         if (isEmpty && !inString)
         {
-            out << "<?EMPTY_LINE?/>\n";
+            out << "<?EMPTY_LINE?>\n";
         }
         else
         {

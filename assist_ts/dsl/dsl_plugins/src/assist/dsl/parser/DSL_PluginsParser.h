@@ -50,15 +50,12 @@ public:
         return res;
     }
 
-    bool parsePlugin(TSNode node, ast::AstElement * ast_root) {
+    bool parsePlugin(TSNode node, ast::AstElement * /*ast_root*/) {
         uint32_t count = ts_node_named_child_count(node);
 
         bool res = true;
         for (uint32_t i = 0; i < count; i++) {
             TSNode child = ts_node_named_child(node, i);
-
-            if (auto root = ast_root->is<ast::AstRootElement>()) root->addPlugin(text(child));
-
             assist::core::helper::PluginRepository::load_plugin(text(child));
         }
         return res;
