@@ -49,10 +49,10 @@
                         "BaseDSLParser"
                     ],
                     "methods": [
-                        "void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0)",
-                        "bool write_section(std::ostream& os, const ast::AstSectionElement * section)",
-                        "void write_element(std::ostream& os, const ast::AstElement * child)",
-                        "bool write_dsl(std::ostream& os, const ast::AstElement* ast) override",
+                        "void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent)",
+                        "bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent)",
+                        "void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent)",
+                        "bool write_dsl(std::ostream& os, const ast::AstElement* ast,unsigned indent) override",
                         "bool doParse(ast::AstElement * ast) override",
                         "std::vector<std::string> parseReference(TSNode node)",
                         "bool parseRoot(TSNode node,ast::AstSectionElement * ast_root)",
@@ -74,7 +74,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "92820c4e03b96a15",
+            "file_hash": "e5f96239b19754f7",
             "include_path": "assist/dsl/parser/DSL_AssistParser.h"
         },
         "src/dsl/parser/AssistParser.cpp": {

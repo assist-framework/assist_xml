@@ -294,6 +294,9 @@ static void write_node(std::ostream& os,
 }
 
 void write_plugins(std::ostream& os, int indent) {
+    write_indent(os, indent);
+    os << "<?xml version=\"1.0\"?>\n\n";
+
     std::set<std::string> plugins;
     core::helper::PluginRepository::getLoadedPlugins(plugins);
     for (auto p : plugins) {
@@ -306,15 +309,12 @@ void write_plugins(std::ostream& os, int indent) {
 bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
     if (auto scene = root->is<ast::AstRootElement>())
     {
-        os << "<Node>\n";
-
         write_plugins(os,indent+1);
 
         for (const auto& section : scene->getSections()) {
-            write_element(os, section.get(), indent+1);
+            write_element(os, section.get(), indent);
         }
 
-        os << "</Node>\n";
         return true;
     }
 
@@ -433,10 +433,15 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     return ast_root;
 }
 
-bool XmlLoader::write(std::ostream& file, const ast::AstElement *root) {
-    file << "<?xml version=\"1.0\"?>\n\n";
+bool XmlLoader::write(std::ostream& os, const ast::AstElement *root,unsigned indent) {
+    write_indent(os,indent);
+    os << "<Node>\n";
 
-    return write_element(file, root,0);
+    bool res = write_element(os, root,indent+1);
+
+    write_indent(os,indent);
+    os << "</Node>\n";
+    return res;
 }
 
 int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>();

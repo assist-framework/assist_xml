@@ -14,7 +14,7 @@ public:
 
     virtual bool read(std::istream& in,ast::AstElement *root) = 0;
 
-    virtual bool write(std::ostream& ss,const AstElement * elmt) = 0;
+    virtual bool write(std::ostream& ss,const AstElement * elmt,unsigned indent = 0) = 0;
 
     virtual const char * getName() const = 0;
 

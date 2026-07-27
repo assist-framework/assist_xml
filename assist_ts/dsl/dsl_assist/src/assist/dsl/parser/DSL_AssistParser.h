@@ -16,15 +16,8 @@ namespace assist::dsl {
 class AssistParser : public BaseDSLParser {
 public:
 
-    void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0) {
-        auto indentOut = [&]()
-        {
-            for (int i = 0; i < indent; ++i)
-                os << "    ";
-        };
 
-        indentOut();
-
+    void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent) {
         os << node->getClassName();
 
         if (!node->getTemplateName().empty())
@@ -43,7 +36,7 @@ public:
             if (!attr->hasValue())
                 continue;
 
-            indentOut();
+            write_indent(os,indent+1);
             os << "." << name << " = " << attr->getValue() << "\n";
         }
 
@@ -55,7 +48,7 @@ public:
         {
             for (const auto& c : attr->getConnectionPaths())
             {
-                indentOut();
+                write_indent(os,indent+1);
 
                 os << "." << name << " ~ " << c.path_node;
 
@@ -75,7 +68,7 @@ public:
             if (!attr->isInProxyExport())
                 continue;
 
-            indentOut();
+            write_indent(os,indent+1);
             os << "." << name << " < " << attr->getInProxyExport() << "\n";
         }
 
@@ -88,7 +81,7 @@ public:
             if (!attr->isOutProxyExport())
                 continue;
 
-            indentOut();
+            write_indent(os,indent+1);
             os << "." << name << " > " << attr->getOutProxyExport() << "\n";
         }
 
@@ -101,7 +94,7 @@ public:
             if (!attr->isInMultiplexExport())
                 continue;
 
-            indentOut();
+            write_indent(os,indent+1);
             os << "." << name << " { " << attr->getInMultiplexExport() << "\n";
         }
 
@@ -114,7 +107,7 @@ public:
             if (!attr->isOutMultiplexExport())
                 continue;
 
-            indentOut();
+            write_indent(os,indent+1);
             os << "." << name << " } " << attr->getOutMultiplexExport() << "\n";
         }
 
@@ -123,44 +116,54 @@ public:
         //----------------------------------------------------
 
         for (const auto& section : node->getSections()) {
-            write_element(os,section.get());
+            write_element(os,section.get(),indent+1);
         }
 
         os << "\n";
     }
 
-    bool write_section(std::ostream& os, const ast::AstSectionElement * section) {
+    bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent) {
         if (section->getSectionName().size()) {
             auto p = GrammarParserRegistry::getParser(section->getSectionName());
-            if (p) return p->write_dsl(os,section);
-            else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
+            if (p) {
+                write_indent(os,indent);
+                os << "@" << section->getSectionName() << " [" << std::endl;
+                auto res = p->write_dsl(os,section,indent+1);
+                write_indent(os,indent);
+                os << "]" << std::endl;
+                return res;
+            } else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
         }
 
         for (const auto& child : section->getChilds()) {
-            write_element(os,child.get());
+            write_element(os,child.get(),indent);
         }
 
         return true;
     }
 
 
-    void write_element(std::ostream& os, const ast::AstElement * child) {
+    void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent) {
         if (auto node = child->is<ast::AstNodeElement>()) {
-            writeNode(os, node);
+            write_indent(os,indent);
+            writeNode(os, node,indent);
             return;
         }
 
         if (auto node = child->is<ast::AstSectionElement>()) {
-            write_section(os,node);
+            write_indent(os,indent);
+            write_section(os,node,indent);
             return;
         }
 
         if (auto node = child->is<ast::AstNewLineElement>()) {
+            write_indent(os,indent);
             os << std::endl;
             return;
         }
 
         if (auto node = child->is<ast::AstCommentElement>()) {
+            write_indent(os,indent);
             os << "//" << node->getComment() << std::endl;
             return;
         }
@@ -168,12 +171,12 @@ public:
         std::cerr << "[Assist DSL] Element type " << typeid(*child) << " not handeled in Assist DSL" << std::endl;
     }
 
-    bool write_dsl(std::ostream& os, const ast::AstElement* ast) override {
+    bool write_dsl(std::ostream& os, const ast::AstElement* ast,unsigned indent) override {
         auto root = ast->is<ast::AstRootElement>();
         if (!root) return false;
 
         for (const auto& child : root->getSections()) {
-            write_element(os,child.get());
+            write_element(os,child.get(),indent);
         }
 
         return true;

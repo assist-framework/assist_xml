@@ -572,12 +572,13 @@
                         "char * getSource()",
                         "unsigned sourceSize()",
                         "std::string text(TSNode node)",
-                        "TSNode field(TSNode node,const char *name)"
+                        "TSNode field(TSNode node,const char *name)",
+                        "void write_indent(std::ostream& os, int indent)"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "748167b0b8b5d301",
+            "file_hash": "618070ba98a797d1",
             "include_path": "assist/dsl/BaseParser.h"
         },
         "src/assist/dsl/BlockDSL.cpp": {

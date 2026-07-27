@@ -13,7 +13,7 @@
                         "BaseDSLParser"
                     ],
                     "methods": [
-                        "bool write_dsl(std::ostream& os,const ast::AstElement * ) override",
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override",
                         "bool doParse(ast::AstElement * ast) override",
                         "bool parsePluginList(TSNode node, ast::AstElement * ast_root)",
                         "bool parsePlugin(TSNode node, ast::AstElement * )"
@@ -21,7 +21,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "a57236ff7554612e",
+            "file_hash": "77de695871e51c00",
             "include_path": "assist/dsl/parser/DSL_PluginsParser.h"
         },
         "src/assist/dsl/parser/PluginsParser.cpp": {

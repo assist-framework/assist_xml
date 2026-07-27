@@ -13,7 +13,7 @@ namespace assist::dsl {
 class BaseDSLParser {
 public:
 
-    virtual bool write_dsl(std::ostream& ss,const ast::AstElement * elmt) = 0;
+    virtual bool write_dsl(std::ostream& ss,const ast::AstElement * elmt, unsigned indent) = 0;
 
     virtual bool doParse(ast::AstElement * root) = 0;
 
@@ -39,6 +39,13 @@ public:
 
     TSNode field(TSNode node,const char *name) {
         return ts_node_child_by_field_name(node,name,strlen(name));
+    }
+
+
+    static void write_indent(std::ostream& os, int indent)
+    {
+        for (int i = 0; i < indent; ++i)
+            os << "    ";
     }
 
 private:

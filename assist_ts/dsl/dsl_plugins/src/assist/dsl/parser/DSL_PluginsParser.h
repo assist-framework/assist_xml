@@ -15,13 +15,13 @@ namespace assist::dsl {
 class PluginsParser : public BaseDSLParser {
 public:
 
-    bool write_dsl(std::ostream& os,const ast::AstElement * ) override {
+    bool write_dsl(std::ostream& os,const ast::AstElement * ,unsigned indent) override {
         std::set<std::string> plugins;
         core::helper::PluginRepository::getLoadedPlugins(plugins);
         bool comma = false;
         for (auto p : plugins) {
             if (comma) os << ", ";
-            else os << "\t";
+            else write_indent(os,indent+1);
             comma = true;
             os << p;
         }

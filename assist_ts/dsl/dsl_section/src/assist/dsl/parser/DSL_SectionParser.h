@@ -28,22 +28,22 @@ public:
         return read_dsl(oss.str(),elmt);
     }
 
-    bool write(std::ostream& ss,const ast::AstElement * elmt) override {
-        return write_dsl(ss,elmt);
+    bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override {
+        return write_dsl(ss,elmt,indent);
     }
 
-    bool write_dsl(std::ostream& os,const ast::AstElement * elmt) override {
+    bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override {
         PluginsParser plugins;
         AssistParser assist;
 
         bool res = true;
 
         os << "@plugins:" << std::endl;
-        res &= plugins.write_dsl(os,elmt);
+        res &= plugins.write_dsl(os,elmt,indent);
         os << std::endl;
 
         os << "@assist:" << std::endl;
-        res &= assist.write_dsl(os,elmt);
+        res &= assist.write_dsl(os,elmt,indent);
 
         return res;
     }

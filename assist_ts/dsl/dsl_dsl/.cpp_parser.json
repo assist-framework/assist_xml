@@ -41,7 +41,7 @@
                         "BaseDSLParser"
                     ],
                     "methods": [
-                        "bool write_dsl(std::ostream& ,const ast::AstElement * ) override",
+                        "bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned ) override",
                         "bool doParse(ast::AstElement * ast_root) override",
                         "std::vector<std::string> parseReference(TSNode node)",
                         "bool parseDSL(TSNode node,ast::AstElement * ast_root)",
@@ -55,7 +55,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "bdc2f91c3e3271f1",
+            "file_hash": "83856537042f550b",
             "include_path": "assist/dsl/parser/DSL_DslParser.h"
         },
         "src/tree_sitter/parser.h": {

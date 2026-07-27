@@ -21,7 +21,7 @@ public:
 
     bool read(std::istream& in,ast::AstElement *root) override;
 
-    bool write(std::ostream& ss,const ast::AstElement * elmt) override;
+    bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override;
 
 };
 

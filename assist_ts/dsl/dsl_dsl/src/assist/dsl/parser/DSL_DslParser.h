@@ -14,7 +14,7 @@ namespace assist::dsl {
 class DSLParser : public BaseDSLParser {
 public:
 
-    bool write_dsl(std::ostream& ,const ast::AstElement * ) override {
+    bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned ) override {
         return false;
     }
 
