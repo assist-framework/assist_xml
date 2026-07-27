@@ -16,9 +16,14 @@ namespace assist::dsl {
 class AssistParser : public BaseDSLParser {
 public:
 
+    virtual ~AssistParser() {}
 
     void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent) {
-        os << ": ";
+        auto attr = node->getAttribute("name");
+        if (attr == NULL) os << "Unnamed ";
+        else os << attr->getValue();
+
+        os << " : ";
 
         auto attr_namespace = node->getAttribute("namespace");
         if (attr_namespace)
@@ -38,8 +43,8 @@ public:
 
         for (const auto& [name, attr] : node->getAttributes())
         {
-            if (!attr->hasValue())
-                continue;
+            if (!attr->hasValue()) continue;
+            if (attr->getName() == "name") continue;
 
             write_indent(os,indent+1);
             os << "." << name << " = " << attr->getValue() << "\n";
@@ -130,14 +135,8 @@ public:
     bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent) {
         if (section->getSectionName().size()) {
             auto p = GrammarParserRegistry::getParser(section->getSectionName());
-            if (p) {
-                write_indent(os,indent);
-                os << "@" << section->getSectionName() << " [" << std::endl;
-                auto res = p->write_dsl(os,section,indent+1);
-                write_indent(os,indent);
-                os << "]" << std::endl;
-                return res;
-            } else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
+            if (p) return p->write_dsl(os,section,indent);
+            else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
         }
 
         for (const auto& child : section->getChilds()) {
@@ -155,9 +154,13 @@ public:
             return;
         }
 
-        if (auto node = child->is<ast::AstSectionElement>()) {
+        if (auto section = child->is<ast::AstSectionElement>()) {
             write_indent(os,indent);
-            write_section(os,node,indent);
+            if (section->getSectionName().size()) os << "@" << section->getSectionName() << " " << std::endl;
+            os << "[" << std::endl;
+            write_section(os,section,indent+1);
+            write_indent(os,indent);
+            os << "]" << std::endl;
             return;
         }
 
@@ -181,7 +184,7 @@ public:
         if (!root) return false;
 
         for (const auto& child : root->getSections()) {
-            write_element(os,child.get(),indent);
+            write_section(os,child.get(),indent+1);
         }
 
         return true;

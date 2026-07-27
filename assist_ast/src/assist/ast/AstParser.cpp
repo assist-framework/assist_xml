@@ -23,7 +23,7 @@ AstParserSPtr AstParserRegistry::getParserByExt(const std::string & ext) {
     if (ext == ".flow") core::helper::PluginRepository::load_plugin("assist_xml");
     else if (ext == ".view") core::helper::PluginRepository::load_plugin("assist_xml");
     else if (ext == ".xml") core::helper::PluginRepository::load_plugin("assist_xml");
-    else if (ext == ".ts") core::helper::PluginRepository::load_plugin("assist_dsl");
+    else if (ext == ".ts") core::helper::PluginRepository::load_plugin("assist_ts");
 
     auto it = s_parsersByExt.find(ext);
     if (it == s_parsersByExt.end()) return nullptr;
