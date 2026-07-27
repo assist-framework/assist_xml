@@ -149,7 +149,7 @@
                         "T * as() const",
                         "void collect_connections(std::vector<AstConnectionPtr> & )",
                         "void setStatus(Ast_Status s)",
-                        "Ast_Status getStatus()"
+                        "Ast_Status getStatus() const"
                     ],
                     "namespace": "assist::ast"
                 },
@@ -304,7 +304,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "70702ace3f300c94",
+            "file_hash": "6d667cb0284442c0",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {

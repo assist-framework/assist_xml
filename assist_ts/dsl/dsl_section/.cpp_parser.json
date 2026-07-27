@@ -86,12 +86,12 @@
                         "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override",
                         "bool doParse(ast::AstElement * ast_root) override",
                         "bool parseSection(TSNode node, ast::AstElement * ast_root)",
-                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root)"
+                        "bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstRootElement * ast_root)"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "70cda84e487c7256",
+            "file_hash": "d3454e41faf95b2e",
             "include_path": "assist/dsl/parser/DSL_SectionParser.h"
         },
         "src/assist/dsl/parser/SectionParser.cpp": {

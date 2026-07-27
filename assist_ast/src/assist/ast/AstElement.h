@@ -109,7 +109,7 @@ public:
 
     void setStatus(Ast_Status s) { m_status = s; }
 
-    Ast_Status getStatus() { return m_status; }
+    Ast_Status getStatus() const { return m_status; }
 
 protected:
     void * m_binded;

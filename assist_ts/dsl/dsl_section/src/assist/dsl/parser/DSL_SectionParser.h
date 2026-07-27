@@ -33,19 +33,31 @@ public:
     }
 
     bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override {
+        auto root = elmt->is<ast::AstRootElement>();
+        if (!root) return false;
+
         PluginsParser plugins;
         AssistParser assist;
 
-        bool res = true;
-
         os << "@plugins:" << std::endl;
-        res &= plugins.write_dsl(os,elmt,indent);
+        plugins.write_dsl(os,elmt,indent);
         os << std::endl;
 
         os << "@assist:" << std::endl;
-        res &= assist.write_dsl(os,elmt,indent);
+        for (auto s : root->getSections()) {
+            if (s->getSectionName().empty() || s->getSectionName() == "assist") {
+                assist.write_dsl(os,s.get(),indent);
+            }
+        }
 
-        return res;
+        // for (auto s : root->getSections()) {
+        //     if (s->getSectionName().size() && s->getSectionName() != "assist") {
+        //         os << "@assist:" << std::endl;
+        //         assist.write_dsl(os,s.get(),indent);
+        //     }
+        // }
+
+        return true;
     }
 
     bool doParse(ast::AstElement * ast_root) override {
@@ -63,6 +75,9 @@ public:
     }
 
     bool parseSection(TSNode node, ast::AstElement * ast_root) {
+        auto root = ast_root->is<ast::AstRootElement>();
+        if (!root) return false;
+
         uint32_t count = ts_node_named_child_count(node);
 
         bool res = true;
@@ -77,7 +92,8 @@ public:
 
                 if (!ts_node_is_null(contentNode)) {
                     std::string content = text(contentNode);
-                    res = res && parse_assist_section(name,content,ast_root);
+
+                    parse_assist_section(name,content,root);
                 }
             }
         }
@@ -85,14 +101,20 @@ public:
         return res;
     }
 
-    bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstElement * ast_root) {
+    bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstRootElement * ast_root) {
         auto parser = GrammarParserRegistry::getParser(section_name);
         if (parser == NULL) {
             std::cerr << "[SECTION PARSER] error cannot find parser for section " << section_name << std::endl;
             return false;
         }
         parser->setSource(content);
-        return parser->doParse(ast_root);
+
+        auto section = ast::AstSectionElement::create(section_name);
+        if (parser->doParse(section.get())) {
+            ast_root->addSection(section);
+            return true;
+        }
+        return false;
     }
 
 };

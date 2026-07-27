@@ -133,21 +133,22 @@ public:
     }
 
     bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent) {
-        if (section->getSectionName().size()) {
+        if (section->getSectionName().size() && section->getSectionName() != "assist") {
             auto p = GrammarParserRegistry::getParser(section->getSectionName());
             if (p) return p->write_dsl(os,section,indent);
-            else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
-        }
-
-        for (const auto& child : section->getChilds()) {
-            write_element(os,child.get(),indent);
+            else std::cerr << "[Assist DSL] No parser for section '" << section->getSectionName() << "'" << std::endl;
+        } else {
+            for (const auto& child : section->getChilds()) {
+                write_element(os,child.get(),indent);
+            }
         }
 
         return true;
     }
 
-
     void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent) {
+        if (child->getStatus() == ast::AstElement::AST_RESTORED) return;
+
         if (auto node = child->is<ast::AstNodeElement>()) {
             write_indent(os,indent);
             writeNode(os, node,indent);
@@ -180,14 +181,10 @@ public:
     }
 
     bool write_dsl(std::ostream& os, const ast::AstElement* ast,unsigned indent) override {
-        auto root = ast->is<ast::AstRootElement>();
-        if (!root) return false;
+        auto section = ast->as<ast::AstSectionElement>();
+        if (!section) return false;
 
-        for (const auto& child : root->getSections()) {
-            write_section(os,child.get(),indent+1);
-        }
-
-        return true;
+        return write_section(os,section,indent+1);
     }
 
 
@@ -330,18 +327,32 @@ private:
     }
 
     void parseTextField(ast::AstNodeElement* elmt, TSNode node) {
-        std::string parser;
         auto parser_node = field(node, "parser");
-        if (!ts_node_is_null(parser_node)) parser = text(parser_node);
-
         auto raw_content = text(field(node, "raw_content"));
 
-        std::shared_ptr<BaseDSLParser> p;
-        if (parser.empty()) p = std::make_shared<AssistParser>();
-        else p = GrammarParserRegistry::getParser(parser);
+        auto section = ast::AstSectionElement::create();
+        if (!ts_node_is_null(parser_node)) {
+            std::string parser;
+            parser = text(parser_node);
 
-        if (!p) std::cerr << "[DSL] No parser found for parser '" << parser << "'" << std::endl;
-        else p->read_dsl(raw_content.c_str(), elmt);
+            std::shared_ptr<BaseDSLParser> p;
+            if (parser.empty()) p = std::make_shared<AssistParser>();
+            else p = GrammarParserRegistry::getParser(parser);
+
+            if (!p) {
+                std::cerr << "[DSL] No parser found for parser '" << parser << "'" << std::endl;
+                return;
+            }
+
+            if (p->read_dsl(raw_content.c_str(), section.get())) {
+                elmt->addSection(section);
+            }
+        } else {
+            AssistParser p;
+            if (p.read_dsl(raw_content.c_str(), section.get())) {
+                elmt->addSection(section);
+            }
+        }
     }
 
     void parseNodeArguments(ast::AstNodeElement* section, TSNode node) {
