@@ -12,10 +12,9 @@ extern "C" const TSLanguage *tree_sitter_grammar_dsl();
 namespace assist::dsl {
 
 class DSLParser : public BaseDSLParser {
-
 public:
 
-    bool write(std::ostream& ,const ast::AstElement * ) override {
+    bool write_dsl(std::ostream& ,const ast::AstElement * ) override {
         return false;
     }
 

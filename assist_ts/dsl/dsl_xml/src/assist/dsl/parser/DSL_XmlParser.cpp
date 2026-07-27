@@ -6,7 +6,7 @@ namespace assist::dsl {
 class XMLParser : public BaseDSLParser {
 public:
 
-    bool write(std::ostream& os,const ast::AstElement * elmt) override {
+    bool write_dsl(std::ostream& os,const ast::AstElement * elmt) override {
         xml::XmlLoader l;
         return l.write(os,elmt);
     }

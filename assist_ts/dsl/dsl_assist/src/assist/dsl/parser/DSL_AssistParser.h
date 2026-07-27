@@ -16,7 +16,7 @@ namespace assist::dsl {
 class AssistParser : public BaseDSLParser {
 public:
 
-    static void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0) {
+    void writeNode(std::ostream& os, const ast::AstNodeElement* node, int indent = 0) {
         auto indentOut = [&]()
         {
             for (int i = 0; i < indent; ++i)
@@ -123,30 +123,57 @@ public:
         //----------------------------------------------------
 
         for (const auto& section : node->getSections()) {
-            for (const auto& child : section->getChilds())
-            {
-                if (auto n = child->is<ast::AstNodeElement>())
-                {
-                    os << "\n";
-                    writeNode(os, n, indent + 1);
-                }
-            }
+            write_element(os,section.get());
         }
+
+        os << "\n";
     }
 
-    bool write(std::ostream& os, const ast::AstElement* ast) override
-    {
-        auto root = ast->is<ast::AstRootElement>();
-        if (!root)
-            return false;
+    bool write_section(std::ostream& os, const ast::AstSectionElement * section) {
+        if (section->getSectionName().size()) {
+            auto p = GrammarParserRegistry::getParser(section->getSectionName());
+            if (p) return p->write_dsl(os,section);
+            else std::cerr << "[Assist DSL] No parser for section " << section->getSectionName() << ". Continue with current parser" << std::endl;
+        }
 
-        for (const auto& child : root->getSections())
-        {
-            if (auto node = child->is<ast::AstNodeElement>())
-            {
-                writeNode(os, node);
-                os << "\n";
-            }
+        for (const auto& child : section->getChilds()) {
+            write_element(os,child.get());
+        }
+
+        return true;
+    }
+
+
+    void write_element(std::ostream& os, const ast::AstElement * child) {
+        if (auto node = child->is<ast::AstNodeElement>()) {
+            writeNode(os, node);
+            return;
+        }
+
+        if (auto node = child->is<ast::AstSectionElement>()) {
+            write_section(os,node);
+            return;
+        }
+
+        if (auto node = child->is<ast::AstNewLineElement>()) {
+            os << std::endl;
+            return;
+        }
+
+        if (auto node = child->is<ast::AstCommentElement>()) {
+            os << "//" << node->getComment() << std::endl;
+            return;
+        }
+
+        std::cerr << "[Assist DSL] Element type " << typeid(*child) << " not handeled in Assist DSL" << std::endl;
+    }
+
+    bool write_dsl(std::ostream& os, const ast::AstElement* ast) override {
+        auto root = ast->is<ast::AstRootElement>();
+        if (!root) return false;
+
+        for (const auto& child : root->getSections()) {
+            write_element(os,child.get());
         }
 
         return true;
@@ -303,7 +330,7 @@ private:
         else p = GrammarParserRegistry::getParser(parser);
 
         if (!p) std::cerr << "[DSL] No parser found for parser '" << parser << "'" << std::endl;
-        else p->read(raw_content.c_str(), elmt);
+        else p->read_dsl(raw_content.c_str(), elmt);
     }
 
     void parseNodeArguments(ast::AstNodeElement* section, TSNode node) {

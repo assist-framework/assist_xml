@@ -129,12 +129,12 @@
                             "initializers": [
                                 "m_binded(NULL)",
                                 "m_bind_type(NULL)",
-                                "m_enable(true)"
+                                "m_status(AST_CREATED)"
                             ]
                         }
                     ],
                     "members": {
-                        "m_enable": "bool"
+                        "m_status": "Ast_Status"
                     },
                     "methods": [
                         "AstElement()",
@@ -147,8 +147,8 @@
                         "T * as()",
                         "T * as() const",
                         "void collect_connections(std::vector<AstConnectionPtr> & )",
-                        "void disable()",
-                        "bool isEnable()"
+                        "void setStatus(Ast_Status s)",
+                        "Ast_Status getStatus()"
                     ],
                     "namespace": "assist::ast"
                 },
@@ -304,14 +304,14 @@
                         "std::vector<AstElementPtr> & getChilds() const",
                         "AstElementPtr clone() const override",
                         "void collect_connections(std::vector<AstConnectionPtr> & res) override",
-                        "std::string & getName() const",
-                        "void setName(const std::string & name)",
+                        "std::string & getSectionName() const",
+                        "void setSectionName(const std::string & name)",
                         "void setChilds(const std::vector<AstElementPtr>& childs)"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "efa9b6ee09165bc4",
+            "file_hash": "f3f312a37b28a14f",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {
@@ -358,16 +358,16 @@
             "classes": {
                 "AstIncremental": {
                     "methods": [
-                        "AstRootElement::SPtr merge(\n        const AstRootElement::SPtr& loaded,\n        const AstRootElement::SPtr& saved)",
-                        "void disableTree(const AstElementPtr& e)",
-                        "void merge_children(\n        std::vector<AstElementPtr>& current,\n        const std::vector<AstElementPtr>& loaded)",
+                        "AstRootElement::SPtr merge(const AstRootElement::SPtr& loaded,const AstRootElement::SPtr& saved)",
+                        "void restoreTree(const AstElementPtr& e)",
+                        "void merge_children(std::vector<AstElementPtr>& current,const std::vector<AstElementPtr>& loaded)",
                         "void merge_element(const AstElementPtr& current,const AstElementPtr& loaded)",
                         "void merge_attributes(AstNodeElement* current,const AstNodeElement* loaded)"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "d736784f9b00b5a0",
+            "file_hash": "b21210f57547c4d4",
             "include_path": "assist/ast/AstParser.cpp"
         },
         "src/assist/ast/AstParser.h": {
@@ -380,12 +380,12 @@
                 },
                 "AstParserRegistry": {
                     "methods": [
-                        "int registerParser(const char * name,const char * ext)"
+                        "int registerParser()"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "d9b426254031864a",
+            "file_hash": "98179a095a2adfa",
             "include_path": "assist/ast/AstParser.h"
         },
         "src/assist/ast/AstSaveStatus.h": {
@@ -460,15 +460,15 @@
             "include_path": "assist/ast/binding/AST_BaseConnectable.h"
         },
         "src/assist/ast/binding/AST_BaseDataNode.h": {
-            "file_hash": "ec5a1b0070f0663a",
+            "file_hash": "78b792565218c3db",
             "include_path": "assist/ast/binding/AST_BaseDataNode.h"
         },
         "src/assist/ast/binding/AST_BaseLocalTasks.h": {
-            "file_hash": "49cedca427c5b9d4",
+            "file_hash": "2649e69b26e07794",
             "include_path": "assist/ast/binding/AST_BaseLocalTasks.h"
         },
         "src/assist/ast/binding/AST_BaseNode.h": {
-            "file_hash": "b451f87a96e4769c",
+            "file_hash": "5cf31f000a07f939",
             "include_path": "assist/ast/binding/AST_BaseNode.h"
         },
         "src/assist/ast/binding/AST_BaseParams.h": {
@@ -476,7 +476,7 @@
             "include_path": "assist/ast/binding/AST_BaseParams.h"
         },
         "src/assist/ast/binding/AST_BlockNode.h": {
-            "file_hash": "5e98c94d891bcb4c",
+            "file_hash": "13b542ccaf8c3b0b",
             "include_path": "assist/ast/binding/AST_BlockNode.h"
         },
         "src/assist/ast/binding/AST_Container.h": {
@@ -488,7 +488,7 @@
             "include_path": "assist/ast/binding/AST_Context.h"
         },
         "src/assist/ast/binding/AST_GroupNode.h": {
-            "file_hash": "e846c12f1e63eb0e",
+            "file_hash": "f6796586332e220b",
             "include_path": "assist/ast/binding/AST_GroupNode.h"
         },
         "src/assist/ast/binding/AST_InternalData.h": {
@@ -545,7 +545,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "b5754124c4cceb51",
+            "file_hash": "fb29b4cc6d744812",
             "include_path": "assist/ast/binding/AST_Utils.h"
         },
         "src/assist/ast/binding/binding.cpp": {

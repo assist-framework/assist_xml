@@ -4,6 +4,6 @@
 namespace assist::dsl {
 
 int sectionParser = GrammarParserRegistry::registerGrammarParser<SectionParser>("section");
-int registeryParser = ast::AstParserRegistry::registerParser<SectionParser>("ts",".ts");
+int registeryParser = ast::AstParserRegistry::registerParser<SectionParser>();
 
 }

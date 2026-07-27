@@ -64,18 +64,10 @@ void AstParserRegistry::internal_register(const char * name,const char * ext,std
 class AstIncremental {
 public:
 
-    static AstRootElement::SPtr merge(
-        const AstRootElement::SPtr& loaded,
-        const AstRootElement::SPtr& saved)
-    {
-        if(!loaded || !saved)
-            return nullptr;
+    static AstRootElement::SPtr merge(const AstRootElement::SPtr& loaded,const AstRootElement::SPtr& saved) {
+        if(!loaded || !saved) return nullptr;
 
-
-        auto result = std::dynamic_pointer_cast<AstRootElement>(
-            saved->clone()
-            );
-
+        auto result = std::dynamic_pointer_cast<AstRootElement>(saved->clone());
 
         std::vector<AstElementPtr> current;
         for(auto& s : result->getSections())
@@ -86,19 +78,13 @@ public:
         for(auto& s : loaded->getSections())
             source.push_back(s);
 
-
         merge_children(current, source);
-
 
         std::vector<AstSectionElement::SPtr> sections;
 
-        for(auto& e : current)
-        {
-            auto section =
-                std::dynamic_pointer_cast<AstSectionElement>(e);
-
-            if(section)
-                sections.push_back(section);
+        for(auto& e : current) {
+            auto section = std::dynamic_pointer_cast<AstSectionElement>(e);
+            if(section) sections.push_back(section);
         }
 
         result->setSections(sections);
@@ -109,84 +95,62 @@ public:
 
 private:
 
-    static void disableTree(const AstElementPtr& e)
-    {
-        if (!e)
-            return;
+    static void restoreTree(const AstElementPtr& e) {
+        if (!e) return;
 
-        e->disable();
+        e->setStatus(AstElement::AST_RESTORED);
 
-        if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e))
-        {
+        if (auto node = std::dynamic_pointer_cast<AstNodeElement>(e)) {
             for (auto& [_, attr] : node->getAttributes())
-                attr->disable();
+                attr->setStatus(AstElement::AST_RESTORED);
 
             for (auto& s : node->getSections())
-                disableTree(s);
-        }
-        else if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e))
-        {
+                restoreTree(s);
+        } else if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e)) {
             for (auto& c : section->getChilds())
-                disableTree(c);
-        }
-        else if (auto root = std::dynamic_pointer_cast<AstRootElement>(e))
-        {
+                restoreTree(c);
+        } else if (auto root = std::dynamic_pointer_cast<AstRootElement>(e)) {
             for (auto& s : root->getSections())
-                disableTree(s);
+                restoreTree(s);
         }
     }
 
-    static void merge_children(
-        std::vector<AstElementPtr>& current,
-        const std::vector<AstElementPtr>& loaded)
-    {
+    static void merge_children(std::vector<AstElementPtr>& current,const std::vector<AstElementPtr>& loaded) {
         std::vector<AstElementPtr> result;
 
         std::vector<bool> used(current.size(), false);
 
-
-        for(auto& loaded_element : loaded)
-        {
+        for(auto& loaded_element : loaded) {
             size_t found = current.size();
 
-            for(size_t i=0;i<current.size();++i)
-            {
-                if(!used[i] &&
-                    current[i]->equal(loaded_element.get()))
-                {
+            for(size_t i=0;i<current.size();++i) {
+                if(!used[i] && current[i]->equal(loaded_element.get())) {
                     found = i;
                     break;
                 }
             }
 
-
-            if(found != current.size())
-            {
+            if(found != current.size()) {
                 auto runtime = current[found];
 
                 used[found] = true;
+                runtime->setStatus(AstElement::AST_MERGED);
 
                 result.push_back(runtime);
 
                 merge_element(runtime,loaded_element);
-            }
-            else
-            {
+            } else {
                 auto clone = loaded_element->clone();
-                disableTree(clone);
-
+                restoreTree(clone);
                 result.push_back(clone);
             }
         }
 
-
         // éléments présents uniquement dans saved
-        for(size_t i=0;i<current.size();++i)
-        {
+        for(size_t i=0;i<current.size();++i) {
             if(!used[i])
                 result.push_back(current[i]);
         }
-
 
         current.swap(result);
     }
@@ -245,22 +209,28 @@ private:
         }
     }
 
-
-
     static void merge_attributes(AstNodeElement* current,const AstNodeElement* loaded) {
-        for(auto& [name,attr] : loaded->getAttributes())
-        {
-            if(current->getAttributes().find(name)
-                == current->getAttributes().end())
-            {
-                auto clone =
-                    std::dynamic_pointer_cast<AstAttribute>(
-                        attr->clone()
-                        );
+        auto& current_attrs = current->getAttributes();
 
-                clone->disable();
+        for(auto& [name, loaded_attr] : loaded->getAttributes()) {
 
+            auto it = current_attrs.find(name);
+
+            if(it == current_attrs.end()) {
+                // attribut nouveau venant du loaded
+                auto clone = std::dynamic_pointer_cast<AstAttribute>(loaded_attr->clone());
+                clone->setStatus(AstElement::AST_CREATED);
                 current->addAttribute(clone);
+                continue;
+            }
+
+            auto& current_attr = it->second;
+            if(current_attr->equal(loaded_attr.get())) {
+                bool save_value = current_attr->getValue() == loaded_attr->getValue();
+                if (save_value) current_attr->setStatus(AstElement::AST_MERGED);
+                else current_attr->setStatus(AstElement::AST_MODIFIED);
+            } else {
+                current_attr->setStatus(AstElement::AST_MODIFIED);
             }
         }
     }

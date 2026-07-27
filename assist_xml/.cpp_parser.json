@@ -323,7 +323,7 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "6070d3e377b6d209",
+            "file_hash": "7dfd674d9dea3982",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
@@ -332,10 +332,15 @@
                     "bases": [
                         "ast::AstParser"
                     ],
+                    "methods": [
+                        "char * parser_name()",
+                        "char * parser_ext()",
+                        "char * getName() const override"
+                    ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "6b4acf1f9f981252",
+            "file_hash": "2e4509c93a83d65f",
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {

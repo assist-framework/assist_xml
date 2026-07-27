@@ -230,6 +230,8 @@ bool load_connections(LINK * l, core::ContainerContext * ctx, AstAttribute::SPtr
         attr->make_connection_loading<AST_CONNECTION>(l,ctx,path);
     }
 
+    attr->bind(l);
+
     return true;
 }
 
@@ -316,7 +318,7 @@ void load_proxy_connections(core::BaseNodeContext * ctx,AstNodeElement * elmt) {
     }
 }
 
-static void load_node(core::ContainerContext * ctx, AstElement * elmt) {
+void load_node(core::ContainerContext * ctx, AstElement * elmt) {
     AstNodeElement * node = elmt->as<AstNodeElement>();
     if (!node) return;
 

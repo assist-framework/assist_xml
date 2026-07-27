@@ -562,15 +562,11 @@
         "src/assist/dsl/BaseParser.h": {
             "classes": {
                 "BaseDSLParser": {
-                    "bases": [
-                        "ast::AstParser"
-                    ],
                     "members": {
                         "m_source": "std::string"
                     },
                     "methods": [
-                        "bool read(const std::string & str,ast::AstElement * root)",
-                        "bool read(std::istream& in,ast::AstElement * elmt)",
+                        "bool read_dsl(const std::string & str,ast::AstElement * root)",
                         "void setSource(const char * source)",
                         "void setSource(const std::string & source)",
                         "char * getSource()",
@@ -581,7 +577,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "5f376f42417d440b",
+            "file_hash": "748167b0b8b5d301",
             "include_path": "assist/dsl/BaseParser.h"
         },
         "src/assist/dsl/BlockDSL.cpp": {

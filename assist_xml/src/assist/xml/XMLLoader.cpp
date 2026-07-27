@@ -293,13 +293,22 @@ static void write_node(std::ostream& os,
     os << "</" << node->getClassName() << ">\n";
 }
 
-static bool write_element(std::ostream& os,
-                          const ast::AstElement* root,
-                          int indent)
-{
+void write_plugins(std::ostream& os, int indent) {
+    std::set<std::string> plugins;
+    core::helper::PluginRepository::getLoadedPlugins(plugins);
+    for (auto p : plugins) {
+        write_indent(os, indent);
+        os << "<RequiredPlugin pluginName=\"" << p << "\">" << std::endl;
+    }
+    os << std::endl;
+}
+
+bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
     if (auto scene = root->is<ast::AstRootElement>())
     {
         os << "<Node>\n";
+
+        write_plugins(os,indent+1);
 
         for (const auto& section : scene->getSections()) {
             write_element(os, section.get(), indent+1);
@@ -430,6 +439,6 @@ bool XmlLoader::write(std::ostream& file, const ast::AstElement *root) {
     return write_element(file, root,0);
 }
 
-int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>("xml",".flow;.xml;.view");
+int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>();
 
 }

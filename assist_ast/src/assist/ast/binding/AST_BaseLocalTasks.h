@@ -138,10 +138,13 @@ namespace AST_TaskInput_BaseConnectable {
     }
 
     bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseDataSignal * node) {
-        auto & c = link->getConnectectedSignals();
-        if (c.find(&node->signal_modification) != c.cend()) return true;
-        if (c.find(&node->signal_validation) != c.cend()) return true;
-        if (c.find(&node->signal_invalidation) != c.cend()) return true;
+        const auto & c = link->getConnectectedSignals();
+        // if (c.find(&node->signal_modification) != c.cend()) return true;
+        // if (c.find(&node->signal_validation) != c.cend()) return true;
+        // if (c.find(&node->signal_invalidation) != c.cend()) return true;
+        for (core::BaseInternalSignal * s : node->getSignals()) {
+            if (c.find(s) != c.cend()) return true;
+        }
         return false;
     }
 
@@ -156,12 +159,12 @@ namespace AST_TaskInput_BaseConnectable {
             node->connect(link);//->connect(&node->signal_modification);
             if (isConnected(link,node)) return true;
 
-            error << "Cannot connect task input " << link->getConnectableOwner()->getName() << "::" << link->getName() << " with data " <<  node->getConnectableOwner()->getName() << "::" << node->getName();
+            error << "Cannot connect task input '" << link->getConnectableOwner()->getName() << "::" << link->getName() << "' with data '" <<  node->getConnectableOwner()->getName() << "::" << node->getName() << "'";
         } else if (auto * pin = dynamic_cast<core::BaseSignalOut*>(c)) {
             pin->connect(link);
             if (isConnected(link,pin)) return true;
 
-            error << "Cannot connect task input " << link->getConnectableOwner()->getName() << "::" << link->getName() << " with signal " << pin->getConnectableOwner()->getName() << "::" << pin->getName();
+            error << "Cannot connect task input '" << link->getConnectableOwner()->getName() << "::" << link->getName() << "' with signal '" << pin->getConnectableOwner()->getName() << "::" << pin->getName() << "'";
         } else {
             error << link->getName() << " core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
         }

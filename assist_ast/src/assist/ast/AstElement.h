@@ -41,12 +41,19 @@ using AstConnectionPtr = std::shared_ptr<AstConnection>;
 class AstElement {
 public:
 
+    typedef enum {
+        AST_CREATED,
+        AST_RESTORED,
+        AST_MERGED,
+        AST_MODIFIED,
+    } Ast_Status;
+
     typedef std::shared_ptr<AstElement> SPtr;
 
     AstElement()
     : m_binded(NULL)
     , m_bind_type(NULL)
-    , m_enable(true)
+    , m_status(AST_CREATED)
     {}
 
     virtual ~AstElement() {}
@@ -100,14 +107,14 @@ public:
 
     virtual void collect_connections(std::vector<AstConnectionPtr> & ) {}
 
-    void disable() { m_enable = false; }
+    void setStatus(Ast_Status s) { m_status = s; }
 
-    bool isEnable() { return m_enable; }
+    Ast_Status getStatus() { return m_status; }
 
 protected:
     void * m_binded;
     const std::type_info * m_bind_type;
-    bool m_enable;
+    Ast_Status m_status;
 };
 
 using AstElementPtr = std::shared_ptr<AstElement>;
@@ -285,7 +292,7 @@ public:
         res->m_multiplex_in = m_multiplex_in;
         res->m_multiplex_out = m_multiplex_out;
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
 
@@ -371,7 +378,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create();
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
         res->m_section_name = m_section_name;
@@ -386,9 +393,9 @@ public:
         for (auto c : m_childs) c->collect_connections(res);
     }
 
-    const std::string & getName() const { return m_section_name; }
+    const std::string & getSectionName() const { return m_section_name; }
 
-    void setName(const std::string & name) { m_section_name = name; }
+    void setSectionName(const std::string & name) { m_section_name = name; }
 
     void setChilds(const std::vector<AstElementPtr>& childs) {
         m_childs = childs;
@@ -433,7 +440,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create(m_classname);
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
         res->m_templatename = m_templatename;
@@ -490,7 +497,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create();
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
         for (auto section : m_sections) {
@@ -539,7 +546,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create(m_comment);
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
 
@@ -568,7 +575,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create();
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
 
@@ -598,7 +605,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create(m_class_name);
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
 
@@ -646,7 +653,7 @@ public:
     AstElementPtr clone() const override {
         auto res = create();
 
-        res->m_enable = m_enable;
+        res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
         res->m_class_name = m_class_name;

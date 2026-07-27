@@ -13,21 +13,37 @@ namespace assist::dsl {
 /*!
  * \brief The BaseFilter class provides an interface to create proximity filter components
  */
-class SectionParser : public BaseDSLParser {
+class SectionParser : public BaseDSLParser, public ast::AstParser {
 public:
 
-    bool write(std::ostream& os,const ast::AstElement * elmt) override {
+    static const char * parser_name() { return "ts"; }
+
+    static const char * parser_ext() { return ".ts"; }
+
+    const char * getName() const override { return parser_name(); }
+
+    bool read(std::istream& in,ast::AstElement * elmt) override {
+        std::ostringstream oss;
+        oss << in.rdbuf();
+        return read_dsl(oss.str(),elmt);
+    }
+
+    bool write(std::ostream& ss,const ast::AstElement * elmt) override {
+        return write_dsl(ss,elmt);
+    }
+
+    bool write_dsl(std::ostream& os,const ast::AstElement * elmt) override {
         PluginsParser plugins;
         AssistParser assist;
 
         bool res = true;
 
         os << "@plugins:" << std::endl;
-        res &= plugins.write(os,elmt);
+        res &= plugins.write_dsl(os,elmt);
         os << std::endl;
 
         os << "@assist:" << std::endl;
-        res &= assist.write(os,elmt);
+        res &= assist.write_dsl(os,elmt);
 
         return res;
     }

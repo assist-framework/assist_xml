@@ -10,21 +10,17 @@ namespace assist::dsl {
 /*!
  * \brief The BaseFilter class provides an interface to create proximity filter components
  */
-class BaseDSLParser : public ast::AstParser {
+class BaseDSLParser {
 public:
+
+    virtual bool write_dsl(std::ostream& ss,const ast::AstElement * elmt) = 0;
 
     virtual bool doParse(ast::AstElement * root) = 0;
 
-    bool read(const std::string & str,ast::AstElement * root) {
+    bool read_dsl(const std::string & str,ast::AstElement * root) {
         setSource(str);
         return doParse(root);
     }
-
-    bool read(std::istream& in,ast::AstElement * elmt) {
-        std::ostringstream oss;
-        oss << in.rdbuf();
-        return read(oss.str(),elmt);
-    }    
 
     void setSource(const char * source) { m_source = source; }
 

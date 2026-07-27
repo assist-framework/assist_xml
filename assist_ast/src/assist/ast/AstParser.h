@@ -16,6 +16,8 @@ public:
 
     virtual bool write(std::ostream& ss,const AstElement * elmt) = 0;
 
+    virtual const char * getName() const = 0;
+
 };
 
 using AstParserSPtr=std::shared_ptr<AstParser>;
@@ -32,8 +34,8 @@ public:
     static std::vector<std::string> getRegisteredParsers();
 
     template<class T>
-    static int registerParser(const char * name,const char * ext) {
-        internal_register(name,ext,[](){ return AstParserSPtr(new T());});
+    static int registerParser() {
+        internal_register(T::parser_name(),T::parser_ext(),[](){ return AstParserSPtr(new T());});
         return 0;
     }
 

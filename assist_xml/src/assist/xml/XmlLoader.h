@@ -13,6 +13,12 @@ namespace assist::xml {
 class XmlLoader : public ast::AstParser {
 public:
 
+    static const char * parser_name() { return "xml"; }
+
+    static const char * parser_ext() { return ".flow;.view;.xml"; }
+
+    const char * getName() const override { return parser_name(); }
+
     bool read(std::istream& in,ast::AstElement *root) override;
 
     bool write(std::ostream& ss,const ast::AstElement * elmt) override;

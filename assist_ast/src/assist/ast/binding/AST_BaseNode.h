@@ -113,7 +113,7 @@ namespace AST_BaseNode {
 
         for (auto attr : ast->getAttributes()) {
             if (! attr.second->getBind())
-                std::cerr << "[AST] " << node->getClassName() << " has no attribute " << attr.first << " cannot load attribute in node " << node->getName() << std::endl;
+                std::cerr << "[AST] " << node->getClassName() << " has no attribute '" << attr.first << "' cannot load attribute in node " << node->getName() << std::endl;
         }
 
         ast->bind(node);
