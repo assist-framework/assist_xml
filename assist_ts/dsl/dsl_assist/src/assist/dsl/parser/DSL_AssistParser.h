@@ -157,7 +157,7 @@ public:
 
         if (auto section = child->is<ast::AstSectionElement>()) {
             write_indent(os,indent);
-            if (section->getSectionName().size()) os << "@" << section->getSectionName() << " " << std::endl;
+            if (section->getSectionName().size()) os << "@" << section->getSectionName() << " ";
             os << "[" << std::endl;
             write_section(os,section,indent+1);
             write_indent(os,indent);
@@ -189,8 +189,8 @@ public:
 
 
     bool doParse(ast::AstElement * ast) override {
-        auto ast_root = ast->as<ast::AstSectionElement>();
-        if (! ast_root) return false;
+        auto ast_section = ast->as<ast::AstSectionElement>();
+        if (! ast_section) return false;
 
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_assist());
@@ -199,7 +199,7 @@ public:
 
 //        std::cout << ts_node_string(root) << std::endl;;
 
-        bool res = parseRoot(root,ast_root);
+        bool res = parseRoot(root,ast_section);
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
@@ -332,13 +332,11 @@ private:
 
         auto section = ast::AstSectionElement::create();
         if (!ts_node_is_null(parser_node)) {
+            std::cout << "PARSER NODE IS NOT NULL" << std::endl;
             std::string parser;
             parser = text(parser_node);
 
-            std::shared_ptr<BaseDSLParser> p;
-            if (parser.empty()) p = std::make_shared<AssistParser>();
-            else p = GrammarParserRegistry::getParser(parser);
-
+            auto p = GrammarParserRegistry::getParser(parser);
             if (!p) {
                 std::cerr << "[DSL] No parser found for parser '" << parser << "'" << std::endl;
                 return;
@@ -348,6 +346,7 @@ private:
                 elmt->addSection(section);
             }
         } else {
+            std::cout << "CONTINUE WITH ASSIST" << std::endl;
             AssistParser p;
             if (p.read_dsl(raw_content.c_str(), section.get())) {
                 elmt->addSection(section);
