@@ -294,8 +294,6 @@ static void write_node(std::ostream& os,
 }
 
 void write_plugins(std::ostream& os, int indent) {
-    write_indent(os, indent);
-
     std::set<std::string> plugins;
     core::helper::PluginRepository::getLoadedPlugins(plugins);
     for (auto p : plugins) {
