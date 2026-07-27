@@ -16,14 +16,14 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/tree_sitter/lib.c"
 )
 
+add_subdirectory(tree_sitter)
 add_subdirectory(dsl)
 
 find_package(assist_core REQUIRED)
 find_package(assist_ast REQUIRED)
-find_package(tree-sitter REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core assist_ast tree-sitter)
+target_link_libraries(${PROJECT_NAME} assist_core assist_ast tree_sitter)
 
 assist_create_plugin(${PROJECT_NAME})
 

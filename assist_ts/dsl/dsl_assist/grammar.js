@@ -10,7 +10,6 @@ module.exports = grammar({
     ],
 
     rules: {
-
         source_file: $ => repeat($.assist_entry),
 
         assist_entry: $ => choice(

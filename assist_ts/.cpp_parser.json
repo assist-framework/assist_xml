@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;assist_ast;tree-sitter",
+    "dependencies": "assist_core;assist_ast;tree_sitter",
     "module": "assist_ts",
     "sources": {
         "src/assist/ASTVisitor.h": {
