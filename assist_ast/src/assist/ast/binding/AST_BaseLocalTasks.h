@@ -40,121 +40,6 @@ namespace AST_BaseTaskInput {
     }
 }
 
-namespace AST_TaskInput_BaseConnectable {
-
-    bool save(core::TaskInput_BaseConnectable* c, AstElement * elmt) {
-        if (c == NULL) return false;
-
-        std::string link;
-
-        //Export in context
-        if (auto node = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext())) {
-            if (auto p = node->findExportedAsInput(c)) {
-                link = std::string("#in:") + p->getName();
-
-                if (auto m = p->getMultiplex()) {
-                    if (!link.empty()) link+= ";";
-                    link += std::string("}in:") + m->getName();
-                }
-            }
-        }
-
-        std::unordered_set<core::BaseConnectable*> connected;
-        for (auto it = c->getConnectectedSignals().cbegin();it!=c->getConnectectedSignals().cend();it++) {
-            if (auto owner = dynamic_cast<core::BaseConnectable*>((*it)->getOwner())) {
-                connected.insert(owner);
-            }
-        }
-
-        for (auto linked : connected) {
-            //Connection in context
-            BaseConnectionLoading::appendPathToOutput(link,c->getConnectableOwner()->getContainerContext(),linked);
-        }
-
-        if (! link.empty())
-            elmt->addAttribute(c->getName(),link)->bind(c);
-
-        return true;
-    }
-
-    bool load(core::TaskInput_BaseConnectable * c, AstElement * component) {
-        // if (c == NULL) return false;
-
-        // auto attr = component->Attribute(c->getName());
-        // if (! attr) return true;
-
-        // std::string value = attr->get();
-
-        // auto connections=BaseConnectionLoading::splitLinks(value);
-        // if (!connections.empty()) {
-        //     for (unsigned i=0;i<connections.size();i++) {
-        //         component->getRoot()->add_connection(BaseConnectionLoading::SPtr(new ConnectionLoading(c,connections[i])));
-        //     }
-        //     attr->bind(c);
-        //     return true;
-        // }
-
-        // return false;
-
-        auto attr = component->Attribute(c->getName());
-        if (! attr) return true;
-
-        std::string value = attr->get();
-
-        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
-        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
-            tokens = export_connectable(c,ctx,tokens);
-
-        if (! tokens.empty()) {
-            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
-            for (auto t : tokens) std::cerr << " " << t << std::endl;
-        }
-
-        attr->bind(c);
-        return true;
-    }
-
-
-    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseDataSignal * node) {
-        auto & c = link->getConnectectedSignals();
-        if (c.find(&node->signal_modification) != c.cend()) return true;
-        if (c.find(&node->signal_validation) != c.cend()) return true;
-        if (c.find(&node->signal_invalidation) != c.cend()) return true;
-        return false;
-    }
-
-    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseSignalOut* signal) {
-        auto & c = link->getConnectectedSignals();
-        if (c.find(signal->getSignal()) != c.cend()) return true;
-        return false;
-    }
-
-    static bool connect_signal(core::TaskInput_BaseConnectable * link, core::BaseConnectable * c, std::stringstream  & error) {
-        if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
-            node->connect(link);//->connect(&node->signal_modification);
-            if (isConnected(link,node)) return true;
-
-            error << "Cannot connect task data " << link->getName() << " with " << node->getName();
-        } else if (auto * pin = dynamic_cast<core::BaseSignalOut*>(c)) {
-            pin->connect(link);
-            if (isConnected(link,pin)) return true;
-
-            error << "Cannot connect task signal " << link->getName() << " with " << pin->getName();
-        } else {
-            error << link->getName() << " core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
-        }
-
-        return false;
-    }
-
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
-        AstSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
-        AstConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
-    }
-}
-
 namespace AST_BaseLocalTask {
 
    bool save(core::BaseLocalTask* c, AstElement * component) {
@@ -191,6 +76,108 @@ namespace AST_BaseLocalTask {
    //     AstLoadFactory::add<core::BaseLocalTask>(&load);
    //     AstSaveFactory::add<core::BaseLocalTask>(&save);
    // }
+}
+
+
+namespace AST_TaskInput_BaseConnectable {
+
+    bool save(core::TaskInput_BaseConnectable* c, AstElement * elmt) {
+
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = AstAttribute::create(c->getName());
+
+        std::unordered_set<core::BaseConnectable*> connected;
+        for (auto it = c->getConnectectedSignals().cbegin();it!=c->getConnectectedSignals().cend();it++) {
+            if (auto owner = dynamic_cast<core::BaseConnectable*>((*it)->getOwner())) {
+                connected.insert(owner);
+            }
+        }
+
+        if (save_proxies(c,attr) || save_connections(c,attr,connected)) {
+            pc->addAttribute(attr);
+            attr->bind(c);
+        }
+
+        return true;
+    }
+
+    bool load(core::TaskInput_BaseConnectable * c, AstElement * elmt) {
+
+        AstParamContainer * pc = elmt->as<AstParamContainer>();
+        if (!pc) return false;
+
+        auto attr = pc->getAttribute(c->getName());
+        if (! attr) return true;
+
+        if (load_proxies(c,attr) || load_connections(c,attr)) {
+            attr->bind(c);
+        }
+
+        if (attr->hasValue()) {
+            std::cerr << "[lOADER] TaskInput_BaseConnectable cannot have value field : " << attr->getValue() << std::endl;;
+        }
+
+//        auto attr = component->Attribute(c->getName());
+//        if (! attr) return true;
+
+//        std::string value = attr->get();
+
+//        auto tokens = read_links(c,c->getConnectableOwner()->getContainerContext(),component->getRoot(),BaseConnectionLoading::splitLinks(value));
+//        if (auto ctx = dynamic_cast<core::BaseNodeContext*>(c->getConnectableOwner()->getContainerContext()))
+//            tokens = export_connectable(c,ctx,tokens);
+
+//        if (! tokens.empty()) {
+//            std::cerr << "[AST] " << c->getName() << " cannot read attribute " << attr->Value() << " tokens : " << std::endl;
+//            for (auto t : tokens) std::cerr << " " << t << std::endl;
+//        }
+
+//        attr->bind(c);
+        return true;
+    }
+
+    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseDataSignal * node) {
+        const auto & c = link->getConnectectedSignals();
+        // if (c.find(&node->signal_modification) != c.cend()) return true;
+        // if (c.find(&node->signal_validation) != c.cend()) return true;
+        // if (c.find(&node->signal_invalidation) != c.cend()) return true;
+        for (core::BaseInternalSignal * s : node->getSignals()) {
+            if (c.find(s) != c.cend()) return true;
+        }
+        return false;
+    }
+
+    bool isConnected(core::TaskInput_BaseConnectable * link,core::BaseSignalOut* signal) {
+        auto & c = link->getConnectectedSignals();
+        if (c.find(signal->getSignal()) != c.cend()) return true;
+        return false;
+    }
+
+    static bool connect_signal(core::TaskInput_BaseConnectable * link, core::BaseConnectable * c, std::stringstream  & error) {
+        if (auto * node = dynamic_cast<core::BaseDataSignal*>(c)) {
+            node->connect(link);//->connect(&node->signal_modification);
+            if (isConnected(link,node)) return true;
+
+            error << "Cannot connect task input '" << link->getConnectableOwner()->getName() << "::" << link->getName() << "' with data '" <<  node->getConnectableOwner()->getName() << "::" << node->getName() << "'";
+        } else if (auto * pin = dynamic_cast<core::BaseSignalOut*>(c)) {
+            pin->connect(link);
+            if (isConnected(link,pin)) return true;
+
+            error << "Cannot connect task input '" << link->getConnectableOwner()->getName() << "::" << link->getName() << "' with signal '" << pin->getConnectableOwner()->getName() << "::" << pin->getName() << "'";
+        } else {
+            error << link->getName() << " core::TaskInput_BaseConnectable can only be connected to BaseDataSignal or BaseSignalOut. Provided link to : " << core::helper::NameDecoder::decodeClassName(typeid(*c)) << " " << c->getName();
+        }
+
+        return false;
+    }
+
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        AstLoadFactory::add<core::TaskInput_BaseConnectable>(&load);
+        AstSaveFactory::add<core::TaskInput_BaseConnectable>(&save);
+        AstConnectFactory::add<core::TaskInput_BaseConnectable>(&connect_signal);
+    }
 }
 
 }

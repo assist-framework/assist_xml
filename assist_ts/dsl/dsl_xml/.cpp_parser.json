@@ -1,0 +1,38 @@
+{
+    "dependencies": "assist_core;assist_ts;assist_xml",
+    "module": "dsl_xml",
+    "sources": {
+        "src/assist/dsl/parser/DSL_XmlParser.cpp": {
+            "classes": {
+                "XMLParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override",
+                        "bool doParse(ast::AstElement * root) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "e05ded26a5893448",
+            "include_path": "assist/dsl/parser/DSL_XmlParser.cpp"
+        },
+        "src/assist/dsl/parser/XmlDslParser.cpp": {
+            "classes": {
+                "XMLParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write(std::ostream& os,const ast::AstElement * elmt) override",
+                        "bool doParse(ast::AstElement * root) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "fbb6257cf34178ad",
+            "include_path": "assist/dsl/parser/XmlDslParser.cpp"
+        }
+    }
+}

@@ -1,9 +1,9 @@
 {
-    "dependencies": "assist_core;assist_treeio;tinyXML",
+    "dependencies": "assist_core;assist_ast;tinyXML",
     "module": "assist_xml",
     "sources": {
         "src/assist/xml/Parser.h": {
-            "file_hash": "f32044aa20e5fdbc",
+            "file_hash": "a145838d1e4286",
             "include_path": "assist/xml/Parser.h"
         },
         "src/assist/xml/SaveStatus.h": {
@@ -276,10 +276,10 @@
                         "ConnectionLoading(core::BaseConnectable * l,core::ContainerContext * c,const std::string & x)",
                         "bool load() override"
                     ],
-                    "namespace": "assist::treeio"
+                    "namespace": "assist::ast"
                 }
             },
-            "file_hash": "fc21c55ea0eb0273",
+            "file_hash": "5c5783a59f7035bf",
             "include_path": "assist/xml/TreeIO_ConnectionLoading.h"
         },
         "src/assist/xml/XMLFactory.cpp": {
@@ -323,23 +323,28 @@
             "include_path": "assist/xml/XMLFactory.h"
         },
         "src/assist/xml/XMLLoader.cpp": {
-            "file_hash": "482167b3119c5fd3",
+            "file_hash": "11d8c770049c14d2",
             "include_path": "assist/xml/XMLLoader.cpp"
         },
         "src/assist/xml/XmlLoader.h": {
             "classes": {
                 "XmlLoader": {
                     "bases": [
-                        "treeio::TreeIOParser"
+                        "ast::AstParser"
+                    ],
+                    "methods": [
+                        "char * parser_name()",
+                        "char * parser_ext()",
+                        "char * getName() const override"
                     ],
                     "namespace": "assist::xml"
                 }
             },
-            "file_hash": "60ef6fd8bf2d59f",
+            "file_hash": "5361e50dc7cd6ecd",
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {
-            "file_hash": "ad34922d2ae67924",
+            "file_hash": "c63fe3018332c997",
             "include_path": "initPlugin.cpp"
         }
     }

@@ -1,0 +1,38 @@
+{
+    "dependencies": "assist_core;assist_ts;assist_pylib",
+    "module": "dsl_py",
+    "sources": {
+        "src/assist/dsl/parser/DSL_PyParser.cpp": {
+            "classes": {
+                "PyParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned) override",
+                        "bool doParse(ast::AstElement * ) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "8d64bbe1d8420a5e",
+            "include_path": "assist/dsl/parser/DSL_PyParser.cpp"
+        },
+        "src/assist/dsl/parser/PyDslParser.cpp": {
+            "classes": {
+                "PyParser": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write(std::ostream& ,const ast::AstElement * ) override",
+                        "bool doParse(ast::AstElement * ) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "d5f9e4d73326b3df",
+            "include_path": "assist/dsl/parser/PyDslParser.cpp"
+        }
+    }
+}

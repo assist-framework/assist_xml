@@ -7,27 +7,16 @@
 
 namespace assist::ast {
 
-class AstWriteOptions : public core::InternalData {
-public:
-    AstRootElement::SPtr m_loaded_model;
-    AstRootElement::SPtr m_loaded_view;
-    bool m_write_incremental_model;
-
-    AstWriteOptions()
-    : m_loaded_model(NULL)
-    , m_loaded_view(NULL)
-    , m_write_incremental_model(true)
-    {}
-};
-
 class AstParser {
 public:
 
     virtual ~AstParser() {}
 
-    virtual AstRootElement::SPtr parse(std::istream& in) = 0;
+    virtual bool read(std::istream& in,ast::AstElement *root) = 0;
 
-    virtual bool write(std::ostream& ss,const AstRootElement * elmt) = 0;
+    virtual bool write(std::ostream& ss,const AstElement * elmt,unsigned indent = 0) = 0;
+
+    virtual const char * getName() const = 0;
 
 };
 
@@ -42,9 +31,11 @@ public:
 
     static AstParserSPtr getParserByFilename(const std::string & l);
 
+    static std::vector<std::string> getRegisteredParsers();
+
     template<class T>
-    static int registerParser(const char * name,const char * ext) {
-        internal_register(name,ext,[](){ return AstParserSPtr(new T());});
+    static int registerParser() {
+        internal_register(T::parser_name(),T::parser_ext(),[](){ return AstParserSPtr(new T());});
         return 0;
     }
 
@@ -56,7 +47,7 @@ public:
 
     static void setLoad(std::function<void(const std::string&)> fn);
 
-    static AstRootElement::SPtr make_incremental(const AstRootElement::SPtr loaded,AstRootElement::SPtr new_root);
+    static AstRootElement::SPtr increment(const AstRootElement::SPtr loaded, AstRootElement::SPtr new_root);
 
 private:
     static void internal_register(const char * name,const char * ext,std::function<AstParserSPtr()>f);

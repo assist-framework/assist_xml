@@ -2,20 +2,26 @@
 
 #include <iostream>
 #include <ostream>
-#include <assist/treeio/TreeElement.h>
+#include <assist/ast/AstElement.h>
 #include <assist/core/helper/FileRepository.h>
-#include <assist/treeio/TreeIOFactory.h>
-#include <assist/treeio/TreeIOParser.h>
+#include <assist/ast/AstFactory.h>
+#include <assist/ast/AstParser.h>
 #include <assist/core/model/Context.h>
 
 namespace assist::xml {
 
-class XmlLoader : public treeio::TreeIOParser {
+class XmlLoader : public ast::AstParser {
 public:
 
-    treeio::RootTreeElement::SPtr parse(std::istream& in) override;
+    static const char * parser_name() { return "xml"; }
 
-    bool write(std::ostream& ss,const treeio::RootTreeElement * elmt) override;
+    static const char * parser_ext() { return ".flow;.view;.xml"; }
+
+    const char * getName() const override { return parser_name(); }
+
+    bool read(std::istream& in,ast::AstElement *root) override;
+
+    bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override;
 
 };
 

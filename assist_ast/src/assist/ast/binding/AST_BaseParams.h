@@ -4,6 +4,7 @@
 #include <assist/core/model/BaseData.h>
 #include <assist/ast/AstFactory.h>
 #include <assist/ast/AstSaveStatus.h>
+#include <assist/ast/binding/AST_Utils.h>
 
 namespace assist::ast {
 
@@ -13,16 +14,10 @@ namespace AST_BaseData {
         AstParamContainer * pc = elmt->as<AstParamContainer>();
         if (!pc) return false;
 
-        if (AstSaveStatus * s = c->internalData().get<AstSaveStatus>()) {
-            pc->addAttribute(c->getName(), s->getAttribute(c))->bind(c);
-        } else {
-            std::string value = c->getValueString();
-            if (value == c->getDefaultValueString()) return true;
-            if (c->getNbModification() == 0) return true;
-
-            auto attr = AstAttribute::create();
-            attr->setValue(value);
-            pc->addAttribute(c->getName(), attr)->bind(c);
+        auto attr = AstAttribute::create(c->getName());
+        if (save_value(c,attr)) {
+            attr->bind(c);
+            pc->addAttribute(attr);
         }
 
         return true;
@@ -33,24 +28,12 @@ namespace AST_BaseData {
         if (!pc) return false;
 
         auto attr = pc->getAttribute(c->getName());
-        if (! attr) {
-            std::cerr << "[AST] " << pc->getClassName() << " has no BaseData attribute " << c->getName() << std::endl;
-            return false;
+        if (! attr) return true;
+
+        if (load_value(c,attr)) {
+            attr->bind(c);
         }
 
-        std::string value = attr->getValue();
-        if (attr->isConnected() && dynamic_cast<core::BaseDataOut*>(c)) {
-            std::cerr << "[AST] The data " << c->getName() << " is not connectable. It cannot read link starting with ~" << std::endl;
-            return false;
-        }
-
-        //This cast is needed to use the specialization of string that read the full string until the end (not stopping at end line)
-        if (auto str = dynamic_cast<core::TBaseData<std::string>*>(c)) str->setValue(value);
-        else c->setValueString(value.c_str());
-
-        c->internalData().get_or_create<AstSaveStatus>(value, AstSaveStatus::MODE_NORMAL);
-
-        attr->bind(c);
         return true;
     }
 
