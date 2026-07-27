@@ -18,12 +18,17 @@ public:
 
 
     void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent) {
+        os << ": ";
+
+        auto attr_namespace = node->getAttribute("namespace");
+        if (attr_namespace)
+            os << attr_namespace->getValue() << "::";
+
         os << node->getClassName();
 
-        if (!node->getTemplateName().empty())
-            os << "<" << node->getTemplateName() << ">";
-
-        os << ": " << node->getNamespaceName();
+        auto attr_template = node->getAttribute("template");
+        if (attr_template)
+            os << "<" << attr_template->getValue() << ">";
 
         os << "\n";
 
@@ -370,8 +375,17 @@ private:
         }
 
         auto ast_node = ast::AstNodeElement::create(className);
-        ast_node->setTemplalte(templateName);
-        ast_node->setNamespace(namespaceName);
+        if (templateName.size()) {
+            auto attr_template = ast::AstAttribute::create("template");
+            attr_template->setValue(templateName);
+            ast_node->addAttribute(attr_template);
+        }
+
+        if (namespaceName.size()) {
+            auto attr_namespace = ast::AstAttribute::create("namespace");
+            attr_namespace->setValue(namespaceName);
+            ast_node->addAttribute(attr_namespace);
+        }
 
         auto attr_name = ast::AstAttribute::create("name");
         attr_name->setValue(text(field(node,"identifier")));

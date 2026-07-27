@@ -18,7 +18,10 @@ AstConnectionPath compute_path_from_datanode(core::BaseDataNode * node) {
 AstConnectionPath compute_path_from_connectable(core::BaseConnectable * c) {
     if (c->getConnectableOwner()) {
         auto path_owner = AstGetConnectablePathFactory::invoke(c->getConnectableOwner());
-        return {path_owner.path_node,c->getName()};
+        if (path_owner.node_attribute.size())
+            return {path_owner.path_node,path_owner.node_attribute + "." + c->getName()};
+        else
+            return {path_owner.path_node,c->getName()};
     } else {
         return {"",c->getName()};
     }

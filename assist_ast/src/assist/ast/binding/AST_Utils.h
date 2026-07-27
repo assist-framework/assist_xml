@@ -324,8 +324,12 @@ void load_node(core::ContainerContext * ctx, AstElement * elmt) {
 
     assist::core::BaseObjectDescription arg;
     arg.className = node->getClassName();
-    arg.templateName = node->getTemplateName();
-    arg.namespaceName = node->getNamespaceName();
+
+    auto attr_template = node->getAttribute("template");
+    if (attr_template) arg.templateName = attr_template->getValue();
+
+    auto attr_namespace = node->getAttribute("namespace");
+    if (attr_namespace) arg.namespaceName = attr_namespace->getValue();
 
     core::BaseNode::SPtr obj = core::ObjectFactory::create(&arg);
 
@@ -333,6 +337,9 @@ void load_node(core::ContainerContext * ctx, AstElement * elmt) {
         std::cerr << "[AST] Error cannot create Task with type " << arg.className << std::endl;
         return;
     }
+
+    if (attr_template) attr_template->bind(obj.get());
+    if (attr_namespace) attr_namespace->bind(obj.get());
 
     ctx->moveNode(obj);
 

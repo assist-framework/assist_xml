@@ -98,12 +98,8 @@ void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
         std::string classname = xmlNode->Value();
         auto ast_child = ast::AstNodeElement::create(classname);
         for (const TiXmlAttribute* attr = xmlElmt->FirstAttribute(); attr; attr = attr->Next()) {
-            if (! strcmp(attr->Name(),"template")) ast_child->setTemplalte(attr->ValueStr());
-            else if (! strcmp(attr->Name(),"namespace")) ast_child->setNamespace(attr->ValueStr());
-            else {
-                auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
-                if (ast_attribute) ast_child->addAttribute(ast_attribute);
-            }
+            auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
+            if (ast_attribute) ast_child->addAttribute(ast_attribute);
         }
         elmt->addChild(ast_child);
 
@@ -119,6 +115,7 @@ void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
             elmt->addChild(ast::AstNewLineElement::create());
         }
     } else if (xmlNode->Type() == TiXmlNode::TINYXML_TEXT) {
+        std::cerr << "XML TEXT not yet handeled " << xmlNode->ToText()->ValueStr() << std::endl;
         // auto text = xmlNode->ToText();
         // elmt->addChild(ast::AstSectionElement::create());
     } else {
@@ -264,17 +261,23 @@ static void write_node(std::ostream& os,
 
     os << "<" << node->getClassName();
 
-    if (!node->getTemplateName().empty())
-        os << " template=\"" << node->getTemplateName() << "\"";
+//    if (!node->getTemplateName().empty())
+//        os << " template=\"" << node->getTemplateName() << "\"";
 
     // if (!node->getNamespaceName().empty())
         // os << " namespace=\"" << node->getNamespaceName() << "\"";
 
     for (const auto& [name, attr] : node->getAttributes())
     {
-        os << " " << name << "=\""
-           << serialize_attribute(attr.get())
-           << "\"";
+        if (attr->getStatus() == ast::AstElement::AST_RESTORED) {
+            os << " _" << name << "=\""
+               << serialize_attribute(attr.get())
+               << "\"";
+        } else {
+            os << " " << name << "=\""
+               << serialize_attribute(attr.get())
+               << "\"";
+        }
     }
 
     if (node->getSections().empty())

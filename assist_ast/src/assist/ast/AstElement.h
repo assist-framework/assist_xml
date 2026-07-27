@@ -213,6 +213,26 @@ public:
         return false;
     }
 
+    bool same_value(AstAttribute * e) const {
+        if (hasValue()) {
+            if (!e->hasValue()) return false;
+            if (m_value != e->m_value) return false;
+        }
+
+        if (m_connected_path.size() != e->m_connected_path.size()) return false;
+        for (unsigned i=0;i<m_connected_path.size();i++) {
+            if (m_connected_path[i].path_node != e->m_connected_path[i].path_node) return false;
+            if (m_connected_path[i].node_attribute != e->m_connected_path[i].node_attribute) return false;
+        }
+
+        if (m_proxy_in_name != e->m_proxy_in_name) return false;
+        if (m_proxy_out_name != e->m_proxy_out_name) return false;
+        if (m_multiplex_in != e->m_multiplex_in) return false;
+        if (m_multiplex_out != e->m_multiplex_out) return false;
+
+        return true;
+    }
+
     void merge(const AstAttribute* attr) {
         if (!attr) return;
 
@@ -335,7 +355,7 @@ public:
         }
     }
 
-    AstAttribute::SPtr getAttribute(const std::string & name) {
+    AstAttribute::SPtr getAttribute(const std::string & name) const {
         auto it = m_attributes.find(name);
         if (it == m_attributes.cend()) return NULL;
         return it->second;
@@ -412,20 +432,11 @@ public:
 
     AstNodeElement(const std::string & c)
     : m_classname(c)
-    , m_templatename("")
-    , m_namespace("")
     {}
 
     static SPtr create(const std::string & c) { return SPtr(new AstNodeElement(c)); }
 
     const std::string & getClassName() const override { return m_classname; }
-
-    const std::string & getTemplateName() const { return m_templatename; }
-
-    const std::string & getNamespaceName() const { return m_namespace; }
-
-    void setTemplalte(const std::string & t) { m_templatename = t; }
-    void setNamespace(const std::string & n) { m_namespace = n; }
 
     bool equal(AstElement * e) const override {
         if (auto a = e->is<AstNodeElement>()) {
@@ -443,8 +454,6 @@ public:
         res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
-        res->m_templatename = m_templatename;
-        res->m_namespace = m_namespace;
 
         for (auto attr : m_attributes) {
             auto attr_clone = std::dynamic_pointer_cast<AstAttribute>(attr.second->clone());
@@ -473,8 +482,6 @@ public:
 
 private:
     std::string m_classname;
-    std::string m_templatename;
-    std::string m_namespace;
     std::vector<AstSectionElement::SPtr> m_sections;
 };
 

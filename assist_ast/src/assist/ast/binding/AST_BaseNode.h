@@ -30,18 +30,25 @@ namespace AST_BaseNode {
         if (avail_namespace.size() == 1) {
             auto namespace_fac = *avail_namespace.cbegin();
 
-            if (node->getNamespaceName() != namespace_fac) {
-                std::cerr << "Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has only one namespace " << namespace_fac << std::endl;
-                ast->setNamespace(node->getNamespaceName());
+            if (node->getNamespaceName() != namespace_fac) {                
+                std::cerr << "[AST] Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has only one namespace " << namespace_fac << std::endl;
+
+                auto attr_namespace = AstAttribute::create("namespace");
+                attr_namespace->setValue(node->getNamespaceName());
+                ast->addAttribute(attr_namespace);
+                attr_namespace->bind(node);
             } //else no need to save namespace
         } else {
             auto it = avail_namespace.find(node->getNamespaceName());
 
             if (it==avail_namespace.cend()) {
-                std::cerr << "Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has not this namespace " << std::endl;
+                std::cerr << "[AST] Cannot find namespace at run time " << node->getClassName() << " has namespace " << node->getNamespaceName() << " but factory has not this namespace " << std::endl;
             }
 
-            ast->setNamespace(node->getNamespaceName());
+            auto attr_namespace = AstAttribute::create("namespace");
+            attr_namespace->setValue(node->getNamespaceName());
+            ast->addAttribute(attr_namespace);
+            attr_namespace->bind(node);
         }
     }
 
@@ -53,8 +60,16 @@ namespace AST_BaseNode {
 
             if (node->getTemplateName() != template_fac) {
                 std::cerr << "Cannot find template at run time " << node->getClassName() << " has template " << node->getTemplateName() << " but factory has only one template " << template_fac << std::endl;
-                ast->setTemplalte(node->getTemplateName());
-                ast->setNamespace(node->getNamespaceName());
+
+                auto attr_template = AstAttribute::create("template");
+                attr_template->setValue(node->getTemplateName());
+                ast->addAttribute(attr_template);
+                attr_template->bind(node);
+
+                auto attr_namespace = AstAttribute::create("namespace");
+                attr_namespace->setValue(node->getNamespaceName());
+                ast->addAttribute(attr_namespace);
+                attr_namespace->bind(node);
             } else {
                 //no need to save template
                 save_namespace(node,ast,avail_templates_namespace.cbegin()->second);
@@ -62,10 +77,18 @@ namespace AST_BaseNode {
         } else {
             auto it = avail_templates_namespace.find(node->getTemplateName());
 
-            ast->setTemplalte(node->getTemplateName());
+            auto attr_template = AstAttribute::create("template");
+            attr_template->setValue(node->getTemplateName());
+            ast->addAttribute(attr_template);
+            attr_template->bind(node);
+
             if (it==avail_templates_namespace.cend()) {
                 std::cerr << "Cannot find template at run time " << node->getClassName() << " has template " << node->getTemplateName() << " but factory has not this template " << std::endl;
-                ast->setNamespace(node->getNamespaceName());
+
+                auto attr_namespace = AstAttribute::create("namespace");
+                attr_namespace->setValue(node->getNamespaceName());
+                ast->addAttribute(attr_namespace);
+                attr_namespace->bind(node);
             } else {
                 save_namespace(node,ast,it->second);
             }

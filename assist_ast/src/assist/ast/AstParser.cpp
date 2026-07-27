@@ -209,7 +209,7 @@ private:
         }
     }
 
-    static void merge_attributes(AstNodeElement* current,const AstNodeElement* loaded) {
+    static void merge_attributes(AstNodeElement* current,AstNodeElement* loaded) {
         auto& current_attrs = current->getAttributes();
 
         for(auto& [name, loaded_attr] : loaded->getAttributes()) {
@@ -219,15 +219,14 @@ private:
             if(it == current_attrs.end()) {
                 // attribut nouveau venant du loaded
                 auto clone = std::dynamic_pointer_cast<AstAttribute>(loaded_attr->clone());
-                clone->setStatus(AstElement::AST_CREATED);
+                clone->setStatus(AstElement::AST_RESTORED);
                 current->addAttribute(clone);
                 continue;
             }
 
             auto& current_attr = it->second;
             if(current_attr->equal(loaded_attr.get())) {
-                bool save_value = current_attr->getValue() == loaded_attr->getValue();
-                if (save_value) current_attr->setStatus(AstElement::AST_MERGED);
+                if (current_attr->same_value(current_attr.get())) current_attr->setStatus(AstElement::AST_MERGED);
                 else current_attr->setStatus(AstElement::AST_MODIFIED);
             } else {
                 current_attr->setStatus(AstElement::AST_MODIFIED);

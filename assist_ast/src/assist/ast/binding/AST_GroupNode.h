@@ -29,8 +29,6 @@ static bool save(core::GroupNode * group, AstElement * elmt) {
 
     for (auto n : group->getNodes()) {
         auto node = AstNodeElement::create(n->getClassName());
-        node->setTemplalte(n->getTemplateName());
-        node->setNamespace(n->getNamespaceName());
 
         if (AstSaveFactory::invoke(n,node.get())) {
             section->addChild(node);
