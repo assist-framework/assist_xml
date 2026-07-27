@@ -37,8 +37,10 @@ namespace AST_BaseDataNode {
         if (!pc) return false;
 
         auto attr_value = pc->getAttribute("value");
-        if (load_value(data,attr_value) || load_proxies(data,attr_value)) {
-            attr_value->bind(data);
+        if (attr_value) {
+            if (load_value(data,attr_value) || load_proxies(data,attr_value)) {
+                attr_value->bind(data);
+            }
         }
 
         AST_ParamsContainer::load(data,elmt);

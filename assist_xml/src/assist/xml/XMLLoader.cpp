@@ -309,7 +309,7 @@ void write_plugins(std::ostream& os, int indent) {
 bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
     if (auto scene = root->is<ast::AstRootElement>())
     {
-        write_plugins(os,indent+1);
+        write_plugins(os,indent);
 
         for (const auto& section : scene->getSections()) {
             write_element(os, section.get(), indent);

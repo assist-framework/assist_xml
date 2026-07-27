@@ -474,6 +474,7 @@ public:
 
     void collect_connections(std::vector<AstConnectionPtr> & res) override {
         for (auto a : m_attributes) a.second->collect_connections(res);
+        for (auto s : m_sections) s->collect_connections(res);
     }
 
     void setSections(const std::vector<AstSectionElement::SPtr>& sections) {

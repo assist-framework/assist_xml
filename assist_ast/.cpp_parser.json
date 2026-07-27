@@ -304,7 +304,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "7555833c8b3f97e5",
+            "file_hash": "70702ace3f300c94",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {
@@ -453,7 +453,7 @@
             "include_path": "assist/ast/binding/AST_BaseConnectable.h"
         },
         "src/assist/ast/binding/AST_BaseDataNode.h": {
-            "file_hash": "78b792565218c3db",
+            "file_hash": "d05f014ab372f460",
             "include_path": "assist/ast/binding/AST_BaseDataNode.h"
         },
         "src/assist/ast/binding/AST_BaseLocalTasks.h": {
