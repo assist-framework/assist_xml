@@ -267,8 +267,8 @@ static void write_node(std::ostream& os,
     if (!node->getTemplateName().empty())
         os << " template=\"" << node->getTemplateName() << "\"";
 
-    if (!node->getNamespaceName().empty())
-        os << " namespace=\"" << node->getNamespaceName() << "\"";
+    // if (!node->getNamespaceName().empty())
+        // os << " namespace=\"" << node->getNamespaceName() << "\"";
 
     for (const auto& [name, attr] : node->getAttributes())
     {
@@ -295,13 +295,12 @@ static void write_node(std::ostream& os,
 
 void write_plugins(std::ostream& os, int indent) {
     write_indent(os, indent);
-    os << "<?xml version=\"1.0\"?>\n\n";
 
     std::set<std::string> plugins;
     core::helper::PluginRepository::getLoadedPlugins(plugins);
     for (auto p : plugins) {
         write_indent(os, indent);
-        os << "<RequiredPlugin pluginName=\"" << p << "\">" << std::endl;
+        os << "<RequiredPlugin plugin=\"" << p << "\" />" << std::endl;
     }
     os << std::endl;
 }
@@ -434,6 +433,9 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
 }
 
 bool XmlLoader::write(std::ostream& os, const ast::AstElement *root,unsigned indent) {
+    write_indent(os,indent);
+    os << "<?xml version=\"1.0\"?>\n\n";
+
     write_indent(os,indent);
     os << "<Node>\n";
 
