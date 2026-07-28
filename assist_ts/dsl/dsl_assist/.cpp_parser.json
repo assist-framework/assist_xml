@@ -54,11 +54,11 @@
                         "bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent)",
                         "void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent)",
                         "bool write_dsl(std::ostream& os, const ast::AstElement* ast,unsigned indent) override",
-                        "bool doParse(ast::AstElement * ast) override",
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "std::string text(TSNode node)",
                         "std::vector<std::string> parseReference(TSNode node)",
                         "bool parseRoot(TSNode node,ast::AstSectionElement * ast_root)",
                         "void parseEntry(TSNode node,ast::AstSectionElement * ast)",
-                        "std::string remove_delim(const std::string & s)",
                         "void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributeConnection(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributeProxyIn(ast::AstNodeElement* elmt, TSNode node)",
@@ -66,7 +66,7 @@
                         "void parseAttributePlexIn(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributePlexOut(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseTextField(ast::AstNodeElement* elmt, TSNode node)",
-                        "void parseNodeArguments(ast::AstNodeElement* section, TSNode node)",
+                        "void parseNodeArguments(ast::AstNodeElement* ast_node, TSNode node)",
                         "void parseNode(TSNode node,ast::AstSectionElement * section)",
                         "void parseComment(TSNode node,ast::AstSectionElement * section)",
                         "void parseNewline(TSNode node,ast::AstSectionElement * section)",
@@ -75,7 +75,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "f244ed94e15413b2",
+            "file_hash": "ea18e8df5f7d780c",
             "include_path": "assist/dsl/parser/DSL_AssistParser.h"
         },
         "src/dsl/parser/AssistParser.cpp": {

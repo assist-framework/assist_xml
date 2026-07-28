@@ -562,23 +562,17 @@
         "src/assist/dsl/BaseParser.h": {
             "classes": {
                 "BaseDSLParser": {
-                    "members": {
-                        "m_source": "std::string"
-                    },
                     "methods": [
-                        "bool read_dsl(const std::string & str,ast::AstElement * root)",
-                        "void setSource(const char * source)",
-                        "void setSource(const std::string & source)",
-                        "char * getSource()",
-                        "unsigned sourceSize()",
-                        "std::string text(TSNode node)",
+                        "std::string text(const char * source, TSNode node)",
+                        "std::string text(const std::string & source, TSNode node)",
                         "TSNode field(TSNode node,const char *name)",
-                        "void write_indent(std::ostream& os, int indent)"
+                        "void write_indent(std::ostream& os, int indent)",
+                        "void printErrors(TSNode node, const char* source)"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "618070ba98a797d1",
+            "file_hash": "6d2011d06467d6df",
             "include_path": "assist/dsl/BaseParser.h"
         },
         "src/assist/dsl/BlockDSL.cpp": {

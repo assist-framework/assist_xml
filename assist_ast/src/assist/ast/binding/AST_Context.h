@@ -18,7 +18,7 @@ namespace AST_Context {
         std::set<std::string> plugins;
         assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
 
-        auto section = AstSectionElement::create();
+        auto section = AstSectionElement::create("");
         section->bind(ctx);
 
         //other

@@ -11,10 +11,17 @@ public:
         return l.write(os,elmt,indent);
     }
 
-    bool doParse(ast::AstElement * root) override {
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL XML] No source text provided" << std::endl;
+            return false;
+        }
+
         xml::XmlLoader l;
-        std::stringstream ss(getSource());
-        return l.read(ss,root);
+        std::stringstream ss(section->getSourceText());
+        return l.read(ss,section);
     }
 
 };

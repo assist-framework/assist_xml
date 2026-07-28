@@ -89,7 +89,7 @@ ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string
     return attr;
 }
 
-void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
+void parse_section(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
     if (! xmlNode) return;
 
     if (xmlNode->Type() == TiXmlNode::TINYXML_ELEMENT) {
@@ -105,7 +105,7 @@ void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
 
         auto section = ast::AstSectionElement::create();
         for (TiXmlNode* child = xmlElmt->FirstChild(); child; child = child->NextSibling()) {
-            parse_node(section.get(),child);
+            parse_section(section.get(),child);
         }
         if (section->getChilds().size()) ast_child->addSection(section);
     } else if (xmlNode->Type() == TiXmlNode::TINYXML_COMMENT) {
@@ -124,9 +124,9 @@ void parse_node(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
 
 }
 
-void parse_data(ast::AstSectionElement* root, TiXmlElement* xmlNode) {
+void parse_data(ast::AstSectionElement* section, TiXmlElement* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        parse_node(root,child);
+        parse_section(section,child);
     }
 }
 
@@ -153,7 +153,7 @@ static void load_root_from_xml(ast::AstRootElement * root, TiXmlNode* xmlNode) {
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
         if (child->Type() == TiXmlNode::TINYXML_ELEMENT && ! strcmp(child->Value(),"RequiredPlugin")) parse_required_plugin(root,child->ToElement());
         else if (child->Type() == TiXmlNode::TINYXML_ELEMENT && ! strcmp(child->Value(),"DataNode")) parse_data(section.get(),child->ToElement());
-        else parse_node(section.get(),child);
+        else parse_section(section.get(),child);
     }
 }
 
@@ -426,8 +426,9 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     TiXmlElement* rootXMLElement = doc.RootElement();
     if (!rootXMLElement) return false;
 
-    if (auto ast = dynamic_cast<ast::AstRootElement*>(ast_root)) load_root_from_xml(ast,rootXMLElement);
-    else if (auto ast = dynamic_cast<ast::AstInternalDataContainer *>(ast_root)) load_internal_data_from_xml(ast,rootXMLElement);
+    if (auto ast = ast_root->is<ast::AstRootElement>()) load_root_from_xml(ast,rootXMLElement);
+    else if (auto ast = ast_root->is<ast::AstInternalDataContainer>()) load_internal_data_from_xml(ast,rootXMLElement);
+    else if (auto ast = ast_root->is<ast::AstSectionElement>()) parse_data(ast,rootXMLElement); // consume first node
     else std::cerr << "[XML] " << ast_root->getTypeInfo() << " is not handeled in the xml parser" << std::endl;
 
     return ast_root;

@@ -23,9 +23,73 @@ public:
     const char * getName() const override { return parser_name(); }
 
     bool read(std::istream& in,ast::AstElement * elmt) override {
+        std::cout << "START WITH THIS PARSER SECTION" << std::endl;
+        auto ast_root = elmt->as<ast::AstRootElement>();
+        if (!ast_root) return false;
+
         std::ostringstream oss;
         oss << in.rdbuf();
-        return read_dsl(oss.str(),elmt);
+
+        TSParser *parser = ts_parser_new();
+        ts_parser_set_language(parser,tree_sitter_grammar_section());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,oss.str().c_str(),oss.str().size());
+        TSNode root = ts_tree_root_node(tree);
+
+        if (ts_node_has_error(root)) {
+            printErrors(root, oss.str().c_str());
+            return false;
+        }
+
+        bool res = parseSection(root,oss.str().c_str(),ast_root);
+
+        ts_tree_delete(tree);
+        ts_parser_delete(parser);
+
+        return res;
+    }
+
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+
+        if (section->getSectionName().empty()) {
+            std::cerr << "[Dsl Section] Error no section name provided" << std::endl;
+            return false;
+        }
+
+        auto parser = GrammarParserRegistry::getParser(section->getSectionName());
+        if (parser == NULL) {
+            std::cerr << "[Dsl Section] error cannot find parser for section '" << section->getSectionName() << "'" << std::endl;
+            return false;
+        }
+
+        return parser->read_dsl(section);
+    }
+
+    bool parseSection(TSNode node, const char * source, ast::AstRootElement * root) {
+        uint32_t count = ts_node_named_child_count(node);
+
+        bool res = true;
+        for (uint32_t i = 0; i < count; i++) {
+            TSNode child = ts_node_named_child(node, i);
+            const char *type = ts_node_type(child);
+
+            if (strcmp(type, "section") == 0) {
+                TSNode nameNode = ts_node_child_by_field_name(child,"name",strlen("name"));
+                TSNode contentNode = ts_node_child_by_field_name(child,"content",strlen("content"));
+                std::string name = text(source,nameNode);
+
+                if (!ts_node_is_null(contentNode)) {
+                    std::string content = text(source,contentNode);
+
+                    auto section = ast::AstSectionElement::create(name);
+                    section->setSourceText(content);
+                    if (read_dsl(section.get())) root->addSection(section);
+                }
+            }
+        }
+
+        return res;
     }
 
     bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override {
@@ -58,63 +122,6 @@ public:
         // }
 
         return true;
-    }
-
-    bool doParse(ast::AstElement * ast_root) override {
-        TSParser *parser = ts_parser_new();
-        ts_parser_set_language(parser,tree_sitter_grammar_section());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,getSource(),sourceSize());
-        TSNode root = ts_tree_root_node(tree);
-
-        bool res = parseSection(root,ast_root);
-
-        ts_tree_delete(tree);
-        ts_parser_delete(parser);
-
-        return res;
-    }
-
-    bool parseSection(TSNode node, ast::AstElement * ast_root) {
-        auto root = ast_root->is<ast::AstRootElement>();
-        if (!root) return false;
-
-        uint32_t count = ts_node_named_child_count(node);
-
-        bool res = true;
-        for (uint32_t i = 0; i < count; i++) {
-            TSNode child = ts_node_named_child(node, i);
-            const char *type = ts_node_type(child);
-
-            if (strcmp(type, "section") == 0) {
-                TSNode nameNode = ts_node_child_by_field_name(child,"name",strlen("name"));
-                TSNode contentNode = ts_node_child_by_field_name(child,"content",strlen("content"));
-                std::string name = text(nameNode);
-
-                if (!ts_node_is_null(contentNode)) {
-                    std::string content = text(contentNode);
-
-                    parse_assist_section(name,content,root);
-                }
-            }
-        }
-
-        return res;
-    }
-
-    bool parse_assist_section(const std::string & section_name,const std::string & content,ast::AstRootElement * ast_root) {
-        auto parser = GrammarParserRegistry::getParser(section_name);
-        if (parser == NULL) {
-            std::cerr << "[SECTION PARSER] error cannot find parser for section " << section_name << std::endl;
-            return false;
-        }
-        parser->setSource(content);
-
-        auto section = ast::AstSectionElement::create(section_name);
-        if (parser->doParse(section.get())) {
-            ast_root->addSection(section);
-            return true;
-        }
-        return false;
     }
 
 };

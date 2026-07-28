@@ -30,13 +30,25 @@ public:
         return true;
     }
 
-    bool doParse(ast::AstElement * ast) override {
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL Plugin] No source text provided" << std::endl;
+            return false;
+        }
+
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_plugins());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,getSource(),sourceSize());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,section->getSourceText().c_str(),section->getSourceText().size());
         TSNode root = ts_tree_root_node(tree);
 
-        bool res = parsePluginList(root,ast);
+        if (ts_node_has_error(root)) {
+            printErrors(root, section->getSourceText().c_str());
+            return false;
+        }
+
+        bool res = parsePluginList(root,section);
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
@@ -44,7 +56,7 @@ public:
         return res;
     }
 
-    bool parsePluginList(TSNode node, ast::AstElement * ast_root) {
+    bool parsePluginList(TSNode node, ast::AstSectionElement * section) {
         uint32_t count = ts_node_named_child_count(node);
 
         bool res = true;
@@ -53,20 +65,20 @@ public:
             const char *type = ts_node_type(child);
 
             if (strcmp(type, "plugin_list") == 0) {
-                if(! parsePlugin(child,ast_root)) res = false;
+                if(! parsePlugin(child,section)) res = false;
             }
         }
 
         return res;
     }
 
-    bool parsePlugin(TSNode node, ast::AstElement * /*ast_root*/) {
+    bool parsePlugin(TSNode node, ast::AstSectionElement * section) {
         uint32_t count = ts_node_named_child_count(node);
 
         bool res = true;
         for (uint32_t i = 0; i < count; i++) {
             TSNode child = ts_node_named_child(node, i);
-            assist::core::helper::PluginRepository::load_plugin(text(child));
+            assist::core::helper::PluginRepository::load_plugin(text(section->getSourceText(),child));
         }
         return res;
     }

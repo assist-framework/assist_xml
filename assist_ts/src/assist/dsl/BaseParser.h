@@ -15,41 +15,49 @@ public:
 
     virtual bool write_dsl(std::ostream& ss,const ast::AstElement * elmt, unsigned indent) = 0;
 
-    virtual bool doParse(ast::AstElement * root) = 0;
+    virtual bool read_dsl(ast::AstElement * root) = 0;
 
-    bool read_dsl(const std::string & str,ast::AstElement * root) {
-        setSource(str);
-        return doParse(root);
-    }
-
-    void setSource(const char * source) { m_source = source; }
-
-    void setSource(const std::string & source) { m_source = source; }
-
-    const char * getSource() { return m_source.c_str(); }
-
-    unsigned sourceSize() { return m_source.size(); }
-
-    std::string text(TSNode node) {
+    inline  std::string text(const char * source, TSNode node) {
         if(ts_node_is_null(node)) return "";
         uint32_t a = ts_node_start_byte(node);
         uint32_t b = ts_node_end_byte(node);
-        return std::string(getSource()+a,b-a);
+        return std::string(source+a,b-a);
     }
 
-    TSNode field(TSNode node,const char *name) {
-        return ts_node_child_by_field_name(node,name,strlen(name));
-    }
+    inline std::string text(const std::string & source, TSNode node) { return text(source.c_str(),node); }
 
+    inline TSNode field(TSNode node,const char *name) { return ts_node_child_by_field_name(node,name,strlen(name)); }
 
-    static void write_indent(std::ostream& os, int indent)
-    {
+    inline void write_indent(std::ostream& os, int indent) {
         for (int i = 0; i < indent; ++i)
             os << "    ";
     }
 
-private:
-    std::string m_source;
+    inline void printErrors(TSNode node, const char* source)
+    {
+        if (strcmp(ts_node_type(node), "ERROR") == 0)
+        {
+            TSPoint start = ts_node_start_point(node);
+            TSPoint end   = ts_node_end_point(node);
+
+            uint32_t begin = ts_node_start_byte(node);
+            uint32_t finish = ts_node_end_byte(node);
+
+            std::cerr
+                << "[DSL] ERROR at "
+                << start.row + 1 << ":" << start.column + 1
+                << " -> "
+                << end.row + 1 << ":" << end.column + 1
+                << "text = \""
+                << std::string(source + begin, finish - begin)
+                << "\"\n\n";
+        }
+
+        uint32_t n = ts_node_child_count(node);
+        for (uint32_t i = 0; i < n; ++i)
+            printErrors(ts_node_child(node, i), source);
+    }
+
 };
 
 }

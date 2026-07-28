@@ -281,12 +281,15 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_section_name(n)"
+                                "m_section_name(n)",
+                                "has_raw_text(false)"
                             ]
                         }
                     ],
                     "members": {
+                        "has_raw_text": "bool",
                         "m_childs": "std::vector<AstElementPtr>",
+                        "m_raw_text": "std::string",
                         "m_section_name": "std::string"
                     },
                     "methods": [
@@ -299,12 +302,15 @@
                         "void collect_connections(std::vector<AstConnectionPtr> & res) override",
                         "std::string & getSectionName() const",
                         "void setSectionName(const std::string & name)",
-                        "void setChilds(const std::vector<AstElementPtr>& childs)"
+                        "void setChilds(const std::vector<AstElementPtr>& childs)",
+                        "std::string & getSourceText() const",
+                        "void setSourceText(const std::string & str)",
+                        "bool hasSourceText()"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "6d667cb0284442c0",
+            "file_hash": "bae0a110c7ca8fe",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {
@@ -477,7 +483,7 @@
             "include_path": "assist/ast/binding/AST_Container.h"
         },
         "src/assist/ast/binding/AST_Context.h": {
-            "file_hash": "a80174bab00f8034",
+            "file_hash": "8b1bcfaea1570310",
             "include_path": "assist/ast/binding/AST_Context.h"
         },
         "src/assist/ast/binding/AST_GroupNode.h": {

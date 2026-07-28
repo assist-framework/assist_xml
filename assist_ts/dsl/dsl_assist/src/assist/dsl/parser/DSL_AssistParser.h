@@ -147,7 +147,7 @@ public:
     }
 
     void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent) {
-        if (child->getStatus() == ast::AstElement::AST_RESTORED) return;
+        // if (child->getStatus() == ast::AstElement::AST_RESTORED) return;
 
         if (auto node = child->is<ast::AstNodeElement>()) {
             write_indent(os,indent);
@@ -188,18 +188,27 @@ public:
     }
 
 
-    bool doParse(ast::AstElement * ast) override {
-        auto ast_section = ast->as<ast::AstSectionElement>();
-        if (! ast_section) return false;
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL Plugin] No source text provided" << std::endl;
+            return false;
+        }
 
         TSParser *parser = ts_parser_new();
         ts_parser_set_language(parser,tree_sitter_grammar_assist());
-        TSTree *tree = ts_parser_parse_string(parser,nullptr,getSource(),sourceSize());
+        TSTree *tree = ts_parser_parse_string(parser,nullptr,section->getSourceText().c_str(),section->getSourceText().size());
         TSNode root = ts_tree_root_node(tree);
 
+        if (ts_node_has_error(root)) {
+            printErrors(root, section->getSourceText().c_str());
+            // return false;
+        }
 //        std::cout << ts_node_string(root) << std::endl;;
 
-        bool res = parseRoot(root,ast_section);
+        m_source = section->getSourceText().c_str();
+        bool res = parseRoot(root,section);
 
         ts_tree_delete(tree);
         ts_parser_delete(parser);
@@ -208,6 +217,9 @@ public:
     }
 
 private:
+    const char * m_source;
+    inline std::string text(TSNode node) { return BaseDSLParser::text(m_source,node); }
+
     //----------------------------------------------------------
     // Input / Output
     //----------------------------------------------------------
@@ -255,10 +267,6 @@ private:
             else if(strcmp(type,"newline")==0) { parseNewline(child,ast); }
             else std::cerr << "[AssistParser] Canntot parse entry " << type << ", expected [node|data|bloc|connection]" << std::endl;
         }
-    }
-
-    inline std::string remove_delim(const std::string & s) {
-        return s;
     }
 
     void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node) {
@@ -331,8 +339,9 @@ private:
         auto raw_content = text(field(node, "raw_content"));
 
         auto section = ast::AstSectionElement::create();
+        section->setSourceText(raw_content);
+
         if (!ts_node_is_null(parser_node)) {
-            std::cout << "PARSER NODE IS NOT NULL" << std::endl;
             std::string parser;
             parser = text(parser_node);
 
@@ -342,28 +351,27 @@ private:
                 return;
             }
 
-            if (p->read_dsl(raw_content.c_str(), section.get())) {
+            if (p->read_dsl(section.get())) {
                 elmt->addSection(section);
             }
         } else {
-            std::cout << "CONTINUE WITH ASSIST" << std::endl;
             AssistParser p;
-            if (p.read_dsl(raw_content.c_str(), section.get())) {
+            if (p.read_dsl(section.get())) {
                 elmt->addSection(section);
             }
         }
     }
 
-    void parseNodeArguments(ast::AstNodeElement* section, TSNode node) {
+    void parseNodeArguments(ast::AstNodeElement* ast_node, TSNode node) {
         auto type = ts_node_type(node);
 
-        if (strcmp(type, "attribute_set") == 0) parseAttributeSet(section, node);
-        else if (strcmp(type, "attribute_connection") == 0) parseAttributeConnection(section, node);
-        else if (strcmp(type, "attribute_proxy_in") == 0) parseAttributeProxyIn(section, node);
-        else if (strcmp(type, "attribute_proxy_out") == 0) parseAttributeProxyOut(section, node);
-        else if (strcmp(type, "attribute_plex_in") == 0) parseAttributePlexIn(section, node);
-        else if (strcmp(type, "attribute_plex_out") == 0) parseAttributePlexOut(section, node);
-        else if (strcmp(type, "text_field") == 0) parseTextField(section, node);
+        if (strcmp(type, "attribute_set") == 0) parseAttributeSet(ast_node, node);
+        else if (strcmp(type, "attribute_connection") == 0) parseAttributeConnection(ast_node, node);
+        else if (strcmp(type, "attribute_proxy_in") == 0) parseAttributeProxyIn(ast_node, node);
+        else if (strcmp(type, "attribute_proxy_out") == 0) parseAttributeProxyOut(ast_node, node);
+        else if (strcmp(type, "attribute_plex_in") == 0) parseAttributePlexIn(ast_node, node);
+        else if (strcmp(type, "attribute_plex_out") == 0) parseAttributePlexOut(ast_node, node);
+        else if (strcmp(type, "text_field") == 0) parseTextField(ast_node, node);
         else std::cerr << "[DSL] Cannot parse field " << type << std::endl;
     }
 

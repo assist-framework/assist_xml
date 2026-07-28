@@ -380,7 +380,8 @@ public:
     typedef std::shared_ptr<AstSectionElement> SPtr;
 
     AstSectionElement(const std::string & n)
-        : m_section_name(n) {}
+    : m_section_name(n)
+    , has_raw_text(false) {}
 
     static SPtr create(const std::string & section = "") { return SPtr(new AstSectionElement(section)); }
 
@@ -417,13 +418,22 @@ public:
 
     void setSectionName(const std::string & name) { m_section_name = name; }
 
-    void setChilds(const std::vector<AstElementPtr>& childs) {
-        m_childs = childs;
+    void setChilds(const std::vector<AstElementPtr>& childs) { m_childs = childs; }
+
+    const std::string & getSourceText() const { return m_raw_text; }
+
+    void setSourceText(const std::string & str) {
+        m_raw_text = str;
+        has_raw_text = true;
     }
+
+    bool hasSourceText() { return has_raw_text; }
 
 private:
     std::string m_section_name;
     std::vector<AstElementPtr> m_childs;
+    std::string m_raw_text;
+    bool has_raw_text;
 };
 
 class AstNodeElement : public AstParamContainer {
