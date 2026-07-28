@@ -18,6 +18,32 @@ public:
 
     virtual ~AssistParser() {}
 
+
+    std::string formatAttributeValue(const std::string& value)
+    {
+        bool multiline = value.find('\n') != std::string::npos ||
+                         value.find('\r') != std::string::npos;
+
+        bool has_leading_space =
+            !value.empty() && std::isspace(static_cast<unsigned char>(value.front()));
+
+        bool has_trailing_space =
+            !value.empty() && std::isspace(static_cast<unsigned char>(value.back()));
+
+
+        if (multiline)
+        {
+            return "[\n" + value + "\n]";
+        }
+
+        if (has_leading_space || has_trailing_space)
+        {
+            return "\"" + value + "\"";
+        }
+
+        return value;
+    }
+
     void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent) {
         auto attr = node->getAttribute("name");
         if (attr == NULL) os << "Unnamed ";
@@ -46,8 +72,11 @@ public:
             if (!attr->hasValue()) continue;
             if (attr->getName() == "name") continue;
 
-            write_indent(os,indent+1);
-            os << "." << name << " = " << attr->getValue() << "\n";
+            write_indent(os, indent + 1);
+
+            os << "." << name << " = "
+               << formatAttributeValue(attr->getValue())
+               << "\n";
         }
 
         //----------------------------------------------------
@@ -269,9 +298,36 @@ private:
         }
     }
 
+    static std::string trim(std::string value)
+    {
+        const auto begin = value.find_first_not_of(" \t\r\n");
+
+        if (begin == std::string::npos)
+            return {};
+
+        const auto end = value.find_last_not_of(" \t\r\n");
+
+        return value.substr(begin, end - begin + 1);
+    }
+
     void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node) {
         auto attribute = text(field(node, "attribute"));
-        auto value = text(field(node, "value"));
+
+        std::string value;
+
+        if (auto n = field(node, "line_value"); !ts_node_is_null(n)) {
+            value = text(n);
+            value = trim(value);
+        } else if (auto n = field(node, "string_value"); !ts_node_is_null(n)) {
+            value = text(n);
+
+            // Supprime les guillemets
+            if (value.size() >= 2 && value.front() == '"' && value.back() == '"') {
+                value = value.substr(1, value.size() - 2);
+            }
+        } else if (auto n = field(node, "raw_value"); !ts_node_is_null(n)) {
+            value = text(n);
+        }
 
         auto attr = ast::AstAttribute::create(attribute);
         attr->setValue(value);

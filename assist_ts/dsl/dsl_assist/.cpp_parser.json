@@ -50,6 +50,7 @@
                     ],
                     "methods": [
                         "~AssistParser()",
+                        "std::string formatAttributeValue(const std::string& value)",
                         "void writeNode(std::ostream& os, const ast::AstNodeElement* node, unsigned indent)",
                         "bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent)",
                         "void write_element(std::ostream& os, const ast::AstElement * child,unsigned indent)",
@@ -59,6 +60,7 @@
                         "std::vector<std::string> parseReference(TSNode node)",
                         "bool parseRoot(TSNode node,ast::AstSectionElement * ast_root)",
                         "void parseEntry(TSNode node,ast::AstSectionElement * ast)",
+                        "std::string trim(std::string value)",
                         "void parseAttributeSet(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributeConnection(ast::AstNodeElement* elmt, TSNode node)",
                         "void parseAttributeProxyIn(ast::AstNodeElement* elmt, TSNode node)",
@@ -75,7 +77,7 @@
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "c760146c3f0b5531",
+            "file_hash": "6f9db1428d1ab0bc",
             "include_path": "assist/dsl/parser/DSL_AssistParser.h"
         },
         "src/dsl/parser/AssistParser.cpp": {

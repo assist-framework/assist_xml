@@ -23,7 +23,6 @@ public:
     const char * getName() const override { return parser_name(); }
 
     bool read(std::istream& in,ast::AstElement * elmt) override {
-        std::cout << "START WITH THIS PARSER SECTION" << std::endl;
         auto ast_root = elmt->as<ast::AstRootElement>();
         if (!ast_root) return false;
 
@@ -110,16 +109,12 @@ public:
         os << std::endl;
 
         for (auto s : root->getSections()) {
+            if (s->getSectionName() == "plugins") continue;
+
             if (s->getSectionName().empty()) {
                 os << "@assist:" << std::endl;
                 assist.write_dsl(os,s.get(),indent);
-            }
-        }
-
-        for (auto s : root->getSections()) {
-            if (s->getSectionName() == "plugins") continue;
-
-            if (! s->getSectionName().empty()) {
+            } else {
                 os << "@" << s->getSectionName() << ":" << std::endl;
                 assist.write_dsl(os,s.get(),indent);
             }
