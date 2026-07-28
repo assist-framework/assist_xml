@@ -269,15 +269,15 @@ static void write_node(std::ostream& os,
 
     for (const auto& [name, attr] : node->getAttributes())
     {
-        if (attr->getStatus() == ast::AstElement::AST_RESTORED) {
-            os << " _" << name << "=\""
-               << serialize_attribute(attr.get())
-               << "\"";
-        } else {
+        // if (attr->getStatus() == ast::AstElement::AST_RESTORED) {
+        //     os << name << "=\""
+        //        << serialize_attribute(attr.get())
+        //        << "\"";
+        // } else {
             os << " " << name << "=\""
                << serialize_attribute(attr.get())
                << "\"";
-        }
+        // }
     }
 
     if (node->getSections().empty())

@@ -281,36 +281,39 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_section_name(n)",
-                                "has_raw_text(false)"
+                                "m_section_name(name)",
+                                "m_has_raw_text(false)"
                             ]
                         }
                     ],
                     "members": {
-                        "has_raw_text": "bool",
                         "m_childs": "std::vector<AstElementPtr>",
+                        "m_has_raw_text": "bool",
                         "m_raw_text": "std::string",
-                        "m_section_name": "std::string"
+                        "m_section_name": "std::string",
+                        "m_section_parser": "std::string"
                     },
                     "methods": [
-                        "AstSectionElement(const std::string & n)",
-                        "SPtr create(const std::string & section = \"\")",
+                        "AstSectionElement(const std::string & name)",
+                        "SPtr create(const std::string & name = \"\")",
                         "bool equal(AstElement * e) const override",
                         "void addChild(AstElementPtr e)",
                         "std::vector<AstElementPtr> & getChilds() const",
                         "AstElementPtr clone() const override",
                         "void collect_connections(std::vector<AstConnectionPtr> & res) override",
                         "std::string & getSectionName() const",
-                        "void setSectionName(const std::string & name)",
+                        "void getSectionName(const std::string & name)",
                         "void setChilds(const std::vector<AstElementPtr>& childs)",
                         "std::string & getSourceText() const",
                         "void setSourceText(const std::string & str)",
-                        "bool hasSourceText()"
+                        "std::string & getParser() const",
+                        "void setParser(const std::string & str)",
+                        "bool hasSourceText() const"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "bae0a110c7ca8fe",
+            "file_hash": "5faf85574b4dcc7a",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {

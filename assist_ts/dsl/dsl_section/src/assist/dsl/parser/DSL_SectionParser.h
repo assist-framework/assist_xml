@@ -52,18 +52,17 @@ public:
         auto section = elmt->as<ast::AstSectionElement>();
         if (!section) return false;
 
-        if (section->getSectionName().empty()) {
-            std::cerr << "[Dsl Section] Error no section name provided" << std::endl;
-            return false;
+        if (section->getParser().empty()) {
+            AssistParser p;
+            return p.read_dsl(elmt);
+        } else {
+            auto parser = GrammarParserRegistry::getParser(section->getParser());
+            if (parser == NULL) {
+                std::cerr << "[Dsl Section] error cannot find parser for section '" << section->getParser() << "'" << std::endl;
+                return false;
+            }
+            return parser->read_dsl(section);
         }
-
-        auto parser = GrammarParserRegistry::getParser(section->getSectionName());
-        if (parser == NULL) {
-            std::cerr << "[Dsl Section] error cannot find parser for section '" << section->getSectionName() << "'" << std::endl;
-            return false;
-        }
-
-        return parser->read_dsl(section);
     }
 
     bool parseSection(TSNode node, const char * source, ast::AstRootElement * root) {
@@ -82,7 +81,10 @@ public:
                 if (!ts_node_is_null(contentNode)) {
                     std::string content = text(source,contentNode);
 
-                    auto section = ast::AstSectionElement::create(name);
+                    std::string section_name = (name == "assist") ? "" : name;
+
+                    auto section = ast::AstSectionElement::create(section_name);
+                    section->setParser(name);
                     section->setSourceText(content);
                     if (read_dsl(section.get())) root->addSection(section);
                 }
@@ -107,19 +109,21 @@ public:
         plugins.write_dsl(os,elmt,indent);
         os << std::endl;
 
-        os << "@assist:" << std::endl;
         for (auto s : root->getSections()) {
-            if (s->getSectionName().empty() || s->getSectionName() == "assist") {
+            if (s->getSectionName().empty()) {
+                os << "@assist:" << std::endl;
                 assist.write_dsl(os,s.get(),indent);
             }
         }
 
-        // for (auto s : root->getSections()) {
-        //     if (s->getSectionName().size() && s->getSectionName() != "assist") {
-        //         os << "@assist:" << std::endl;
-        //         assist.write_dsl(os,s.get(),indent);
-        //     }
-        // }
+        for (auto s : root->getSections()) {
+            if (s->getSectionName() == "plugins") continue;
+
+            if (! s->getSectionName().empty()) {
+                os << "@" << s->getSectionName() << ":" << std::endl;
+                assist.write_dsl(os,s.get(),indent);
+            }
+        }
 
         return true;
     }

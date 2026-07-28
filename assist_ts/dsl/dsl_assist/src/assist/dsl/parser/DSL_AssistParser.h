@@ -133,10 +133,10 @@ public:
     }
 
     bool write_section(std::ostream& os, const ast::AstSectionElement * section,unsigned indent) {
-        if (section->getSectionName().size() && section->getSectionName() != "assist") {
-            auto p = GrammarParserRegistry::getParser(section->getSectionName());
+        if (section->getParser().size() && section->getParser() != "assist") {
+            auto p = GrammarParserRegistry::getParser(section->getParser());
             if (p) return p->write_dsl(os,section,indent);
-            else std::cerr << "[Assist DSL] No parser for section '" << section->getSectionName() << "'" << std::endl;
+            else std::cerr << "[Assist DSL] No parser for section '" << section->getParser() << "'" << std::endl;
         } else {
             for (const auto& child : section->getChilds()) {
                 write_element(os,child.get(),indent);
@@ -157,7 +157,7 @@ public:
 
         if (auto section = child->is<ast::AstSectionElement>()) {
             write_indent(os,indent);
-            if (section->getSectionName().size()) os << "@" << section->getSectionName() << " ";
+            if (section->getParser().size()) os << "@" << section->getParser() << " ";
             os << "[" << std::endl;
             write_section(os,section,indent+1);
             write_indent(os,indent);

@@ -379,15 +379,16 @@ public:
 
     typedef std::shared_ptr<AstSectionElement> SPtr;
 
-    AstSectionElement(const std::string & n)
-    : m_section_name(n)
-    , has_raw_text(false) {}
+    AstSectionElement(const std::string & name)
+    : m_section_name(name)
+    , m_has_raw_text(false) {}
 
-    static SPtr create(const std::string & section = "") { return SPtr(new AstSectionElement(section)); }
+    static SPtr create(const std::string & name = "") { return SPtr(new AstSectionElement(name)); }
 
     bool equal(AstElement * e) const override {
         if (auto a = e->is<AstSectionElement>()){
-            return a->m_binded == m_binded;
+            return a->m_binded == m_binded &&
+                   a->m_section_name == m_section_name;
         }
         return false;
     }
@@ -397,12 +398,14 @@ public:
     const std::vector<AstElementPtr> & getChilds() const { return m_childs; }
 
     AstElementPtr clone() const override {
-        auto res = create();
+        auto res = create(m_section_name);
 
         res->m_status = m_status;
         res->m_binded = m_binded;
         res->m_bind_type = m_bind_type;
-        res->m_section_name = m_section_name;
+        res->m_section_parser = m_section_parser;
+        res->m_has_raw_text = m_has_raw_text;
+        res->m_raw_text = m_raw_text;
 
         for (auto node : m_childs)
             res->m_childs.push_back(node->clone());
@@ -416,7 +419,7 @@ public:
 
     const std::string & getSectionName() const { return m_section_name; }
 
-    void setSectionName(const std::string & name) { m_section_name = name; }
+    void getSectionName(const std::string & name) { m_section_name = name; }
 
     void setChilds(const std::vector<AstElementPtr>& childs) { m_childs = childs; }
 
@@ -424,16 +427,21 @@ public:
 
     void setSourceText(const std::string & str) {
         m_raw_text = str;
-        has_raw_text = true;
+        m_has_raw_text = true;
     }
 
-    bool hasSourceText() { return has_raw_text; }
+    const std::string & getParser() const { return m_section_parser; }
+
+    void setParser(const std::string & str) { m_section_parser = str; }
+
+    bool hasSourceText() const { return m_has_raw_text; }
 
 private:
     std::string m_section_name;
-    std::vector<AstElementPtr> m_childs;
+    std::string m_section_parser;
     std::string m_raw_text;
-    bool has_raw_text;
+    bool m_has_raw_text;
+    std::vector<AstElementPtr> m_childs;
 };
 
 class AstNodeElement : public AstParamContainer {
