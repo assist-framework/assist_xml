@@ -483,7 +483,7 @@
             "include_path": "assist/ast/binding/AST_Container.h"
         },
         "src/assist/ast/binding/AST_Context.h": {
-            "file_hash": "8b1bcfaea1570310",
+            "file_hash": "a80174bab00f8034",
             "include_path": "assist/ast/binding/AST_Context.h"
         },
         "src/assist/ast/binding/AST_GroupNode.h": {
