@@ -436,12 +436,23 @@ public:
 
     bool hasSourceText() const { return m_has_raw_text; }
 
+    void add_load_callback(std::function<void(core::ContainerContext * , ast::AstSectionElement *)> f){
+        m_callback_load.push_back(f);
+    }
+
+    void load(core::ContainerContext * ctx) {
+        for (auto c : m_callback_load) {
+            c(ctx,this);
+        }
+    }
+
 private:
     std::string m_section_name;
     std::string m_section_parser;
     std::string m_raw_text;
     bool m_has_raw_text;
     std::vector<AstElementPtr> m_childs;
+    std::vector<std::function<void(core::ContainerContext * , ast::AstSectionElement *)>> m_callback_load;
 };
 
 class AstNodeElement : public AstParamContainer {

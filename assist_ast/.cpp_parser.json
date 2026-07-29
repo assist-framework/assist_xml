@@ -287,6 +287,7 @@
                         }
                     ],
                     "members": {
+                        "m_callback_load": "std::vector<std::function<void(core::ContainerContext * , ast::AstSectionElement *)>>",
                         "m_childs": "std::vector<AstElementPtr>",
                         "m_has_raw_text": "bool",
                         "m_raw_text": "std::string",
@@ -308,12 +309,14 @@
                         "void setSourceText(const std::string & str)",
                         "std::string & getParser() const",
                         "void setParser(const std::string & str)",
-                        "bool hasSourceText() const"
+                        "bool hasSourceText() const",
+                        "void add_load_callback(std::function<void(core::ContainerContext * , ast::AstSectionElement *)> f)",
+                        "void load(core::ContainerContext * ctx)"
                     ],
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "5faf85574b4dcc7a",
+            "file_hash": "afb39f0b8a26092",
             "include_path": "assist/ast/AstElement.h"
         },
         "src/assist/ast/AstFactory.cpp": {
@@ -486,7 +489,7 @@
             "include_path": "assist/ast/binding/AST_Container.h"
         },
         "src/assist/ast/binding/AST_Context.h": {
-            "file_hash": "a80174bab00f8034",
+            "file_hash": "70c2ab0456048993",
             "include_path": "assist/ast/binding/AST_Context.h"
         },
         "src/assist/ast/binding/AST_GroupNode.h": {
@@ -547,7 +550,7 @@
                     "namespace": "assist::ast"
                 }
             },
-            "file_hash": "8c4172fc7afed587",
+            "file_hash": "bbb3dfde919572d2",
             "include_path": "assist/ast/binding/AST_Utils.h"
         },
         "src/assist/ast/binding/binding.cpp": {

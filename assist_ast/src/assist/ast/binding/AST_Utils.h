@@ -349,6 +349,7 @@ void load_node(core::ContainerContext * ctx, AstElement * elmt) {
 
 template<class T>
 void load_section(T * ctx, AstSectionElement * elmt) {
+    elmt->load(ctx);
     elmt->bind(ctx);
     for (auto e : elmt->getChilds()) {
         if (auto section = std::dynamic_pointer_cast<AstSectionElement>(e)) load_section(ctx,section.get());

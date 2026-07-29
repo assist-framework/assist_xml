@@ -15,9 +15,6 @@ namespace AST_Context {
         auto root = elmt->as<AstRootElement>();
         if (!root) return false;
 
-        std::set<std::string> plugins;
-        assist::core::helper::PluginRepository::getLoadedPlugins(plugins);
-
         auto section = AstSectionElement::create();
         section->bind(ctx);
 
