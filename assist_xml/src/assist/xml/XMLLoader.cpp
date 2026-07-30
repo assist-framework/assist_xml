@@ -352,7 +352,7 @@ bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
         return true;
     }
 
-    if (auto newline = root->is<ast::AstNewLineElement>())
+    if (root->is<ast::AstNewLineElement>())
     {
         os << std::endl;;
         return true;
