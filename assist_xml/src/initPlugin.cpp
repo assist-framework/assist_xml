@@ -9,7 +9,7 @@
 namespace assist::ast {
 
 //static bool load_context_model(AstRootElement::SPtr root) {
-//    if (! AstLoadFactory::invoke(assist::core::Context::getRootContext(),
+//    if (! AstLoadFactory::invoke(assist::core::RootContext::getRootContext(),
 //                                 root.get())) {
 //        std::cerr << "[AST] Context not loaded" << std::endl;
 //        return false;
@@ -22,7 +22,7 @@ namespace assist::ast {
 //static AstRootElement::SPtr save_context_model() {
 //    AstRootElement::SPtr root = AstRootElement::create();
 
-//    if (!AstSaveFactory::invoke(assist::core::Context::getRootContext(), root.get())) {
+//    if (!AstSaveFactory::invoke(assist::core::RootContext::getRootContext(), root.get())) {
 //        std::cerr << "[AST] Cannot save Context" << std::endl;
 //        return NULL;
 //    }

@@ -344,7 +344,7 @@
             "include_path": "assist/xml/XmlLoader.h"
         },
         "src/initPlugin.cpp": {
-            "file_hash": "c63fe3018332c997",
+            "file_hash": "15a7bca1719dfc44",
             "include_path": "initPlugin.cpp"
         }
     }
