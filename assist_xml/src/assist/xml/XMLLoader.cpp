@@ -2,21 +2,35 @@
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
 #include <sstream>
-#include <assist/core/helper/PluginRepository.h>
+#include <assist/ast/AstPluginState.h>
 
 #define VERSION "2.0"
 
 namespace assist::xml {
 
-static void parse_required_plugin(ast::AstElement * ast, TiXmlElement* e) {
-    auto root = dynamic_cast<ast::AstRootElement*>(ast);
-    if (!root) return;
-
+static std::string parse_required_plugin_name(TiXmlElement* e) {
+    std::string plugin;
     for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next()) {
-        if (! strcmp(attr->Name(),"plugin")) assist::core::helper::PluginRepository::load_plugin(attr->ValueStr());
-        else if (! strcmp(attr->Name(),"pluginName")) assist::core::helper::PluginRepository::load_plugin(attr->ValueStr());
-        else std::cerr << "[XML] Cannot parse attribute " << attr->Name() << " in RequiredPlugin" << std::endl;
+        if (!strcmp(attr->Name(),"plugin") || !strcmp(attr->Name(),"pluginName"))
+            plugin = attr->ValueStr();
+        else
+            std::cerr << "[XML] Cannot parse attribute " << attr->Name() << " in RequiredPlugin" << std::endl;
     }
+    return plugin;
+}
+
+static void parse_required_plugin(ast::AstRootElement * root, TiXmlElement* e) {
+    if (!root) return;
+    const auto plugin = parse_required_plugin_name(e);
+    if (plugin.empty()) return;
+
+    ast::AstPluginState::addModelPlugin(root, plugin);
+    ast::AstPluginState::loadPlugin(plugin);
+}
+
+static std::string parse_legacy_view_plugin_name(TiXmlElement* e) {
+    const char* name = e ? e->Attribute("name") : nullptr;
+    return name ? std::string(name) : std::string{};
 }
 
 ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string& value) {
@@ -158,13 +172,38 @@ static void load_root_from_xml(ast::AstRootElement * root, TiXmlNode* xmlNode) {
 }
 
 static void load_internal_data_from_xml(ast::AstInternalDataContainer * root, TiXmlNode* xmlNode) {
+    // View files can contain GUI/internal-data types supplied by view plugins.
+    // Load every RequiredPlugin before constructing any of those AST elements,
+    // so their factories are registered before AstLoadFactory restores the view.
+    // The legacy __assist_plugin__ marker is accepted for compatibility with
+    // view files written by the first metadata-persistence implementation.
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
-        if (child->Type() == TiXmlNode::TINYXML_ELEMENT) {
-            std::string classname = child->Value();
-            auto ast_child = ast::AstInternalDataElement::create(classname);
-            parse_internal_data(ast_child.get(),child->ToElement());
-            root->addChild(ast_child);
-        }
+        if (child->Type() != TiXmlNode::TINYXML_ELEMENT) continue;
+
+        const bool required = !strcmp(child->Value(), "RequiredPlugin");
+        const bool legacy = !strcmp(child->Value(), ast::AstPluginState::ViewPluginNodeName);
+        if (!required && !legacy) continue;
+
+        const auto plugin = required
+            ? parse_required_plugin_name(child->ToElement())
+            : parse_legacy_view_plugin_name(child->ToElement());
+        if (!plugin.empty() && !ast::AstPluginState::loadPlugin(plugin))
+            std::cerr << "[XML] Cannot load required view plugin " << plugin << std::endl;
+    }
+
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() != TiXmlNode::TINYXML_ELEMENT) continue;
+
+        // Plugin declarations are loader directives, not InternalData objects.
+        // Never pass them to AstLoadFactory as components.
+        if (!strcmp(child->Value(), "RequiredPlugin") ||
+            !strcmp(child->Value(), ast::AstPluginState::ViewPluginNodeName))
+            continue;
+
+        std::string classname = child->Value();
+        auto ast_child = ast::AstInternalDataElement::create(classname);
+        parse_internal_data(ast_child.get(),child->ToElement());
+        root->addChild(ast_child);
     }
 }
 
@@ -296,22 +335,27 @@ static void write_node(std::ostream& os,
     os << "</" << node->getClassName() << ">\n";
 }
 
-void write_plugins(std::ostream& os, int indent) {
-    std::set<std::string> plugins;
-    core::helper::PluginRepository::getLoadedPlugins(plugins);
-    for (auto p : plugins) {
+void write_plugins(std::ostream& os, const ast::AstRootElement * root, int indent) {
+    const auto plugins = ast::AstPluginState::modelPlugins(root);
+    for (const auto & plugin : plugins) {
         write_indent(os, indent);
-        os << "<RequiredPlugin plugin=\"" << p << "\" />" << std::endl;
+        os << "<RequiredPlugin plugin=\"" << plugin << "\" />" << std::endl;
     }
-    os << std::endl;
+    if (!plugins.empty())
+        os << std::endl;
 }
 
 bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
     if (auto scene = root->is<ast::AstRootElement>())
     {
-        write_plugins(os,indent);
+        // Model plugin declarations are serialized from the model AST itself.
+        // Never rescan all loaded libraries here: that would leak view/silent
+        // plugins into the model file.
+        write_plugins(os,scene,indent);
 
         for (const auto& section : scene->getSections()) {
+            if (section && ast::AstPluginState::isModelPluginSection(section->getSectionName()))
+                continue;
             write_element(os, section.get(), indent);
         }
 
@@ -334,8 +378,26 @@ bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
 
     if (auto container = root->is<ast::AstInternalDataContainer>())
     {
-        for (const auto& child : container->getChilds())
-            write_internal_data(os, child.get(), indent);
+        // Keep view dependencies human-readable and consistent with FLOW/XML:
+        // required view plugins are emitted first as RequiredPlugin directives.
+        bool wrotePlugin = false;
+        for (const auto& child : container->getChilds()) {
+            if (!ast::AstPluginState::isViewPluginElement(child.get()))
+                continue;
+            const auto name = child->getAttribute("name");
+            if (!name || !name->hasValue() || name->getValue().empty())
+                continue;
+            write_indent(os, indent);
+            os << "<RequiredPlugin plugin=\"" << name->getValue() << "\" />" << std::endl;
+            wrotePlugin = true;
+        }
+        if (wrotePlugin)
+            os << std::endl;
+
+        for (const auto& child : container->getChilds()) {
+            if (!ast::AstPluginState::isViewPluginElement(child.get()))
+                write_internal_data(os, child.get(), indent);
+        }
 
         return true;
     }

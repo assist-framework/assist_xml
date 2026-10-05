@@ -24,5 +24,8 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
 target_link_libraries(${PROJECT_NAME} assist_core assist_ast tinyXML)
 
-assist_create_plugin(${PROJECT_NAME})
-
+assist_create_plugin(${PROJECT_NAME}
+    "description=XML parser used by Assist XML, FLOW and VIEW files"
+    "persistence=silent"
+    "ast-loader=extensions=.xml,.flow ast=scene"
+    "ast-loader=extension=.view ast=view")
