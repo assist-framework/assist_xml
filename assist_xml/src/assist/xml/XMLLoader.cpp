@@ -139,7 +139,25 @@ void parse_section(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
 }
 
 void parse_data(ast::AstSectionElement* section, TiXmlElement* xmlNode) {
+    // Embedded XML sections (including file-backed .flow/.scn wrappers) need
+    // their plugin directives resolved before any component is instantiated.
+    // Do this in a first pass so RequiredPlugin may appear anywhere under the
+    // XML root, then omit the directive itself from the component AST.
     for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() != TiXmlNode::TINYXML_ELEMENT ||
+            strcmp(child->Value(),"RequiredPlugin"))
+            continue;
+
+        const auto plugin = parse_required_plugin_name(child->ToElement());
+        if (!plugin.empty() && !ast::AstPluginState::loadPlugin(plugin))
+            std::cerr << "[XML] Cannot load required plugin " << plugin << std::endl;
+    }
+
+    for (TiXmlNode* child = xmlNode->FirstChild(); child; child = child->NextSibling()) {
+        if (child->Type() == TiXmlNode::TINYXML_ELEMENT &&
+            !strcmp(child->Value(),"RequiredPlugin"))
+            continue;
+
         parse_section(section,child);
     }
 }
