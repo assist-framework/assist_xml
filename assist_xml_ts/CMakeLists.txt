@@ -25,5 +25,4 @@ assist_create_plugin(${PROJECT_NAME}
     persistence [[silent]]
     auto-load [[
 assist_ts
-assist_xml
 ]])
