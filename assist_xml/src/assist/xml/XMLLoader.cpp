@@ -13,6 +13,8 @@ static std::string parse_required_plugin_name(TiXmlElement* e) {
     for (const TiXmlAttribute* attr = e->FirstAttribute(); attr; attr = attr->Next()) {
         if (!strcmp(attr->Name(),"plugin") || !strcmp(attr->Name(),"pluginName"))
             plugin = attr->ValueStr();
+        else if (!strcmp(attr->Name(),"name"))
+            continue;
         else
             std::cerr << "[XML] Cannot parse attribute " << attr->Name() << " in RequiredPlugin" << std::endl;
     }
