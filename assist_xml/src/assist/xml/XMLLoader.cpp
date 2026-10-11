@@ -450,7 +450,8 @@ static std::string preprocess_file(std::istream& in) {
     std::ostringstream out;
     std::string line;
 
-    bool inString = false;
+    char quote = 0;
+    bool inTag = false;
     bool escape = false;
 
     while (std::getline(in, line))
@@ -470,9 +471,14 @@ static std::string preprocess_file(std::istream& in) {
                 continue;
             }
 
-            if (c == '"')
-            {
-                inString = !inString;
+            if (quote) {
+                if (c == quote) quote = 0;
+            } else if (c == '<') {
+                inTag = true;
+            } else if (c == '>') {
+                inTag = false;
+            } else if (inTag && (c == '"' || c == '\'')) {
+                quote = c;
             }
         }
 
@@ -480,7 +486,7 @@ static std::string preprocess_file(std::istream& in) {
             return std::isspace(c);
         });
 
-        if (isEmpty && !inString)
+        if (isEmpty && !quote && !inTag)
         {
             out << "<?EMPTY_LINE?>\n";
         }
