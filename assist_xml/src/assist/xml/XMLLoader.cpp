@@ -523,6 +523,12 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
 }
 
 bool XmlLoader::write(std::ostream& os, const ast::AstElement *root,unsigned indent) {
+    // A nested @xml AST section is an XML fragment owned by its parent
+    // (e.g. a SofaRoot). Adding an XML declaration and another <Node> here
+    // would change the hierarchy and invalidate resolved connection paths.
+    if (root && root->is<ast::AstSectionElement>())
+        return write_element(os, root, static_cast<int>(indent));
+
     write_indent(os,indent);
     os << "<?xml version=\"1.0\"?>\n\n";
 
