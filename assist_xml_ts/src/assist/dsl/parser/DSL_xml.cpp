@@ -49,6 +49,20 @@ public:
 
     bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override {
         xml::XmlLoader l;
+        if (const auto * section = elmt->is<ast::AstSectionElement>();
+            section && section->hasSourceText()) {
+            auto source = ast::AstSectionElement::create(section->getSectionName());
+            std::istringstream input(section->getSourceText());
+            if (l.read(input,source.get())) {
+                std::ostringstream before, after;
+                if (l.write(before,source.get(),0) && l.write(after,section,0)
+                    && before.str() == after.str()) {
+                    os << section->getSourceText();
+                    if (section->getSourceText().empty() || section->getSourceText().back() != '\n') os << '\n';
+                    return true;
+                }
+            }
+        }
         return l.write(os,elmt,indent);
     }
 
