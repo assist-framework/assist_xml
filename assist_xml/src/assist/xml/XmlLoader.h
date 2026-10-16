@@ -23,6 +23,10 @@ public:
 
     bool write(std::ostream& ss,const ast::AstElement * elmt,unsigned indent) override;
 
+    // An embedded @xml source may contain a real document root whose children
+    // are exposed as section AST nodes. Keep that root when writing changes.
+    bool writeWithSourceRoot(std::ostream& ss,const ast::AstElement * elmt,unsigned indent);
+
 };
 
 }

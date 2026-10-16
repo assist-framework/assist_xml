@@ -233,6 +233,25 @@ static void write_indent(std::ostream& os, int indent)
         os << "    ";
 }
 
+// Escape complete AST attribute values after assembling connection/proxy tokens.
+// XML character references preserve tabs and newlines on the next TinyXML read.
+static void write_xml_attribute_value(std::ostream& os, const std::string& value)
+{
+    for (char c : value) {
+        switch (c) {
+        case '&':  os << "&amp;";  break;
+        case '<':  os << "&lt;";   break;
+        case '>':  os << "&gt;";   break;
+        case '"':  os << "&quot;"; break;
+        case '\'': os << "&apos;"; break;
+        case '\t': os << "&#9;";   break;
+        case '\n': os << "&#10;";  break;
+        case '\r': os << "&#13;";  break;
+        default:   os << c;       break;
+        }
+    }
+}
+
 static std::string serialize_attribute(const ast::AstAttribute* attr)
 {
     std::ostringstream ss;
@@ -290,9 +309,9 @@ static void write_internal_data(std::ostream& os,
 
     for (const auto& [name, attr] : node->getAttributes())
     {
-        os << " " << name << "=\""
-           << attr->getValue()
-           << "\"";
+        os << " " << name << "=\"";
+        write_xml_attribute_value(os, attr->getValue());
+        os << "\"";
     }
 
     if (node->getChilds().empty())
@@ -333,9 +352,9 @@ static void write_node(std::ostream& os,
         //        << serialize_attribute(attr.get())
         //        << "\"";
         // } else {
-            os << " " << name << "=\""
-               << serialize_attribute(attr.get())
-               << "\"";
+            os << " " << name << "=\"";
+            write_xml_attribute_value(os, serialize_attribute(attr.get()));
+            os << "\"";
         // }
     }
 
@@ -359,7 +378,9 @@ void write_plugins(std::ostream& os, const ast::AstRootElement * root, int inden
     const auto plugins = ast::AstPluginState::modelPlugins(root);
     for (const auto & plugin : plugins) {
         write_indent(os, indent);
-        os << "<RequiredPlugin plugin=\"" << plugin << "\" />" << std::endl;
+        os << "<RequiredPlugin plugin=\"";
+        write_xml_attribute_value(os, plugin);
+        os << "\" />" << std::endl;
     }
     if (!plugins.empty())
         os << std::endl;
@@ -408,7 +429,9 @@ bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
             if (!name || !name->hasValue() || name->getValue().empty())
                 continue;
             write_indent(os, indent);
-            os << "<RequiredPlugin plugin=\"" << name->getValue() << "\" />" << std::endl;
+            os << "<RequiredPlugin plugin=\"";
+            write_xml_attribute_value(os, name->getValue());
+            os << "\" />" << std::endl;
             wrotePlugin = true;
         }
         if (wrotePlugin)
@@ -507,7 +530,9 @@ bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {
     TiXmlDocument doc;
     doc.Parse(xml.c_str());
     if (doc.Error()) {
-        std::cerr << "TinyXML error: " << doc.ErrorDesc() << std::endl;
+        std::cerr << "TinyXML error at line " << doc.ErrorRow()
+                  << ", column " << doc.ErrorCol() << ": "
+                  << doc.ErrorDesc() << std::endl;
         return false;
     }
 
@@ -540,6 +565,47 @@ bool XmlLoader::write(std::ostream& os, const ast::AstElement *root,unsigned ind
     write_indent(os,indent);
     os << "</Node>\n";
     return res;
+}
+
+bool XmlLoader::writeWithSourceRoot(std::ostream& os,
+                                    const ast::AstElement* element,
+                                    unsigned indent)
+{
+    const auto* section = element ? element->is<ast::AstSectionElement>() : nullptr;
+    if (!section || !section->hasSourceText())
+        return write(os, element, indent);
+
+    // XmlLoader::read(AstSectionElement) deliberately flattens the document
+    // root and places only its children in the AST. That is appropriate for
+    // loading into SofaRoot, but writing the children as an XML *fragment*
+    // destroys the surrounding <Node name="root" ...> and all its attributes.
+    std::istringstream input(section->getSourceText());
+    TiXmlDocument source;
+    const auto xml = preprocess_file(input);
+    source.Parse(xml.c_str());
+    const auto* sourceRoot = source.Error() ? nullptr : source.RootElement();
+    if (!sourceRoot || std::string(sourceRoot->Value()) != "Node")
+        return write(os, element, indent);
+
+    TiXmlElement opening(sourceRoot->Value());
+    for (const TiXmlAttribute* attr = sourceRoot->FirstAttribute();
+         attr; attr = attr->Next())
+        opening.SetAttribute(attr->Name(), attr->Value());
+
+    TiXmlPrinter printer;
+    opening.Accept(&printer);
+    const std::string markup = printer.Str();
+    const auto close = markup.rfind("/>");
+    if (close == std::string::npos)
+        return false;
+
+    write_indent(os, static_cast<int>(indent));
+    os << markup.substr(0, close) << ">\n";
+    if (!write(os, section, indent + 1))
+        return false;
+    write_indent(os, static_cast<int>(indent));
+    os << "</Node>\n";
+    return static_cast<bool>(os);
 }
 
 int xmlParser = ast::AstParserRegistry::registerParser<XmlLoader>();

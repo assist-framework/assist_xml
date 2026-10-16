@@ -63,7 +63,7 @@ public:
                 }
             }
         }
-        return l.write(os,elmt,indent);
+        return l.writeWithSourceRoot(os,elmt,indent);
     }
 
     bool read_dsl(ast::AstElement * elmt) override {
