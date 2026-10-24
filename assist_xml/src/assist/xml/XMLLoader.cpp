@@ -331,9 +331,45 @@ static void write_internal_data(std::ostream& os,
 
 static bool write_element(std::ostream& os,const ast::AstElement* root,int indent);
 
+// The incremental AST retains objects removed from the live graph with
+// AST_RESTORED.  They must remain readable in the file, but must not be
+// instantiated on its next load.  Serialize the complete inactive subtree as
+// a single XML comment (not one comment per tag, which would leave children
+// active).  XML comments cannot contain "--", so encode that sequence in
+// the disabled payload; this is the only lossy part of the archived markup.
+static void write_node_body(std::ostream& os,
+                            const ast::AstNodeElement* node,
+                            int indent);
+
 static void write_node(std::ostream& os,
                        const ast::AstNodeElement* node,
                        int indent)
+{
+    if (node->getStatus() == ast::AstElement::AST_RESTORED) {
+        std::ostringstream archived;
+        write_node_body(archived, node, indent);
+        std::string xml = archived.str();
+        std::size_t pos = 0;
+        while ((pos = xml.find("--", pos)) != std::string::npos) {
+            xml.replace(pos, 2, "- -");
+            pos += 3;
+        }
+        write_indent(os, indent);
+        os << "<!-- Inactive component (incremental AST):\n"
+           << xml;
+        if (xml.empty() || xml.back() != '\n')
+            os << '\n';
+        write_indent(os, indent);
+        os << "-->\n";
+        return;
+    }
+
+    write_node_body(os, node, indent);
+}
+
+static void write_node_body(std::ostream& os,
+                            const ast::AstNodeElement* node,
+                            int indent)
 {
     write_indent(os, indent);
 
