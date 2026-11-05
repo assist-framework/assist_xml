@@ -512,9 +512,22 @@ static std::string preprocess_file(std::istream& in) {
     char quote = 0;
     bool inTag = false;
     bool escape = false;
+    bool seenContent = false;
 
     while (std::getline(in, line))
     {
+        // Embedded @xml blocks are commonly indented inside the Assist scene.
+        // An XML declaration must be the first non-whitespace content in the
+        // entity, so discard leading blank lines and its surrounding indent.
+        if (!seenContent) {
+            const auto firstContent = line.find_first_not_of(" \\t\\r");
+            if (firstContent == std::string::npos)
+                continue;
+            if (line.compare(firstContent, 5, "<?xml") == 0)
+                line.erase(0, firstContent);
+            seenContent = true;
+        }
+
         // ---- Mise à jour de l'état string ----
         for (char c : line)
         {
