@@ -2,6 +2,7 @@
 #include <tinyxml.h>
 #include <assist/xml/XmlLoader.h>
 #include <sstream>
+#include <cstring>
 #include <assist/ast/AstPluginState.h>
 
 #define VERSION "2.0"
@@ -512,22 +513,9 @@ static std::string preprocess_file(std::istream& in) {
     char quote = 0;
     bool inTag = false;
     bool escape = false;
-    bool seenContent = false;
 
     while (std::getline(in, line))
     {
-        // Embedded @xml blocks are commonly indented inside the Assist scene.
-        // An XML declaration must be the first non-whitespace content in the
-        // entity, so discard leading blank lines and its surrounding indent.
-        if (!seenContent) {
-            const auto firstContent = line.find_first_not_of(" \\t\\r");
-            if (firstContent == std::string::npos)
-                continue;
-            if (line.compare(firstContent, 5, "<?xml") == 0)
-                line.erase(0, firstContent);
-            seenContent = true;
-        }
-
         // ---- Mise à jour de l'état string ----
         for (char c : line)
         {
@@ -569,6 +557,59 @@ static std::string preprocess_file(std::istream& in) {
     }
 
     return out.str();
+}
+
+bool XmlLoader::readFragment(std::istream& in, ast::AstSectionElement* section) {
+    if (!section) return false;
+    const std::string xml = preprocess_file(in);
+    if (xml.empty()) return false;
+
+    // TinyXML reads one document root. The @xml grammar is a *fragment*:
+    // its top-level DefaultAnimationLoop, MechanicalObject and Node entries
+    // are siblings, not children of the first element. Wrap them only for
+    // parsing, then expose every actual entry to SofaRoot::load_tree().
+    const std::string wrapped = "<Node>\n" + xml + "\n</Node>\n";
+    TiXmlDocument doc;
+    doc.Parse(wrapped.c_str());
+    if (doc.Error() || !doc.RootElement()) {
+        std::cerr << "[XML] Invalid embedded @xml fragment at line "
+                  << doc.ErrorRow() << ", column " << doc.ErrorCol()
+                  << ": " << doc.ErrorDesc() << std::endl;
+        return false;
+    }
+
+    parse_data(section, doc.RootElement());
+    return true;
+}
+
+bool XmlLoader::readDocumentWithRoot(std::istream& in,
+                                     ast::AstSectionElement* section) {
+    if (!section) return false;
+    const std::string xml = preprocess_file(in);
+    if (xml.empty()) return false;
+    TiXmlDocument doc;
+    doc.Parse(xml.c_str());
+    auto* documentRoot = doc.Error() ? nullptr : doc.RootElement();
+    if (!documentRoot) {
+        std::cerr << "[XML] Invalid legacy SOFA document at line "
+                  << doc.ErrorRow() << ": " << doc.ErrorDesc() << std::endl;
+        return false;
+    }
+
+    // Register root-level RequiredPlugin directives before the AST loader
+    // creates any sibling components. The root element itself is preserved
+    // so AST_SofaRoot can apply name/dt/gravity to the existing SOFA root.
+    for (TiXmlNode* child = documentRoot->FirstChild();
+         child; child = child->NextSibling()) {
+        if (child->Type() != TiXmlNode::TINYXML_ELEMENT ||
+            std::strcmp(child->Value(), "RequiredPlugin") != 0)
+            continue;
+        const auto name = parse_required_plugin_name(child->ToElement());
+        if (!name.empty() && !ast::AstPluginState::loadPlugin(name))
+            std::cerr << "[XML] Cannot load required plugin " << name << std::endl;
+    }
+    parse_section(section, documentRoot);
+    return true;
 }
 
 bool XmlLoader::read(std::istream& in, ast::AstElement * ast_root) {

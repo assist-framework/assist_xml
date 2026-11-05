@@ -49,21 +49,40 @@ public:
 
     bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned indent) override {
         xml::XmlLoader l;
-        if (const auto * section = elmt->is<ast::AstSectionElement>();
-            section && section->hasSourceText()) {
+        const auto* section = elmt->is<ast::AstSectionElement>();
+        if (section && section->hasSourceText()) {
+            const std::string& raw = section->getSourceText();
+            const std::string sourceText = trim(raw);
+            const bool completeDocument = sourceText.rfind("<?xml", 0) == 0;
+            const bool fileReference = !xmlFileReference(raw).empty();
+
+            // A source-backed empty runtime section must not erase the original
+            // embedded SOFA tree. This also preserves XML-only directives.
+            if (section->getChilds().empty() || fileReference) {
+                os << raw;
+                if (raw.empty() || raw.back() != '\n') os << '\n';
+                return true;
+            }
+
             auto source = ast::AstSectionElement::create(section->getSectionName());
-            std::istringstream input(section->getSourceText());
-            if (l.read(input,source.get())) {
+            std::istringstream input(raw);
+            const bool parsed = completeDocument
+                ? l.read(input,source.get()) : l.readFragment(input,source.get());
+            if (parsed) {
                 std::ostringstream before, after;
                 if (l.write(before,source.get(),0) && l.write(after,section,0)
                     && before.str() == after.str()) {
-                    os << section->getSourceText();
-                    if (section->getSourceText().empty() || section->getSourceText().back() != '\n') os << '\n';
+                    os << raw;
+                    if (raw.empty() || raw.back() != '\n') os << '\n';
                     return true;
                 }
             }
+
+            // A document has a source <Node> root; a fragment has only the
+            // explicitly written siblings and must not gain an extra <Node>.
+            if (completeDocument) return l.writeWithSourceRoot(os,elmt,indent);
         }
-        return l.writeWithSourceRoot(os,elmt,indent);
+        return l.write(os,elmt,indent);
     }
 
     bool read_dsl(ast::AstElement * elmt) override {
@@ -92,7 +111,7 @@ public:
                 return false;
             }
 
-            return l.read(in,section);
+            return l.readDocumentWithRoot(in,section);
         }
 
         const auto source = trim(section->getSourceText());
@@ -102,7 +121,11 @@ public:
         }
 
         std::stringstream ss(section->getSourceText());
-        return l.read(ss,section);
+        // Inline @xml is a fragment, unlike file: references to complete XML
+        // documents. A single-root parser silently loses sibling components.
+        if (source.rfind("<?xml", 0) == 0)
+            return l.readDocumentWithRoot(ss,section);
+        return l.readFragment(ss,section);
     }
 
 };
