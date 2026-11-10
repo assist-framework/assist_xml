@@ -3,6 +3,8 @@
 #include <assist/xml/XmlLoader.h>
 #include <sstream>
 #include <cstring>
+#include <algorithm>
+#include <vector>
 #include <assist/ast/AstPluginState.h>
 
 #define VERSION "2.0"
@@ -308,7 +310,12 @@ static void write_internal_data(std::ostream& os,
 
     os << "<" << node->getClassName();
 
-    for (const auto& [name, attr] : node->getAttributes())
+    std::vector<std::pair<std::string, ast::AstAttribute::SPtr>> attributes(
+        node->getAttributes().begin(), node->getAttributes().end());
+    std::sort(attributes.begin(), attributes.end(), [](const auto& a, const auto& b) {
+        return a.first < b.first;
+    });
+    for (const auto& [name, attr] : attributes)
     {
         os << " " << name << "=\"";
         write_xml_attribute_value(os, attr->getValue());
@@ -382,17 +389,23 @@ static void write_node_body(std::ostream& os,
     // if (!node->getNamespaceName().empty())
         // os << " namespace=\"" << node->getNamespaceName() << "\"";
 
-    for (const auto& [name, attr] : node->getAttributes())
+    std::vector<std::pair<std::string, ast::AstAttribute::SPtr>> attributes(
+        node->getAttributes().begin(), node->getAttributes().end());
+    std::sort(attributes.begin(), attributes.end(), [](const auto& a, const auto& b) {
+        return a.first < b.first;
+    });
+    for (const auto& [name, attr] : attributes)
     {
-        // if (attr->getStatus() == ast::AstElement::AST_RESTORED) {
-        //     os << name << "=\""
-        //        << serialize_attribute(attr.get())
-        //        << "\"";
-        // } else {
-            os << " " << name << "=\"";
-            write_xml_attribute_value(os, serialize_attribute(attr.get()));
-            os << "\"";
-        // }
+        // The AST can also contain a qualified SofaRoot route. In XML,
+        // its public export is represented on the corresponding Data field
+        // by #in/#out or }in/}out, never as an XML attribute named /path.
+        if (!name.empty() && name.front() == '/' &&
+            (attr->isInProxyExport() || attr->isOutProxyExport() ||
+             attr->isInMultiplexExport() || attr->isOutMultiplexExport()))
+            continue;
+        os << " " << name << "=\"";
+        write_xml_attribute_value(os, serialize_attribute(attr.get()));
+        os << "\"";
     }
 
     if (node->getSections().empty())
