@@ -461,9 +461,17 @@ bool write_element(std::ostream& os,const ast::AstElement* root, int indent) {
 
     if (auto section = root->is<ast::AstSectionElement>())
     {
-        for (auto c : section->getChilds()) {
-            write_element(os,c.get(),indent);
-        }
+        // The surrounding TS writer already owns the newline after `@xml [`
+        // and before `]`.  Whitespace-only AST elements at the fragment
+        // boundaries would otherwise be parsed back as new XML blank lines
+        // and grow by one line on every save/reload cycle.
+        const auto& children = section->getChilds();
+        auto first = children.begin();
+        auto last = children.end();
+        while (first != last && (*first)->is<ast::AstNewLineElement>()) ++first;
+        while (first != last && (*std::prev(last))->is<ast::AstNewLineElement>()) --last;
+        for (auto it = first; it != last; ++it)
+            write_element(os,it->get(),indent);
         return true;
     }
 

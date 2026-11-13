@@ -18,6 +18,39 @@ std::string trim(std::string value)
     return value.substr(first, last - first + 1);
 }
 
+// Nested @xml[...] already gets its opening/closing newlines from the Assist
+// writer.  Tree-sitter includes those boundary lines in the section source;
+// replaying them verbatim makes one extra blank line appear per round trip.
+// Preserve all bytes on content lines, including their indentation, while
+// dropping only leading and trailing whitespace-only lines.
+std::string trimBoundaryBlankLines(const std::string& value)
+{
+    std::size_t begin = 0;
+    while (begin < value.size()) {
+        const auto lineEnd = value.find('\n', begin);
+        const auto end = lineEnd == std::string::npos ? value.size() : lineEnd;
+        if (value.find_first_not_of(" \t\r", begin) < end) break;
+        if (lineEnd == std::string::npos) return {};
+        begin = lineEnd + 1;
+    }
+
+    std::size_t end = value.size();
+    while (end > begin) {
+        const auto lineStartPos = value.rfind('\n', end - 1);
+        const auto lineStart = lineStartPos == std::string::npos ? 0 : lineStartPos + 1;
+        if (value.find_first_not_of(" \t\r", lineStart) < end) break;
+        end = lineStartPos == std::string::npos ? 0 : lineStartPos;
+    }
+    return value.substr(begin, end - begin);
+}
+
+void writeSourceText(std::ostream& os, const std::string& raw, unsigned indent)
+{
+    const std::string text = indent == 0 ? raw : trimBoundaryBlankLines(raw);
+    os << text;
+    if (text.empty() || text.back() != '\n') os << '\n';
+}
+
 std::string xmlFileReference(const std::string& source)
 {
     auto value = trim(source);
@@ -59,8 +92,7 @@ public:
             // A source-backed empty runtime section must not erase the original
             // embedded SOFA tree. This also preserves XML-only directives.
             if (section->getChilds().empty() || fileReference) {
-                os << raw;
-                if (raw.empty() || raw.back() != '\n') os << '\n';
+                writeSourceText(os, raw, indent);
                 return true;
             }
 
@@ -72,8 +104,7 @@ public:
                 std::ostringstream before, after;
                 if (l.write(before,source.get(),0) && l.write(after,section,0)
                     && before.str() == after.str()) {
-                    os << raw;
-                    if (raw.empty() || raw.back() != '\n') os << '\n';
+                    writeSourceText(os, raw, indent);
                     return true;
                 }
             }
