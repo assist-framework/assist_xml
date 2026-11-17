@@ -114,9 +114,34 @@ void parse_section(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
     if (xmlNode->Type() == TiXmlNode::TINYXML_ELEMENT) {
         auto xmlElmt = xmlNode->ToElement();
 
-        std::string classname = xmlNode->Value();
+        // Older ASSIST scene saves wrapped typed data in a generic DataNode
+        // element and stored the actual factory class in the `classname`
+        // attribute.  Recreate that typed node instead of asking the factory
+        // for a (non-existent) component literally named DataNode.
+        const char* serializedClassname =
+            !strcmp(xmlNode->Value(), "DataNode")
+                ? xmlElmt->Attribute("classname")
+                : nullptr;
+        std::string classname = serializedClassname
+            ? serializedClassname
+            : xmlNode->Value();
         auto ast_child = ast::AstNodeElement::create(classname);
         for (const TiXmlAttribute* attr = xmlElmt->FirstAttribute(); attr; attr = attr->Next()) {
+            if (serializedClassname && !strcmp(attr->Name(), "classname"))
+                continue;
+            // `id` was an object-identity token emitted by the legacy XML
+            // serializer, not a user-facing component parameter.  Modern AST
+            // connections are name/path based, so forwarding it would only
+            // create a spurious unknown-attribute error on every restored node.
+            if (!strcmp(attr->Name(), "id"))
+                continue;
+            // Empty image/buffer DataNodes were serialized with value="" even
+            // though those opaque data types deliberately expose no textual
+            // value field.  Their default-constructed empty value is identical.
+            if (serializedClassname &&
+                !strcmp(attr->Name(), "value") &&
+                attr->ValueStr().empty())
+                continue;
             auto ast_attribute = parseAttribute(attr->Name(),attr->ValueStr());
             if (ast_attribute) ast_child->addAttribute(ast_attribute);
         }
