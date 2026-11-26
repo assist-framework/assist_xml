@@ -159,9 +159,11 @@ void parse_section(ast::AstSectionElement * elmt, TiXmlNode * xmlNode) {
             elmt->addChild(ast::AstNewLineElement::create());
         }
     } else if (xmlNode->Type() == TiXmlNode::TINYXML_TEXT) {
-        std::cerr << "XML TEXT not yet handeled " << xmlNode->ToText()->ValueStr() << std::endl;
-        // auto text = xmlNode->ToText();
-        // elmt->addChild(ast::AstSectionElement::create());
+        // SOFA scene XML is element/attribute based: text nodes between scene
+        // objects (including remnants of old comments) carry no simulation
+        // semantics and were ignored by the historical SOFA XML loader.
+        // Preserve that behavior without turning an otherwise complete load
+        // into an actionable stderr failure.
     } else {
         std::cerr << "[XML Loader] XML type " << xmlNode->Type() << " not handeled" << std::endl;
     }
