@@ -30,15 +30,7 @@ distribution.
 	#define TIXML_USE_STL
 #endif
 
-#if defined (_WIN32)
-	#if defined(tinyxml_EXPORTS)
-		#define EXPORT __declspec(dllexport)
-	#else
-		#define EXPORT __declspec(dllimport)
-	#endif
-#else
-	#define EXPORT
-#endif
+#define EXPORT
 
 #ifdef _MSC_VER
 #pragma warning( push )
