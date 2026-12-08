@@ -196,8 +196,14 @@ void parse_data(ast::AstSectionElement* section, TiXmlElement* xmlNode) {
 
 void parse_internal_data(ast::AstInternalDataElement* elmt, TiXmlElement* xmlNode) {
     for (const TiXmlAttribute* attr = xmlNode->FirstAttribute(); attr; attr = attr->Next()) {
-        auto ast_attribute = ast::AstAttribute::create(attr->Name());
-        ast_attribute->setValue(attr->ValueStr());
+        // A Data View source is a model connection, even though its owner
+        // lives in the view-only InternalData tree.
+        auto ast_attribute = !strcmp(xmlNode->Value(), "__data_view__") &&
+                                     !strcmp(attr->Name(), "source")
+            ? parseAttribute(attr->Name(), attr->ValueStr())
+            : ast::AstAttribute::create(attr->Name());
+        if (strcmp(xmlNode->Value(), "__data_view__") || strcmp(attr->Name(), "source"))
+            ast_attribute->setValue(attr->ValueStr());
         elmt->addAttribute(ast_attribute);
     }
 
@@ -345,7 +351,9 @@ static void write_internal_data(std::ostream& os,
     for (const auto& [name, attr] : attributes)
     {
         os << " " << name << "=\"";
-        write_xml_attribute_value(os, attr->getValue());
+        write_xml_attribute_value(os,
+            node->getClassName() == "__data_view__" && name == "source"
+                ? serialize_attribute(attr.get()) : attr->getValue());
         os << "\"";
     }
 
