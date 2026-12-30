@@ -41,6 +41,14 @@ static std::string parse_legacy_view_plugin_name(TiXmlElement* e) {
 ast::AstAttribute::SPtr parseAttribute(const std::string& name,const std::string& value) {
     auto attr = ast::AstAttribute::create(name);
 
+    // An explicitly empty XML attribute is still a value. In particular it
+    // must clear string/default fields and bind to the existing parameter,
+    // rather than being reported as an unknown attribute by the AST loader.
+    if (value.empty()) {
+        attr->setValue(value);
+        return attr;
+    }
+
     const std::string inProx   = "#in:";
     const std::string outProx  = "#out:";
     const std::string inMPlex  = "}in:";
